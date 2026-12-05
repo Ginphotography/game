@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>透明抓娃娃机 · Glass Claw</title>
+<style>
+  :root{
+    --pink:#ff5f9e;
+    --cyan:#4fe3ff;
+    --gold:#ffd166;
+    --glass:rgba(150,215,255,.10);
+    --line:rgba(120,200,255,.22);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;overflow:hidden;}
+  body{
+    background:
+      radial-gradient(900px 620px at 50% -12%, #1d3659 0%, rgba(29,54,89,0) 62%),
+      radial-gradient(760px 520px at 88% 108%, #17294a 0%, rgba(23,41,74,0) 62%),
+      radial-gradient(620px 460px at 6% 96%, #1a2140 0%, rgba(26,33,64,0) 65%),
+      #060a12;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:#dbe7f5;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 背景星点 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:
+      radial-gradient(1.5px 1.5px at 18% 22%, rgba(140,220,255,.7), transparent 100%),
+      radial-gradient(1.5px 1.5px at 78% 14%, rgba(255,170,210,.6), transparent 100%),
+      radial-gradient(1.5px 1.5px at 88% 62%, rgba(140,220,255,.5), transparent 100%),
+      radial-gradient(1.5px 1.5px at 12% 74%, rgba(180,200,255,.5), transparent 100%),
+      radial-gradient(2px 2px at 46% 8%, rgba(255,255,255,.45), transparent 100%),
+      radial-gradient(1.5px 1.5px at 62% 88%, rgba(140,220,255,.35), transparent 100%);
+  }
+
+  .machine{
+    position:absolute;left:50%;top:50%;width:500px;
+    transform:translate(-50%,-50%);
+    transform-origin:center center;
+    filter:drop-shadow(0 26px 44px rgba(0,0,0,.62));
+  }
+
+  /* ============ 顶部灯箱 ============ */
+  .marquee{
+    position:relative;height:76px;border-radius:20px 20px 4px 4px;
+    background:linear-gradient(180deg,#24405f 0%,#132539 58%,#0d1a2a 100%);
+    border:1px solid var(--line);border-bottom:none;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .marquee::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:3px;opacity:.55;
+    background:repeating-linear-gradient(90deg,#4fe3ff 0 6px,transparent 6px 20px);
+    animation:ledRun 1.8s linear infinite;
+  }
+  @keyframes ledRun{to{background-position:20px 0;}}
+  .marquee .glow{
+    position:absolute;inset:-40% -10% auto -10%;height:150%;
+    background:radial-gradient(50% 60% at 50% 20%, rgba(90,215,255,.30), transparent 70%);
+    pointer-events:none;
+  }
+  .title-wrap{position:relative;text-align:center;line-height:1;}
+  .title{
+    font-size:25px;font-weight:800;letter-spacing:.2em;text-indent:.2em;
+    background:linear-gradient(180deg,#ffffff 0%,#b5efff 42%,#2fb4f2 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 12px rgba(80,210,255,.55));
+  }
+  .subtitle{
+    margin-top:7px;font-size:9px;letter-spacing:.34em;text-indent:.34em;
+    color:rgba(150,205,240,.55);font-weight:600;
+  }
+  .sound-btn{
+    position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    width:28px;height:28px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(120,200,255,.22);background:rgba(10,25,42,.6);
+    display:grid;place-items:center;padding:0;color:#8fc4e8;z-index:3;
+    transition:.18s;
+  }
+  .sound-btn:hover{color:#d6f3ff;border-color:rgba(120,220,255,.5);background:rgba(20,50,80,.8);}
+  .sound-btn svg{width:14px;height:14px;}
+  .sound-btn.muted .wave{display:none;}
+  .sound-btn.muted .slash{display:block;}
+  .sound-btn .slash{display:none;}
+
+  /* ============ 机身 / 玻璃 ============ */
+  .cabinet{
+    position:relative;padding:10px;border-radius:4px 4px 10px 10px;
+    background:linear-gradient(158deg,#e8f2ff 0%,#94a9c1 14%,#f4faff 30%,#6d829b 52%,#cfdded 70%,#5c7089 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(0,0,0,.4);
+  }
+  .playfield{
+    position:relative;width:480px;height:560px;overflow:hidden;border-radius:3px;
+    background:
+      radial-gradient(78% 46% at 50% 0%, rgba(80,195,255,.18) 0%, transparent 66%),
+      linear-gradient(180deg,#0d2134 0%,#16324b 44%,#0c1a29 100%);
+    box-shadow:inset 0 0 46px rgba(0,0,0,.8), inset 0 0 0 1px rgba(120,200,255,.13);
+  }
+  /* 背板光效 */
+  .back-glow{
+    position:absolute;left:50%;top:-14%;width:150%;height:62%;transform:translateX(-50%);
+    background:radial-gradient(50% 50% at 50% 50%, rgba(70,200,255,.20), transparent 72%);
+    pointer-events:none;z-index:0;
+  }
+  .beam{
+    position:absolute;left:50%;top:52px;width:400px;height:470px;transform:translateX(-50%);
+    background:linear-gradient(180deg,rgba(130,220,255,.13) 0%,rgba(110,205,255,.05) 45%,rgba(110,205,255,0) 88%);
+    clip-path:polygon(45.5% 0,54.5% 0,100% 100%,0 100%);
+    filter:blur(7px);pointer-events:none;z-index:0;
+  }
+  .stripl,.stripr{
+    position:absolute;top:60px;bottom:56px;width:2px;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(90,225,255,.65) 30%,rgba(90,225,255,.25) 70%,transparent);
+    box-shadow:0 0 10px rgba(90,225,255,.55);opacity:.55;
+  }
+  .stripl{left:5px;} .stripr{right:5px;}
+  /* 玻璃反光 */
+  .glass{position:absolute;inset:0;z-index:900;pointer-events:none;overflow:hidden;border-radius:3px;}
+  .glass::before{
+    content:"";position:absolute;top:-45%;left:-16%;width:30%;height:190%;
+    transform:rotate(15deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.065) 45%,rgba(255,255,255,.01) 100%);
+    filter:blur(9px);
+  }
+  .glass::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(102deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 16%,rgba(255,255,255,0) 68%,rgba(255,255,255,.05) 78%,rgba(255,255,255,0) 88%);
+  }
+  .dust{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(180,235,255,.55);z-index:2;animation:float 9s ease-in-out infinite;}
+
+  /* ============ 导轨 / 天车 / 绳 / 爪 ============ */
+  .rail{
+    position:absolute;left:12px;right:12px;top:38px;height:8px;border-radius:4px;z-index:190;
+    background:linear-gradient(180deg,#7f96b0 0%,#e9f3ff 42%,#5b7089 100%);
+    box-shadow:0 3px 8px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .rail::before,.rail::after{
+    content:"";position:absolute;top:-3px;width:9px;height:14px;border-radius:3px;
+    background:linear-gradient(180deg,#cfe0f0,#63788f);
+  }
+  .rail::before{left:-3px;} .rail::after{right:-3px;}
+
+  .trolley{
+    position:absolute;top:30px;width:78px;height:30px;margin-left:-39px;z-index:200;
+    border-radius:9px;
+    background:linear-gradient(180deg,#f2f9ff 0%,#a8bdd4 38%,#e6f1fd 54%,#7d93ad 100%);
+    box-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 1px 0 #fff, inset 0 -2px 4px rgba(0,0,0,.25);
+  }
+  .trolley::after{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:26px;height:8px;border-radius:4px;background:rgba(20,40,62,.55);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.7);
+  }
+  .trolley .led{
+    position:absolute;right:7px;top:50%;transform:translateY(-50%);
+    width:5px;height:5px;border-radius:50%;background:#6ff3ff;
+    box-shadow:0 0 8px #6ff3ff,0 0 16px rgba(110,243,255,.7);
+  }
+
+  .cable{
+    position:absolute;top:58px;width:4px;margin-left:-2px;z-index:205;border-radius:2px;
+    background:linear-gradient(180deg,#54697f 0%,#dceaf9 18%,#8ea5bc 50%,#cfe2f5 78%,#54697f 100%);
+    box-shadow:0 0 7px rgba(120,220,255,.28);
+  }
+
+  .claw{position:absolute;width:100px;height:100px;margin-left:-50px;z-index:240;transform-origin:50% 8%;}
+  .claw svg{display:block;width:100%;height:100%;overflow:visible;
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));}
+
+  /* ============ 玩偶 ============ */
+  .doll{
+    position:absolute;left:0;top:0;width:64px;height:64px;
+    will-change:transform;
+    filter:drop-shadow(0 5px 5px rgba(0,0,0,.42));
+  }
+  .doll svg{display:block;width:100%;height:100%;}
+  .doll.held{filter:drop-shadow(0 0 12px rgba(255,220,120,.55)) drop-shadow(0 6px 6px rgba(0,0,0,.45));}
+  .doll.just-grabbed{animation:squish .34s cubic-bezier(.3,1.5,.5,1);}
+  @keyframes squish{
+    0%{filter:drop-shadow(0 0 18px rgba(255,230,140,.85));}
+    45%{filter:drop-shadow(0 0 16px rgba(255,200,90,.7)) brightness(1.18);}
+    100%{filter:drop-shadow(0 0 12px rgba(255,220,120,.55));}
+  }
+
+  /* 抓力槽：吊运时悬在抓手旁 */
+  .gripbox{
+    position:absolute;z-index:265;transform:translate(0,-50%);
+    width:92px;padding:5px 7px 6px;border-radius:8px;pointer-events:none;
+    background:rgba(7,18,30,.86);border:1px solid rgba(120,200,255,.3);
+    box-shadow:0 6px 16px rgba(0,0,0,.6);
+    opacity:0;transition:opacity .18s;
+  }
+  .gripbox.show{opacity:1;}
+  .grip-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+  .grip-top b{font-size:9px;letter-spacing:.14em;color:#9bc9e4;font-weight:800;}
+  .grip-top em{font-style:normal;font-size:9px;color:#ffd98a;font-weight:800;letter-spacing:.05em;}
+  .grip-track{height:6px;border-radius:3px;background:rgba(0,0,0,.65);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.8);}
+  .grip-track i{display:block;height:100%;width:100%;border-radius:3px;transition:background .2s;}
+  .gripbox.danger{border-color:rgba(255,120,90,.75);animation:gripWarn .4s ease-in-out infinite alternate;}
+  @keyframes gripWarn{from{box-shadow:0 6px 16px rgba(0,0,0,.6);}to{box-shadow:0 6px 22px rgba(255,90,70,.6);}}
+
+  /* 连抓徽章 */
+  .combo-badge{
+    position:absolute;right:10px;top:64px;z-index:300;pointer-events:none;
+    padding:5px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.08em;
+    color:#2a1504;background:linear-gradient(180deg,#ffe9a8,#ffc45c);
+    border:1px solid rgba(255,255,255,.5);
+    box-shadow:0 0 18px rgba(255,190,70,.5),0 4px 10px rgba(0,0,0,.4);
+    opacity:0;transform:scale(.7) translateY(-6px);transition:.25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .combo-badge.show{opacity:1;transform:scale(1) translateY(0);}
+  .playfield.shake{animation:shake .22s ease-out;}
+  @keyframes shake{
+    0%,100%{transform:translate(0,0);}
+    20%{transform:translate(-3px,2px);}
+    40%{transform:translate(3px,-2px);}
+    60%{transform:translate(-2px,-1px);}
+    80%{transform:translate(2px,1px);}
+  }
+
+  /* ============ 地面 / 出货口 ============ */
+  .chute{
+    position:absolute;left:0;top:506px;width:112px;height:54px;z-index:2;
+    background:
+      linear-gradient(180deg,rgba(96,196,255,.12) 0%,rgba(0,0,0,0) 30%),
+      linear-gradient(180deg,#0b1a29 0%,#060e18 40%,#010306 100%);
+    box-shadow:inset 0 14px 26px rgba(0,0,0,1), inset -20px 0 26px rgba(0,0,0,.85), inset 20px 0 24px rgba(0,0,0,.6);
+  }
+  .chute::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:1px;
+    background:linear-gradient(90deg,#16283a,#7ec8ea 38%,#5ba2c8 72%,#132437);
+    box-shadow:0 0 12px rgba(90,220,255,.5);
+  }
+  .chute::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(76% 56% at 50% 0%, rgba(70,190,255,.14), transparent 74%);
+  }
+  .floor{
+    position:absolute;top:506px;height:54px;z-index:6;
+    background:
+      linear-gradient(180deg,#3b5470 0%,#22354b 8%,#16263a 100%);
+    box-shadow:inset 0 1px 0 rgba(150,205,255,.45), inset 0 -10px 18px rgba(0,0,0,.55);
+  }
+  .floor-r{left:112px;right:0;border-left:1px solid rgba(150,205,255,.16);}
+  .lip{
+    position:absolute;left:112px;top:486px;width:9px;height:20px;z-index:7;
+    border-radius:2px 3px 0 0;
+    background:linear-gradient(180deg,#7d95b0,#39506a);
+    box-shadow:inset 0 1px 0 rgba(200,230,255,.6), 2px 0 6px rgba(0,0,0,.5);
+  }
+  .floor-lines{
+    position:absolute;left:120px;right:0;top:512px;height:42px;z-index:6;pointer-events:none;
+    background:repeating-linear-gradient(90deg,rgba(120,190,255,.10) 0 1px,transparent 1px 46px);
+  }
+
+  /* ============ 控制台 ============ */
+  .base{
+    position:relative;height:190px;padding:12px 8px 14px;
+    border-radius:4px 4px 22px 22px;
+    background:linear-gradient(180deg,#17293d 0%,#0d1725 46%,#070d16 100%);
+    border:1px solid rgba(120,190,255,.16);border-top:none;
+    box-shadow:inset 0 1px 0 rgba(120,190,255,.18), inset 0 -14px 26px rgba(0,0,0,.6);
+    display:flex;flex-direction:column;gap:11px;
+  }
+  .base-top{display:flex;gap:10px;height:92px;}
+  .prize{
+    position:relative;width:112px;flex:none;border-radius:12px;overflow:hidden;
+    background:linear-gradient(180deg,#0a1421,#050a12);
+    border:1px solid rgba(120,190,255,.18);
+    box-shadow:inset 0 2px 12px rgba(0,0,0,.85);
+    display:grid;place-items:center;
+    transition:box-shadow .3s,border-color .3s;
+  }
+  .prize::before{
+    content:"";position:absolute;inset:6px;border-radius:8px;
+    border:1px dashed rgba(120,200,255,.14);
+  }
+  .prize .hatch{
+    position:relative;width:78px;height:52px;border-radius:7px;
+    background:linear-gradient(180deg,#28405c,#16263a 60%,#0e1a28);
+    box-shadow:inset 0 1px 0 rgba(180,220,255,.35), 0 3px 8px rgba(0,0,0,.6);
+    display:grid;place-items:center;
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s;
+  }
+  .prize .hatch span{font-size:10px;letter-spacing:.22em;text-indent:.22em;color:#7fa8c8;font-weight:700;}
+  .prize.hit{border-color:rgba(255,210,110,.7);box-shadow:inset 0 2px 12px rgba(0,0,0,.85),0 0 26px rgba(255,200,90,.45);}
+  .prize.hit .hatch{transform:translateY(-4px) rotate(-2deg);box-shadow:0 10px 18px rgba(0,0,0,.6),0 0 18px rgba(255,200,90,.5);}
+  .plusone{
+    position:absolute;left:50%;top:4px;transform:translateX(-50%);
+    font-size:15px;font-weight:900;color:#ffd98a;z-index:5;pointer-events:none;
+    text-shadow:0 0 12px rgba(255,190,80,.9);
+    animation:plusUp 1s ease-out forwards;
+  }
+  @keyframes plusUp{
+    0%{opacity:0;transform:translate(-50%,8px) scale(.7);}
+    22%{opacity:1;transform:translate(-50%,0) scale(1.15);}
+    100%{opacity:0;transform:translate(-50%,-34px) scale(1);}
+  }
+
+  .lcd{
+    flex:1;border-radius:12px;padding:10px 16px;
+    background:linear-gradient(180deg,#06101a,#0a1a28 70%,#061019);
+    border:1px solid rgba(80,220,255,.18);
+    box-shadow:inset 0 2px 12px rgba(0,0,0,.8), inset 0 0 30px rgba(50,190,255,.05);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .lcd-cap{font-size:10px;letter-spacing:.18em;color:rgba(120,190,225,.62);font-weight:700;}
+  .lcd-main{display:flex;flex-direction:column;gap:2px;}
+  .lcd-num{display:flex;align-items:baseline;gap:4px;line-height:1;}
+  .lcd-num span{
+    font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:34px;font-weight:800;
+    color:#7ef0ff;text-shadow:0 0 16px rgba(90,230,255,.65);
+    font-variant-numeric:tabular-nums;transition:transform .18s;
+  }
+  .lcd-num span.pop{transform:scale(1.28);}
+  .lcd-num i{font-style:normal;font-size:11px;color:rgba(120,200,235,.7);font-weight:700;}
+  .lcd-side{text-align:right;display:flex;flex-direction:column;gap:3px;}
+  .lcd-rest{font-size:13px;color:#9fd8ef;font-weight:700;font-family:ui-monospace,Menlo,monospace;}
+  .lcd-rest i{font-style:normal;font-size:10px;color:rgba(120,200,235,.55);margin-left:2px;}
+
+  .controls{display:flex;gap:9px;}
+  .btn{
+    position:relative;flex:1;height:62px;border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(180deg,#2e4a6b 0%,#1b2d43 55%,#132233 100%);
+    box-shadow:0 4px 0 #060d16, 0 9px 16px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.20);
+    color:#dbeaf8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-family:inherit;transition:transform .07s,box-shadow .07s,filter .18s;
+    touch-action:none;outline:none;
+  }
+  .btn .lbl{font-size:13.5px;font-weight:800;letter-spacing:.05em;}
+  .btn .kbd{font-size:9px;opacity:.45;letter-spacing:.1em;font-family:ui-monospace,Menlo,monospace;font-weight:600;}
+  @media (hover:none){
+    .btn .kbd{display:none;}
+    .btn .lbl{font-size:15px;}
+  }
+  .btn:active,.btn.on{
+    transform:translateY(4px);
+    box-shadow:0 0 0 #060d16, inset 0 2px 12px rgba(0,0,0,.65);
+  }
+  .btn.primary{
+    flex:1.22;
+    background:linear-gradient(180deg,#ff93bb 0%,#f2447f 52%,#cf2860 100%);
+    box-shadow:0 4px 0 #75102f, 0 9px 20px rgba(242,68,127,.34), inset 0 1px 0 rgba(255,255,255,.45);
+    color:#fff;
+  }
+  .btn.primary:active{box-shadow:0 0 0 #75102f, inset 0 2px 12px rgba(90,0,30,.6);}
+  .btn.ghost{
+    background:linear-gradient(180deg,#24384f 0%,#16263a 55%,#0f1b29 100%);
+    color:#a9c4dc;
+  }
+  .btn.ghost .lbl{font-size:12.5px;}
+  .machine.busy .btn[data-hold]{opacity:.62;filter:saturate(.65);}
+  .machine.busy .btn.primary{
+    background:linear-gradient(180deg,#ffd68d,#ff9f43 55%,#e87620);
+    box-shadow:0 4px 0 #8a3d08,0 9px 20px rgba(255,150,60,.38),inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .machine.busy .btn.primary:active{box-shadow:0 0 0 #8a3d08,inset 0 2px 12px rgba(110,45,0,.55);}
+  .btn:disabled{cursor:default;}
+
+  /* ============ 提示气泡 ============ */
+  .toast{
+    position:absolute;z-index:950;pointer-events:none;
+    padding:7px 15px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap;
+    background:rgba(8,22,36,.88);border:1px solid rgba(90,220,255,.4);color:#bff2ff;
+    box-shadow:0 8px 22px rgba(0,0,0,.6);
+    animation:toastUp 1.5s cubic-bezier(.2,.9,.3,1) forwards;
+    transform:translate(-50%,0);
+  }
+  .toast.win{
+    background:rgba(74,32,8,.9);border-color:rgba(255,205,100,.7);color:#ffe4a8;
+    box-shadow:0 8px 26px rgba(255,180,60,.35);
+  }
+  .toast.warn{
+    background:rgba(62,18,30,.9);border-color:rgba(255,120,150,.55);color:#ffc4d2;
+  }
+  @keyframes toastUp{
+    0%{opacity:0;transform:translate(-50%,12px) scale(.88);}
+    14%{opacity:1;transform:translate(-50%,0) scale(1);}
+    72%{opacity:1;transform:translate(-50%,-26px) scale(1);}
+    100%{opacity:0;transform:translate(-50%,-44px) scale(.95);}
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0);opacity:.15;}
+    50%{transform:translateY(-16px);opacity:.65;}
+  }
+</style>
+</head>
+<body>
+
+<div class="machine" id="machine">
+
+  <!-- 顶部灯箱 -->
+  <div class="marquee">
+    <div class="glow"></div>
+    <div class="title-wrap">
+      <div class="title">透明抓娃娃</div>
+      <div class="subtitle">GLASS CLAW · 六款限定玩偶</div>
+    </div>
+    <button class="sound-btn" id="soundBtn" title="音效开关" aria-label="音效开关">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
+        <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/>
+        <path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"/>
+        <path class="slash" d="M16 8l6 8M22 8l-6 8"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 机身 -->
+  <div class="cabinet">
+    <div class="playfield" id="playfield">
+      <div class="back-glow"></div>
+      <div class="beam"></div>
+      <div class="stripl"></div>
+      <div class="stripr"></div>
+
+      <!-- 出货口暗井 -->
+      <div class="chute"></div>
+
+      <!-- 地面 -->
+      <div class="floor floor-r"></div>
+      <div class="lip"></div>
+      <div class="floor-lines"></div>
+
+      <!-- 顶部导轨 -->
+      <div class="rail"></div>
+
+      <!-- 天车 -->
+      <div class="trolley" id="trolley"><i class="led"></i></div>
+
+      <!-- 绳索 -->
+      <div class="cable" id="cable"></div>
+
+      <!-- 三爪抓手 -->
+      <div class="claw" id="claw">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="metal" x1="0" y1="0" x2="0.55" y2="1">
+              <stop offset="0" stop-color="#f7fbff"/>
+              <stop offset=".34" stop-color="#b8cde3"/>
+              <stop offset=".6" stop-color="#eef7ff"/>
+              <stop offset="1" stop-color="#7d93ad"/>
+            </linearGradient>
+            <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a3b8ce"/>
+              <stop offset="1" stop-color="#586d86"/>
+            </linearGradient>
+          </defs>
+          <!-- 后爪 -->
+          <g opacity=".55">
+            <path d="M50 40 C50 58 50 71 50 79" stroke="#22303f" stroke-width="13" stroke-linecap="round" fill="none"/>
+            <path d="M50 40 C50 58 50 71 50 79" stroke="url(#metalDark)" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <circle cx="50" cy="80" r="6" fill="#5b708a"/>
+          </g>
+          <!-- 爪心 -->
+          <rect x="28" y="0" width="44" height="30" rx="11" fill="url(#metal)" stroke="#2b3c50" stroke-width="2"/>
+          <rect x="38" y="8" width="24" height="7" rx="3.5" fill="#33465c" opacity=".55"/>
+          <circle cx="50" cy="22" r="3.4" fill="#3ad6ff"/>
+          <circle cx="50" cy="22" r="7" fill="#3ad6ff" opacity=".22"/>
+          <rect x="45" y="28" width="10" height="15" rx="4" fill="url(#metalDark)" stroke="#2b3c50" stroke-width="1.6"/>
+          <!-- 左爪 -->
+          <g id="prongL">
+            <path d="M50 38 C44 54 35 65 26 72 C22 76 23 82 29 83" stroke="#22303f" stroke-width="15" stroke-linecap="round" fill="none"/>
+            <path d="M50 38 C44 54 35 65 26 72 C22 76 23 82 29 83" stroke="url(#metal)" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <circle cx="29" cy="83" r="6.5" fill="url(#metalDark)" stroke="#22303f" stroke-width="1.6"/>
+          </g>
+          <!-- 右爪 -->
+          <g id="prongR">
+            <path d="M50 38 C56 54 65 65 74 72 C78 76 77 82 71 83" stroke="#22303f" stroke-width="15" stroke-linecap="round" fill="none"/>
+            <path d="M50 38 C56 54 65 65 74 72 C78 76 77 82 71 83" stroke="url(#metal)" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <circle cx="71" cy="83" r="6.5" fill="url(#metalDark)" stroke="#22303f" stroke-width="1.6"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 抓力槽 -->
+      <div class="gripbox" id="gripbox">
+        <div class="grip-top"><b>抓力</b><em id="gripText">稳稳的</em></div>
+        <div class="grip-track"><i id="gripFill"></i></div>
+      </div>
+      <div class="combo-badge" id="comboBadge">连抓 ×2</div>
+
+      <div class="glass"></div>
+    </div>
+  </div>
+
+  <!-- 控制台 -->
+  <div class="base">
+    <div class="base-top">
+      <div class="prize" id="prize">
+        <div class="hatch"><span>取物口</span></div>
+      </div>
+      <div class="lcd">
+        <div class="lcd-main">
+          <div class="lcd-cap">已抓取</div>
+          <div class="lcd-num"><span id="score">0</span><i>只</i></div>
+        </div>
+        <div class="lcd-side">
+          <div class="lcd-cap">场内剩余</div>
+          <div class="lcd-rest"><span id="remain">12</span><i>只</i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" data-hold="left"><span class="lbl">左移</span><span class="kbd">←</span></button>
+      <button class="btn primary" data-act="grab"><span class="lbl" id="grabLbl">下爪</span><span class="kbd">SPACE</span></button>
+      <button class="btn" data-hold="right"><span class="lbl">右移</span><span class="kbd">→</span></button>
+      <button class="btn ghost" data-act="reset"><span class="lbl">重置装满</span><span class="kbd">R</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 六款玩偶模板 ============ -->
+<template id="tpl-bear">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="27" cy="29" r="13" fill="#a06a3c"/><circle cx="27" cy="29" r="7.5" fill="#dcab7c"/>
+    <circle cx="73" cy="29" r="13" fill="#a06a3c"/><circle cx="73" cy="29" r="7.5" fill="#dcab7c"/>
+    <ellipse cx="50" cy="72" rx="27" ry="24" fill="#c1854f"/>
+    <ellipse cx="50" cy="76" rx="15" ry="15" fill="#f2dcc4"/>
+    <circle cx="50" cy="44" r="25" fill="#cf9260"/>
+    <ellipse cx="50" cy="52" rx="12.5" ry="9" fill="#f8e6d2"/>
+    <ellipse cx="50" cy="48" rx="4.6" ry="3.5" fill="#4a2c16"/>
+    <path d="M50 51.5v3.2" stroke="#4a2c16" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="39.5" cy="39" r="3.6" fill="#3a2312"/><circle cx="60.5" cy="39" r="3.6" fill="#3a2312"/>
+    <circle cx="40.7" cy="37.8" r="1.3" fill="#fff"/><circle cx="61.7" cy="37.8" r="1.3" fill="#fff"/>
+    <ellipse cx="30" cy="49" rx="4.6" ry="3" fill="#ff9db2" opacity=".55"/>
+    <ellipse cx="70" cy="49" rx="4.6" ry="3" fill="#ff9db2" opacity=".55"/>
+  </svg>
+</template>
+
+<template id="tpl-rabbit">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="36" cy="20" rx="7.5" ry="20" fill="#f4e7ee" transform="rotate(-12 36 20)"/>
+    <ellipse cx="36" cy="20" rx="3.6" ry="13" fill="#ffc3d6" transform="rotate(-12 36 20)"/>
+    <ellipse cx="64" cy="20" rx="7.5" ry="20" fill="#f4e7ee" transform="rotate(12 64 20)"/>
+    <ellipse cx="64" cy="20" rx="3.6" ry="13" fill="#ffc3d6" transform="rotate(12 64 20)"/>
+    <ellipse cx="50" cy="74" rx="26" ry="22" fill="#f2e6ee"/>
+    <ellipse cx="50" cy="48" rx="24" ry="22" fill="#fbf5f8"/>
+    <circle cx="40" cy="45" r="3.4" fill="#4a3a44"/><circle cx="60" cy="45" r="3.4" fill="#4a3a44"/>
+    <circle cx="41" cy="43.8" r="1.2" fill="#fff"/><circle cx="61" cy="43.8" r="1.2" fill="#fff"/>
+    <path d="M50 51l-3.4 3h6.8z" fill="#ff9dbb"/>
+    <path d="M50 54v2.4M50 56.4c-2 2-4.4 1-4.4-.6M50 56.4c2 2 4.4 1 4.4-.6" stroke="#c98aa0" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="31" cy="52" rx="4.4" ry="3" fill="#ffb3c8" opacity=".7"/>
+    <ellipse cx="69" cy="52" rx="4.4" ry="3" fill="#ffb3c8" opacity=".7"/>
+  </svg>
+</template>
+
+<template id="tpl-penguin">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="24" cy="60" rx="7" ry="16" fill="#2b3c52" transform="rotate(14 24 60)"/>
+    <ellipse cx="76" cy="60" rx="7" ry="16" fill="#2b3c52" transform="rotate(-14 76 60)"/>
+    <ellipse cx="50" cy="57" rx="28" ry="34" fill="#33465e"/>
+    <ellipse cx="50" cy="62" rx="19" ry="27" fill="#f6fbff"/>
+    <circle cx="41" cy="38" r="3.6" fill="#0e1a26"/><circle cx="59" cy="38" r="3.6" fill="#0e1a26"/>
+    <circle cx="42.2" cy="36.8" r="1.3" fill="#fff"/><circle cx="60.2" cy="36.8" r="1.3" fill="#fff"/>
+    <path d="M50 44l-6.4 5 6.4 5 6.4-5z" fill="#ffb03a"/>
+    <ellipse cx="30" cy="45" rx="4" ry="2.6" fill="#ff9db2" opacity=".45"/>
+    <ellipse cx="70" cy="45" rx="4" ry="2.6" fill="#ff9db2" opacity=".45"/>
+    <ellipse cx="38" cy="92" rx="9" ry="4.5" fill="#ffb03a"/>
+    <ellipse cx="62" cy="92" rx="9" ry="4.5" fill="#ffb03a"/>
+  </svg>
+</template>
+
+<template id="tpl-frog">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="30" cy="34" r="13" fill="#79cf5b"/><circle cx="70" cy="34" r="13" fill="#79cf5b"/>
+    <circle cx="30" cy="33" r="8" fill="#fff"/><circle cx="70" cy="33" r="8" fill="#fff"/>
+    <circle cx="31" cy="34" r="4.4" fill="#22331c"/><circle cx="69" cy="34" r="4.4" fill="#22331c"/>
+    <circle cx="32.4" cy="32.4" r="1.6" fill="#fff"/><circle cx="70.4" cy="32.4" r="1.6" fill="#fff"/>
+    <ellipse cx="50" cy="64" rx="30" ry="28" fill="#8bdb6a"/>
+    <ellipse cx="50" cy="73" rx="18" ry="15" fill="#d6f5c4"/>
+    <path d="M38 60q12 10 24 0" stroke="#3f7a30" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="23" cy="64" rx="4.4" ry="3" fill="#ff9db2" opacity=".5"/>
+    <ellipse cx="77" cy="64" rx="4.4" ry="3" fill="#ff9db2" opacity=".5"/>
+  </svg>
+</template>
+
+<template id="tpl-cat">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <path d="M26 34L24 12l20 14z" fill="#f0a45e"/><path d="M74 34L76 12 56 26z" fill="#f0a45e"/>
+    <path d="M29 30l-1-11 10 8z" fill="#ffc7a3"/><path d="M71 30l1-11-10 8z" fill="#ffc7a3"/>
+    <ellipse cx="50" cy="72" rx="26" ry="23" fill="#f0a45e"/>
+    <ellipse cx="50" cy="76" rx="14" ry="14" fill="#ffe6cd"/>
+    <circle cx="50" cy="44" r="24" fill="#f7b273"/>
+    <path d="M44 26l2 8M50 24v9M56 26l-2 8" stroke="#d98a4a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="40" cy="44" r="3.4" fill="#3a2a1a"/><circle cx="60" cy="44" r="3.4" fill="#3a2a1a"/>
+    <circle cx="41" cy="42.8" r="1.2" fill="#fff"/><circle cx="61" cy="42.8" r="1.2" fill="#fff"/>
+    <path d="M50 50l-2.6 2.6h5.2z" fill="#e8748f"/>
+    <path d="M50 52.6v2M50 54.6c-1.8 1.8-4 .8-4-.6M50 54.6c1.8 1.8 4 .8 4-.6" stroke="#b4643a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M26 46l-9-2M26 50l-9 3M74 46l9-2M74 50l9 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  </svg>
+</template>
+
+<template id="tpl-pig">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <path d="M27 33L18 8l26 12z" fill="#f2a0b8"/><path d="M73 33L82 8 56 20z" fill="#f2a0b8"/>
+    <path d="M28 28l-6-13 13 7z" fill="#ffc6d8"/><path d="M72 28l6-13-13 7z" fill="#ffc6d8"/>
+    <ellipse cx="50" cy="72" rx="26" ry="23" fill="#f7b3c6"/>
+    <ellipse cx="50" cy="44" rx="25" ry="23" fill="#ffc2d3"/>
+    <ellipse cx="50" cy="52" rx="12" ry="9" fill="#ffa6bd"/>
+    <ellipse cx="46" cy="52" rx="2.2" ry="3.2" fill="#c96a86"/>
+    <ellipse cx="54" cy="52" rx="2.2" ry="3.2" fill="#c96a86"/>
+    <circle cx="39" cy="40" r="3.2" fill="#3a2a1a"/><circle cx="61" cy="40" r="3.2" fill="#3a2a1a"/>
+    <circle cx="40" cy="38.9" r="1.1" fill="#fff"/><circle cx="62" cy="38.9" r="1.1" fill="#fff"/>
+    <ellipse cx="29" cy="48" rx="4.6" ry="3" fill="#ff8fae" opacity=".55"/>
+    <ellipse cx="71" cy="48" rx="4.6" ry="3" fill="#ff8fae" opacity=".55"/>
+  </svg>
+</template>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 常量 ================= */
+  const W = 480, H = 560;            // 橱窗逻辑尺寸
+  const FLOOR_Y = 506;               // 地面高度
+  const RAIL_Y = 42;                 // 导轨
+  const CABLE_TOP = 58;              // 绳索起点（天车底部）
+  const CLAW_REST = 76;              // 抓手停靠高度
+  const CLAW_TIP = 76;               // 爪尖相对抓手的距离
+  const CLAW_MAX_Y = FLOOR_Y - 88;   // 爪尖刚好触底
+  const TROLLEY_MIN = 56, TROLLEY_MAX = W - 56;
+  const CHUTE_X1 = 112;              // 出货口右边界
+  const CHUTE_CX = 56;               // 出货口中心
+  const DOLL_R = 32;
+  const GRAV = 1500;
+  const MOVE_SPEED = 300;
+  const DOWN_SPEED = 780;
+  const UP_SPEED = 1000;
+  const CARRY_SPEED = 560;
+  const LOWER_SPEED = 470;
+  const DMIN = CHUTE_X1 + 10;        // 玩偶左边界（挡板右侧）
+  const DMAX = W - 12;               // 玩偶右边界
+
+  const TYPES = ['bear','rabbit','penguin','frog','cat','pig'];
+  // 玩偶重量：越重越容易脱爪
+  const WEIGHT = { bear:1, penguin:.96, pig:.9, cat:.84, frog:.79, rabbit:.74 };
+
+  /* ================= DOM ================= */
+  const machine  = document.getElementById('machine');
+  const playfield= document.getElementById('playfield');
+  const trolleyEl= document.getElementById('trolley');
+  const cableEl  = document.getElementById('cable');
+  const clawEl   = document.getElementById('claw');
+  const prongL   = document.getElementById('prongL');
+  const prongR   = document.getElementById('prongR');
+  const scoreEl  = document.getElementById('score');
+  const remainEl = document.getElementById('remain');
+  const prizeEl  = document.getElementById('prize');
+  const soundBtn = document.getElementById('soundBtn');
+  const grabLbl  = document.getElementById('grabLbl');
+  const gripbox  = document.getElementById('gripbox');
+  const gripFill = document.getElementById('gripFill');
+  const gripText = document.getElementById('gripText');
+  const comboBadge = document.getElementById('comboBadge');
+
+  /* ================= 状态 ================= */
+  const S = {
+    mode: 'idle',      // idle | down | close | up | carry | lower | open | up2
+    trolleyX: 240,
+    clawY: CLAW_REST,
+    originX: 240,
+    open: true,
+    angle: 1,
+    score: 0,
+    combo: 0,
+    grip: 1,
+    swing: 0,
+    swingV: 0,
+    hadCatch: false,
+    fast: false,
+    timer: 0,
+    wantGrab: false,
+    holding: null,
+    dolls: [],
+    busy: false
+  };
+  const keys = { left:false, right:false };
+
+  /* ================= 自适应缩放 ================= */
+  function fit(){
+    const w = machine.offsetWidth || 500;
+    const h = machine.offsetHeight || 846;
+    const s = Math.min((innerWidth - 14) / w, (innerHeight - 14) / h, 1.3);
+    machine.style.transform = 'translate(-50%,-50%) scale(' + s.toFixed(4) + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 120));
+
+  /* ================= 音效 ================= */
+  let audioCtx = null, muted = false;
+  function sfx(kind){
+    if (muted) return;
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      if (kind === 'drop'){
+        o.type = 'sine';
+        o.frequency.setValueAtTime(520, t);
+        o.frequency.exponentialRampToValueAtTime(190, t + 0.28);
+        g.gain.setValueAtTime(0.055, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.3);
+        o.start(t); o.stop(t + 0.32);
+      } else if (kind === 'grip'){
+        o.type = 'square';
+        o.frequency.setValueAtTime(180, t);
+        o.frequency.linearRampToValueAtTime(120, t + 0.1);
+        g.gain.setValueAtTime(0.04, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.12);
+        o.start(t); o.stop(t + 0.14);
+      } else if (kind === 'win'){
+        o.type = 'triangle';
+        [0, 0.09, 0.18].forEach((d, i) => {
+          const oo = audioCtx.createOscillator(), gg = audioCtx.createGain();
+          oo.connect(gg); gg.connect(audioCtx.destination);
+          oo.type = 'triangle';
+          oo.frequency.setValueAtTime([660, 880, 1180][i], t + d);
+          gg.gain.setValueAtTime(0.0001, t + d);
+          gg.gain.exponentialRampToValueAtTime(0.05, t + d + 0.02);
+          gg.gain.exponentialRampToValueAtTime(0.0008, t + d + 0.2);
+          oo.start(t + d); oo.stop(t + d + 0.22);
+        });
+        o.disconnect(); g.disconnect();
+      } else if (kind === 'empty'){
+        o.type = 'sine';
+        o.frequency.setValueAtTime(220, t);
+        o.frequency.exponentialRampToValueAtTime(120, t + 0.18);
+        g.gain.setValueAtTime(0.04, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.2);
+        o.start(t); o.stop(t + 0.22);
+      } else if (kind === 'reset'){
+        o.type = 'sine';
+        o.frequency.setValueAtTime(300, t);
+        o.frequency.exponentialRampToValueAtTime(720, t + 0.22);
+        g.gain.setValueAtTime(0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.26);
+        o.start(t); o.stop(t + 0.28);
+      } else if (kind === 'slip'){
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(340, t);
+        o.frequency.exponentialRampToValueAtTime(70, t + 0.34);
+        g.gain.setValueAtTime(0.045, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+        o.start(t); o.stop(t + 0.38);
+      } else if (kind === 'speed'){
+        o.type = 'sine';
+        o.frequency.setValueAtTime(760, t);
+        o.frequency.exponentialRampToValueAtTime(1240, t + 0.12);
+        g.gain.setValueAtTime(0.035, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.15);
+        o.start(t); o.stop(t + 0.16);
+      }
+    } catch(e){ /* 静默失败，不影响游戏 */ }
+  }
+  soundBtn.addEventListener('click', () => {
+    muted = !muted;
+    soundBtn.classList.toggle('muted', muted);
+    if (!muted) sfx('grip');
+  });
+
+  /* ================= 玩偶 ================= */
+  function makeDoll(type, x, y, rot){
+    const el = document.createElement('div');
+    el.className = 'doll';
+    el.innerHTML = document.getElementById('tpl-' + type).innerHTML;
+    playfield.appendChild(el);
+    const d = {
+      type, x, y,
+      vx: 0, vy: 0,
+      r: DOLL_R,
+      rot: rot || 0,
+      el, held: false, deliver: false, dead: false
+    };
+    S.dolls.push(d);
+    return d;
+  }
+
+  function clearDolls(){
+    S.dolls.forEach(d => d.el.remove());
+    S.dolls = [];
+  }
+
+  // 6 款 × 2 = 12 只，按六边形紧密堆积排成 5 / 4 / 3 三层
+  function spawnDolls(){
+    const deck = [];
+    for (let i = 0; i < 2; i++) TYPES.forEach(t => deck.push(t));
+    for (let i = deck.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const baseY = FLOOR_Y - DOLL_R;
+    const rowY = DOLL_R * 2;
+    const slots = [];
+    for (let i = 0; i < 5; i++) slots.push([154 + i * 70, baseY]);          // 底层 5 只
+    for (let i = 0; i < 4; i++) slots.push([189 + i * 70, baseY - rowY]);   // 中层 4 只
+    for (let i = 0; i < 3; i++) slots.push([224 + i * 70, baseY - rowY * 2]); // 顶层 3 只
+
+    slots.forEach((s, i) => {
+      const jx = (Math.random() - 0.5) * 12;
+      const jy = (Math.random() - 0.5) * 5;
+      makeDoll(deck[i], s[0] + jx, s[1] + jy - 2, (Math.random() - 0.5) * 9);
+    });
+    // 预演算，让玩偶堆自然落定
+    for (let i = 0; i < 150; i++) physics(1 / 60);
+    renderDolls();
+  }
+
+  function collect(d){
+    if (d.dead) return;
+    d.dead = true;
+    d.el.remove();
+    S.score++;
+    S.combo++;
+    updateHud();
+    popScore();
+    flashPrize();
+    toast('抓到啦！ +1', 'win', CHUTE_CX, FLOOR_Y - 22);
+    if (S.combo >= 2){
+      comboBadge.textContent = '连抓 ×' + S.combo;
+      comboBadge.classList.add('show');
+    }
+    sfx('win');
+    const left = S.dolls.filter(x => !x.dead).length;
+    if (left === 0){
+      setTimeout(() => toast('全部抓完啦 · 点「重置装满」', 'info', 240, 300), 700);
+    }
+  }
+
+  function breakCombo(){
+    if (S.combo === 0) return;
+    S.combo = 0;
+    comboBadge.classList.remove('show');
+    updateHud();
+  }
+
+  /* ================= 物理（AABB，方形抱枕可稳定堆叠） ================= */
+  function physics(dt){
+    const dolls = S.dolls;
+    const t = performance.now() / 1000;
+    const h = DOLL_R;
+
+    for (const d of dolls){
+      if (d.dead) continue;
+
+      if (d.held){
+        d.x = S.trolleyX + Math.sin(S.swing) * 15;
+        d.y = S.clawY + CLAW_TIP + h * 0.5 + Math.abs(S.swing) * 5;
+        d.vx = 0; d.vy = 0;
+        d.rot = S.swing * 17 + Math.sin(t * 9) * 2;
+        continue;
+      }
+
+      d.vy += GRAV * dt;
+      if (d.vy > 1100) d.vy = 1100;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vx *= Math.pow(0.10, dt);
+      d.rot *= Math.pow(0.02, dt);
+
+      if (d.deliver){
+        if (d.y > FLOOR_Y + 34) collect(d);
+        continue;
+      }
+
+      if (d.x - h < DMIN){ d.x = DMIN + h; d.vx = Math.abs(d.vx) * 0.25; }
+      if (d.x + h > DMAX){ d.x = DMAX - h; d.vx = -Math.abs(d.vx) * 0.25; }
+
+      if (d.y + h > FLOOR_Y){
+        d.y = FLOOR_Y - h;
+        if (d.vy > 0){
+          d.vy = -d.vy * 0.14;
+          if (Math.abs(d.vy) < 60) d.vy = 0;
+        }
+        d.vx *= Math.pow(0.02, dt);
+      }
+    }
+
+    // 逐对解算穿透，沿最小重叠轴推开
+    for (let it = 0; it < 4; it++){
+      let moved = false;
+      for (let i = 0; i < dolls.length; i++){
+        const a = dolls[i];
+        if (a.dead || a.held || a.deliver) continue;
+        for (let j = i + 1; j < dolls.length; j++){
+          const b = dolls[j];
+          if (b.dead || b.held || b.deliver) continue;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const ox = (a.r + b.r) - Math.abs(dx);
+          if (ox <= 0) continue;
+          const oy = (a.r + b.r) - Math.abs(dy);
+          if (oy <= 0) continue;
+          moved = true;
+          if (oy <= ox){
+            const s = dy >= 0 ? 1 : -1;
+            a.y -= s * oy * 0.5;
+            b.y += s * oy * 0.5;
+            // 被下方玩偶托住的一方清零下落速度，否则重力会一直累加导致穿透
+            if (s > 0){ if (a.vy > 0) a.vy = 0; }
+            else { if (b.vy > 0) b.vy = 0; }
+          } else {
+            const s = dx >= 0 ? 1 : -1;
+            a.x -= s * ox * 0.5;
+            b.x += s * ox * 0.5;
+          }
+        }
+      }
+      for (const d of dolls){
+        if (d.dead || d.held || d.deliver) continue;
+        if (d.x - h < DMIN) d.x = DMIN + h;
+        if (d.x + h > DMAX) d.x = DMAX - h;
+        if (d.y + h > FLOOR_Y) d.y = FLOOR_Y - h;
+        if (d.y - h < 110) d.y = 110 + h;
+      }
+      if (!moved) break;
+    }
+  }
+
+  /* ================= 抓取判定 ================= */
+  function tryGrab(){
+    const tip = S.clawY + CLAW_TIP;
+    let best = null, bestTop = Infinity;
+    for (const d of S.dolls){
+      if (d.dead || d.held || d.deliver) continue;
+      if (Math.abs(d.x - S.trolleyX) > d.r + 5) continue;
+      const top = d.y - d.r;
+      if (tip < top + 5) continue;      // 爪尖还没碰到
+      if (tip > d.y + d.r) continue;    // 已经越过（安全兜底）
+      if (top < bestTop){ bestTop = top; best = d; }
+    }
+    return best;
+  }
+
+  /* ================= 状态机 ================= */
+  function startGrab(){
+    S.originX = S.trolleyX;
+    S.mode = 'down';
+    S.open = true;
+    S.timer = 0;
+    S.grip = 1;
+    S.swing = 0;
+    S.swingV = 0;
+    S.hadCatch = false;
+    S.fast = false;
+    setBusy(true);
+    sfx('drop');
+  }
+
+  // 抓力：抓得越正、玩偶越轻，初始抓力越高
+  function calcGrip(d){
+    const offset = Math.abs(d.x - S.trolleyX) / (d.r + 5);
+    const center = Math.max(0, 1 - offset);
+    const weight = WEIGHT[d.type] || .9;
+    const g = 0.30 + center * 0.50 - (weight - 0.74) * 0.55 + (Math.random() - 0.5) * 0.12;
+    return Math.max(0.3, Math.min(1, g));
+  }
+
+  function shake(){
+    playfield.classList.remove('shake');
+    void playfield.offsetWidth;
+    playfield.classList.add('shake');
+    setTimeout(() => playfield.classList.remove('shake'), 260);
+  }
+
+  function finishCycle(){
+    S.mode = 'idle';
+    S.open = true;
+    S.fast = false;
+    S.swing = 0;
+    S.swingV = 0;
+    gripbox.classList.remove('show', 'danger');
+    setBusy(false);
+  }
+
+  // 吊运摆动：← → 反向施力可以稳住玩偶、减缓抓力流失
+  function updateSwing(dt, drive, drainBase, drainSwing){
+    const input = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    const t = performance.now() / 1000;
+    const step = Math.min(dt, 0.04);
+    const force = drive ? Math.sin(t * 4.2) * 3.3 : 0;
+    S.swingV += (-16 * S.swing - 1.35 * S.swingV + force + input * 18) * step;
+    S.swing += S.swingV * step;
+    if (S.swing > 1){ S.swing = 1; S.swingV *= -0.35; }
+    if (S.swing < -1){ S.swing = -1; S.swingV *= -0.35; }
+
+    if (!S.holding) return;
+    if (input !== 0){
+      S.grip = Math.min(1, S.grip + 2.2 * dt);   // 吊运中按住任意方向键 = 稳住爪子
+    }
+    S.grip -= (drainBase + Math.abs(S.swing) * drainSwing) * dt;
+    if (S.grip <= 0) slipDoll();
+  }
+
+  function slipDoll(){
+    const d = S.holding;
+    if (!d) return;
+    S.holding = null;
+    d.held = false;
+    d.el.classList.remove('held', 'just-grabbed');
+    d.deliver = false;
+    d.vx = 400 + Math.random() * 80;              // 往右甩，避开出货口
+    d.vy = 60;
+    d.rot = S.swing * 20;
+    breakCombo();
+    toast('手滑了！玩偶滑落', 'warn', clampX(S.trolleyX), S.clawY + 104);
+    sfx('slip');
+    shake();
+  }
+
+  function releaseDoll(){
+    const d = S.holding;
+    if (!d) return;
+    if (S.grip < 0.15){ slipDoll(); return; }   // 松爪前一刻脱手
+    S.holding = null;
+    d.held = false;
+    d.el.classList.remove('held', 'just-grabbed');
+    d.deliver = true;
+    d.x = CHUTE_CX;
+    d.y = S.clawY + CLAW_TIP + 4;
+    d.vx = 0;
+    d.vy = 30;
+    d.rot = 0;
+  }
+
+  function update(dt){
+    const k = S.fast ? 2.1 : 1;
+    switch (S.mode){
+
+      case 'idle': {
+        let dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        if (dir !== 0){
+          S.trolleyX += dir * MOVE_SPEED * dt;
+          if (S.trolleyX < TROLLEY_MIN) S.trolleyX = TROLLEY_MIN;
+          if (S.trolleyX > TROLLEY_MAX) S.trolleyX = TROLLEY_MAX;
+        }
+        if (S.wantGrab){ S.wantGrab = false; startGrab(); }
+        break;
+      }
+
+      case 'down': {
+        S.clawY += DOWN_SPEED * k * dt;
+        const d = tryGrab();
+        if (d){
+          S.holding = d;
+          d.held = true;
+          d.el.classList.add('held', 'just-grabbed');
+          setTimeout(() => d.el.classList.remove('just-grabbed'), 360);
+          S.grip = calcGrip(d);
+          S.swing = 0; S.swingV = 0;
+          S.hadCatch = true;
+          S.mode = 'close';
+          S.timer = 0;
+          shake();
+          sfx('grip');
+        } else if (S.clawY >= CLAW_MAX_Y){
+          S.clawY = CLAW_MAX_Y;
+          S.mode = 'close';
+          S.timer = 0;
+          sfx('grip');
+        }
+        break;
+      }
+
+      case 'close': {
+        S.open = false;
+        S.timer += dt * k;
+        if (S.timer > 0.18){ S.mode = 'up'; S.timer = 0; }
+        break;
+      }
+
+      case 'up': {
+        S.clawY -= UP_SPEED * k * dt;
+        updateSwing(dt * k, S.holding !== null, 0.35, 1.0);
+        if (S.clawY <= CLAW_REST){
+          S.clawY = CLAW_REST;
+          if (S.holding && S.grip < 0.16) slipDoll();   // 爪力耗尽，直接脱手
+          if (S.holding){
+            S.mode = 'carry';
+            toast('按住 ← / → 稳住玩偶 · 空格加速', 'info', clampX(S.trolleyX), S.clawY + 104);
+          } else {
+            if (!S.hadCatch){
+              toast('空抓 · 原路退回', 'warn', clampX(S.trolleyX), S.clawY + 96);
+              sfx('empty');
+              breakCombo();
+            }
+            finishCycle();
+          }
+        }
+        break;
+      }
+
+      case 'carry': {
+        const dx = CHUTE_CX - S.trolleyX;
+        if (Math.abs(dx) < 3){
+          S.trolleyX = CHUTE_CX;
+          S.mode = 'lower';
+        } else {
+          S.trolleyX += Math.sign(dx) * Math.min(Math.abs(dx), CARRY_SPEED * k * dt);
+        }
+        updateSwing(dt * k, true, 0.5, 1.4);
+        break;
+      }
+
+      case 'lower': {
+        S.clawY += LOWER_SPEED * k * dt;
+        if (S.clawY >= FLOOR_Y - 148){
+          S.clawY = FLOOR_Y - 148;
+          S.mode = 'open';
+          S.timer = 0;
+        }
+        break;
+      }
+
+      case 'open': {
+        S.timer += dt * k;
+        if (S.timer > 0.04) S.open = true;
+        if (S.timer > 0.13) releaseDoll();
+        if (S.timer > 0.3){ S.mode = 'up2'; S.timer = 0; }
+        break;
+      }
+
+      case 'up2': {
+        S.clawY -= UP_SPEED * k * dt;
+        if (S.clawY <= CLAW_REST){
+          S.clawY = CLAW_REST;
+          finishCycle();
+        }
+        break;
+      }
+    }
+
+    // 爪口开合插值
+    const target = S.open ? 1 : 0;
+    S.angle += (target - S.angle) * Math.min(1, dt * 20);
+    if (Math.abs(S.angle - target) < 0.002) S.angle = target;
+  }
+
+  function clampX(x){ return Math.max(110, Math.min(W - 110, x)); }
+
+  /* ================= 渲染 ================= */
+  function renderDolls(){
+    for (const d of S.dolls){
+      if (d.dead) continue;
+      d.el.style.transform = 'translate3d(' + (d.x - d.r) + 'px,' + (d.y - d.r) + 'px,0) rotate(' + d.rot.toFixed(2) + 'deg)';
+      d.el.style.zIndex = d.held ? 235 : (20 + Math.round(d.y / 10));
+    }
+  }
+
+  function render(){
+    trolleyEl.style.left = S.trolleyX + 'px';
+    cableEl.style.left = S.trolleyX + 'px';
+    cableEl.style.height = Math.max(2, S.clawY - CABLE_TOP) + 'px';
+    clawEl.style.left = S.trolleyX + 'px';
+    clawEl.style.top = S.clawY + 'px';
+    clawEl.style.transform = 'rotate(' + (S.swing * 8).toFixed(2) + 'deg)';
+    const a = (S.angle * 26).toFixed(2);
+    prongL.setAttribute('transform', 'rotate(' + a + ' 50 40)');
+    prongR.setAttribute('transform', 'rotate(' + (-a) + ' 50 40)');
+
+    if (S.holding){
+      const g = Math.max(0, Math.min(1, S.grip));
+      gripbox.classList.add('show');
+      gripbox.style.left = (S.trolleyX > 372 ? S.trolleyX - 158 : S.trolleyX + 62) + 'px';
+      gripbox.style.top = (S.clawY + 6) + 'px';
+      gripFill.style.width = (g * 100).toFixed(1) + '%';
+      gripFill.style.background = g > .62
+        ? 'linear-gradient(90deg,#42dfa0,#9dffd4)'
+        : g > .34
+          ? 'linear-gradient(90deg,#ffd166,#ffeeaa)'
+          : 'linear-gradient(90deg,#ff5b5b,#ffa07a)';
+      gripText.textContent = g > .62 ? '稳稳的' : g > .34 ? '有点晃' : '快掉了！';
+      gripbox.classList.toggle('danger', g <= .34);
+    } else {
+      gripbox.classList.remove('show', 'danger');
+    }
+    renderDolls();
+  }
+
+  /* ================= HUD ================= */
+  let lastScore = -1, lastRemain = -1;
+  function updateHud(){
+    if (S.score !== lastScore){ scoreEl.textContent = S.score; lastScore = S.score; }
+    const left = S.dolls.filter(d => !d.dead).length;
+    if (left !== lastRemain){ remainEl.textContent = left; lastRemain = left; }
+  }
+  function popScore(){
+    scoreEl.classList.add('pop');
+    setTimeout(() => scoreEl.classList.remove('pop'), 190);
+  }
+  function flashPrize(){
+    prizeEl.classList.add('hit');
+    const p = document.createElement('div');
+    p.className = 'plusone';
+    p.textContent = '+1';
+    prizeEl.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+    setTimeout(() => prizeEl.classList.remove('hit'), 900);
+  }
+  function setBusy(b){
+    S.busy = b;
+    machine.classList.toggle('busy', b);
+    grabLbl.textContent = b ? '加速' : '下爪';
+  }
+
+  /* ================= 提示 ================= */
+  function toast(text, kind, x, y){
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.textContent = text;
+    el.style.left = (x == null ? S.trolleyX : x) + 'px';
+    el.style.top = (y == null ? S.clawY + 40 : y) + 'px';
+    playfield.appendChild(el);
+    setTimeout(() => el.remove(), 1550);
+  }
+
+  /* ================= 交互 ================= */
+  function requestGrab(){
+    if (S.mode !== 'idle') return;
+    S.wantGrab = true;
+  }
+
+  // 空闲时下爪，动画中则加速回程 —— 空间键全程都有用
+  function pressAction(){
+    if (S.mode === 'idle'){ requestGrab(); return; }
+    if (!S.fast){ S.fast = true; sfx('speed'); }
+  }
+
+  function reset(){
+    clearDolls();
+    S.holding = null;
+    S.mode = 'idle';
+    S.open = true;
+    S.angle = 1;
+    S.clawY = CLAW_REST;
+    S.trolleyX = 240;
+    S.originX = 240;
+    S.score = 0;
+    S.combo = 0;
+    S.grip = 1;
+    S.swing = 0;
+    S.swingV = 0;
+    S.hadCatch = false;
+    S.fast = false;
+    S.wantGrab = false;
+    S.timer = 0;
+    gripbox.classList.remove('show', 'danger');
+    comboBadge.classList.remove('show');
+    setBusy(false);
+    keys.left = keys.right = false;
+    document.querySelectorAll('.btn.on').forEach(b => b.classList.remove('on'));
+    spawnDolls();
+    updateHud();
+    render();
+    toast('已重新装满 · 计数归零', 'info', 240, 300);
+    sfx('reset');
+  }
+
+  // 按钮
+  document.querySelectorAll('[data-hold]').forEach(btn => {
+    const dir = btn.dataset.hold;
+    const on = e => {
+      e.preventDefault();
+      keys[dir] = true;
+      btn.classList.add('on');
+      if (btn.setPointerCapture && e.pointerId != null){
+        try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+      }
+    };
+    const off = () => { keys[dir] = false; btn.classList.remove('on'); };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointercancel', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+  });
+
+  document.querySelectorAll('[data-act]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      btn.blur();
+      if (btn.dataset.act === 'grab') pressAction();
+      else if (btn.dataset.act === 'reset') reset();
+    });
+  });
+
+  window.addEventListener('pointerup', () => {
+    keys.left = keys.right = false;
+    document.querySelectorAll('.btn.on').forEach(b => b.classList.remove('on'));
+  });
+  window.addEventListener('blur', () => {
+    keys.left = keys.right = false;
+    document.querySelectorAll('.btn.on').forEach(b => b.classList.remove('on'));
+  });
+
+  // 键盘
+  window.addEventListener('keydown', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA'){ keys.left = true; e.preventDefault(); }
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD'){ keys.right = true; e.preventDefault(); }
+    else if (e.code === 'Space'){
+      e.preventDefault();
+      if (!e.repeat) pressAction();
+    }
+    else if (e.code === 'KeyR'){
+      e.preventDefault();
+      if (!e.repeat) reset();
+    }
+    else if (e.code === 'ArrowUp' || e.code === 'ArrowDown'){ e.preventDefault(); }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  });
+
+  /* ================= 主循环 ================= */
+  let last = performance.now();
+  function loop(now){
+    let dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.05) dt = 0.05;     // 切后台回来不会瞬移
+    if (dt < 0) dt = 0;
+
+    update(dt);
+    physics(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  /* ================= 启动 ================= */
+  // 橱窗里的浮尘
+  (function dust(){
+    for (let i = 0; i < 7; i++){
+      const el = document.createElement('i');
+      el.className = 'dust';
+      el.style.left = (18 + Math.random() * 440) + 'px';
+      el.style.top = (90 + Math.random() * 380) + 'px';
+      el.style.animationDelay = (Math.random() * 9).toFixed(2) + 's';
+      el.style.animationDuration = (7 + Math.random() * 6).toFixed(2) + 's';
+      playfield.appendChild(el);
+    }
+  })();
+
+  fit();
+  spawnDolls();
+  updateHud();
+  render();
+  requestAnimationFrame(loop);
+
+  setTimeout(() => {
+    const touch = window.matchMedia && window.matchMedia('(hover:none)').matches;
+    toast(touch ? '对准后下爪 · 吊运时按住左右稳住玩偶' : '方向键移动 · 空格下爪 · 吊运时按住左右稳住', 'info', 240, 250);
+  }, 600);
+
+  // 调试/测试钩子
+  window.__claw = { S, reset, requestGrab, pressAction, keys };
+})();
+</script>
+</body>
+</html>
