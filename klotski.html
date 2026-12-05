@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>华容道 · Klotski</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,340px)}
+#board{position:relative;width:100%;aspect-ratio:4/5;background:#e8c88f;border:2px solid #8a6a3f;border-radius:12px;overflow:hidden}
+.p{position:absolute;border-radius:8px;display:grid;place-items:center;font-size:clamp(12px,3.4vw,18px);font-weight:900;cursor:pointer;transition:left .16s,top .16s,box-shadow .16s;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.25)}
+.p.sel{box-shadow:0 0 0 3px var(--green),0 3px 10px rgba(0,0,0,.3)}
+.bigp{background:linear-gradient(145deg,#e5484d,#a41f36);color:#fff}
+.vp{background:linear-gradient(145deg,#5b9bcf,#2b5c8a);color:#fff}
+.hp{background:linear-gradient(145deg,#59e0a8,#268a68);color:#07150f}
+.sp{background:linear-gradient(145deg,#ffd166,#d69b28);color:#4a3200}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🧩 华容道</h1><div class="s"><span>步数 <b id="steps">0</b></span><button id="reset">重置</button></div></div>
+  <div id="board"></div>
+  <div class="msg" id="msg">选中棋子后按方向键移动，把红色大块移到底部中央</div>
+  <div class="tip">点击棋子选中 · <b>方向键 / WASD</b> 滑动 · 手机点棋子后点相邻空位</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),board=$('board'),CW=25,CH=20;
+// x,y 为格子坐标，w,h 为占格数
+const INIT=[
+ {t:'bigp',x:1,y:0,w:2,h:2,n:'曹'},
+ {t:'vp',x:0,y:0,w:1,h:2,n:'张'},
+ {t:'vp',x:3,y:0,w:1,h:2,n:'赵'},
+ {t:'hp',x:0,y:2,w:2,h:1,n:'关羽'},
+ {t:'hp',x:2,y:2,w:2,h:1,n:'马超'},
+ {t:'sp',x:0,y:3,w:1,h:1,n:'兵'},
+ {t:'sp',x:1,y:3,w:1,h:1,n:'兵'},
+ {t:'sp',x:2,y:3,w:1,h:1,n:'兵'},
+ {t:'sp',x:3,y:3,w:1,h:1,n:'兵'}];
+let ps,sel,steps,over;
+function reset(){ps=INIT.map(p=>({...p}));sel=null;steps=0;over=false;$('steps').textContent=0;$('msg').textContent='选中棋子后按方向键移动，把红色大块移到底部中央';draw()}
+function occupied(x,y,skip){return ps.some(p=>p!==skip&&x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h)}
+function canMove(p,dx,dy){
+  const X=p.x+dx,Y=p.y+dy;
+  if(X<0||Y<0||X+p.w>4||Y+p.h>5)return false;
+  for(let y=Y;y<Y+p.h;y++)for(let x=X;x<X+p.w;x++)if(occupied(x,y,p))return false;
+  return true;
+}
+function move(dx,dy){
+  if(over)return;
+  if(sel===null){sel=ps.findIndex(p=>p.t==='bigp');draw();return}
+  const p=ps[sel];if(!p||!canMove(p,dx,dy))return;
+  p.x+=dx;p.y+=dy;steps++;$('steps').textContent=steps;draw();
+  if(p.t==='bigp'&&p.x===1&&p.y===3){over=true;$('msg').innerHTML='🎉 <b>关羽出来了！步数 '+steps+'</b>'}
+}
+function draw(){
+  board.innerHTML='';
+  ps.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='p '+p.t+(sel===i?' sel':'');
+    d.style.left=(p.x*CW)+'%';d.style.top=(p.y*CH)+'%';d.style.width=(p.w*CW)+'%';d.style.height=(p.h*CH)+'%';
+    d.textContent=p.n;d.dataset.i=i;board.appendChild(d);
+  });
+}
+board.addEventListener('click',e=>{
+  const d=e.target.closest('.p');if(!d)return;
+  const i=+d.dataset.i;
+  if(sel===i){sel=null;draw();return}
+  if(sel!==null){
+    const a=ps[sel],b=ps[i];
+    const dx=b.x>a.x+a.w-1?1:b.x+b.w-1<a.x?-1:0;
+    const dy=b.y>a.y+a.h-1?1:b.y+b.h-1<a.y?-1:0;
+    if(dx&&dy===0){for(let k=0;k<4;k++){if(canMove(a,dx,0)){a.x+=dx;steps++}else break}}
+    else if(dy&&dx===0){for(let k=0;k<5;k++){if(canMove(a,0,dy)){a.y+=dy;steps++}else break}}
+    $('steps').textContent=steps;sel=null;draw();return;
+  }
+  sel=i;draw();
+});
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'){e.preventDefault();move(0,-1)}
+  if(k==='arrowdown'||k==='s'){e.preventDefault();move(0,1)}
+  if(k==='arrowleft'||k==='a'){e.preventDefault();move(-1,0)}
+  if(k==='arrowright'||k==='d'){e.preventDefault();move(1,0)}
+});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

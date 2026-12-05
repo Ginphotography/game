@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>记忆序列 · Simon</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,380px)}
+#pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;aspect-ratio:1;width:min(100%,340px);margin:0 auto}
+.b{border-radius:18px;cursor:pointer;transition:filter .1s,transform .1s;border:3px solid rgba(255,255,255,.15)}
+.b:hover{filter:brightness(1.3)}.b.lit{filter:brightness(2);transform:scale(.96)}
+.b:nth-child(1){background:#2f9e77}.b:nth-child(2){background:#c2475e}.b:nth-child(3){background:#c99a2e}.b:nth-child(4){background:#356bb8}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔔 记忆序列</h1><div class="s"><span>关卡 <b id="lv">1</b></span><button id="reset">重开</button></div></div>
+  <div id="pad"><div class="b" data-i="0"></div><div class="b" data-i="1"></div><div class="b" data-i="2"></div><div class="b" data-i="3"></div></div>
+  <div class="msg" id="msg">记住灯光顺序，然后重复它</div>
+  <div class="tip">每过一关多一步 · <b>速度会逐渐加快</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),bs=[...document.querySelectorAll('.b')];
+let seq,pos,lv,locked,over,speed;
+function reset(){lv=1;seq=[];over=false;nextRound()}
+function nextRound(){
+  seq.push((Math.random()*4)|0);pos=0;locked=true;over=false;speed=Math.max(280,620-lv*26);
+  $('lv').textContent=lv;$('msg').textContent='仔细看…';play();
+}
+function play(){
+  let i=0;const t=setInterval(()=>{
+    if(i>0)light(seq[i-1],0);
+    if(i<seq.length){light(seq[i],420);i++}
+    else{clearInterval(t);setTimeout(()=>{locked=false;$('msg').textContent='轮到你了！'},350)}
+  },speed);
+}
+function light(i,ms){bs[i].classList.add('lit');setTimeout(()=>bs[i].classList.remove('lit'),ms)}
+function click(i){
+  if(locked||over)return;light(i,150);
+  if(i!==seq[pos]){over=true;locked=true;$('msg').innerHTML='❌ <b>错了！正确序列有 '+seq.length+' 步</b>';return}
+  pos++;
+  if(pos===seq.length){lv++;$('msg').innerHTML='✅ <b>正确！进入第 '+lv+' 关</b>';locked=true;setTimeout(nextRound,900)}
+}
+bs.forEach((b,i)=>b.onclick=()=>click(i));$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

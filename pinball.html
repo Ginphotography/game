@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>弹球机 · Pinball</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,70vh,400px);aspect-ratio:2/3}canvas{width:100%;height:100%}
+.pad{display:flex;gap:12px;justify-content:center}.pad button{min-width:110px;font-size:14px}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🕹️ 弹球机</h1><div class="s"><span>得分 <b id="score">0</b></span><span>剩余 <b id="balls">3</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">弹球机</h2><p id="ovp">← → 或下方按钮控制挡板</p><button class="primary" id="again">发球</button></div>
+  </div></div>
+  <div class="pad"><button data-f="left">◀ 左挡板</button><button data-f="right">右挡板 ▶</button></div>
+  <div class="tip">撞击圆形<b>弹力柱</b>得分 · 别让球从底部漏掉</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let ball,score,balls,fl={left:false,right:false},bumpers,run,over,tick;
+function reset(){
+  score=0;balls=3;run=false;over=false;tick=0;bumpers=[[110,170,26],[290,170,26],[200,260,32],[90,350,20],[310,350,20]];
+  $('score').textContent=0;$('balls').textContent=3;newBall();
+  $('ovt').textContent='弹球机';$('ovp').textContent='← → 或下方按钮控制挡板';$('again').textContent='发球';$('ov').classList.add('show');draw();
+}
+function newBall(){ball={x:W/2,y:H-90,vx:(Math.random()-.5)*3,vy:0,r:8};run=false}
+function start(){if(over)reset();run=true;ball.vy=-9;$('ov').classList.remove('show')}
+function step(){
+  tick++;if(!run||over){draw();return}
+  ball.vy+=.16;ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx)*.92}
+  if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx)*.92}
+  if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)*.9}
+  bumpers.forEach(([x,y,r])=>{
+    const dx=ball.x-x,dy=ball.y-y,d=Math.hypot(dx,dy);
+    if(d<r+ball.r&&d>0){const n=1/(d||1);ball.vx+=dx*n*4.5;ball.vy+=dy*n*4.5;score+=10;$('score').textContent=score}
+  });
+  // 挡板区域
+  const fy=H-70;
+  if(ball.y>fy-12&&ball.y<fy+18){
+    if(ball.x<W/2&&fl.left){ball.vy=-Math.max(7,Math.abs(ball.vy)*1.05);ball.vx+=2.2}
+    else if(ball.x>=W/2&&fl.right){ball.vy=-Math.max(7,Math.abs(ball.vy)*1.05);ball.vx-=2.2}
+    else if(ball.x<40||ball.x>W-40){ball.vy=-Math.abs(ball.vy)*.8}
+  }
+  ball.vx*=.998;
+  if(ball.y>H+20){
+    balls--;$('balls').textContent=balls;
+    if(balls<=0){over=true;run=false;$('ovt').textContent='游戏结束';$('ovp').textContent='得分 '+score;$('again').textContent='再来';$('ov').classList.add('show')}
+    else{newBall();$('ovt').textContent='丢球了';$('ovp').textContent='还剩 '+balls+' 颗球';$('again').textContent='继续';$('ov').classList.add('show');run=false}
+    draw();return;
+  }
+  draw();
+}
+function draw(){
+  g.fillStyle='#0d1620';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(38,0);g.lineTo(38,H);g.moveTo(W-38,0);g.lineTo(W-38,H);g.stroke();
+  bumpers.forEach(([x,y,r],i)=>{
+    g.fillStyle=i===2?'#a98cff':'#4fe3ff';g.shadowColor=g.fillStyle;g.shadowBlur=16;
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.shadowBlur=0;
+    g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.arc(x-r*.3,y-r*.3,r*.3,0,Math.PI*2);g.fill();
+  });
+  const fy=H-70;
+  g.fillStyle=fl.left?'#8bffd2':'#59e0a8';g.beginPath();g.moveTo(40,fy+16);g.lineTo(170,fy+(fl.left?-10:16));g.lineTo(170,fy+26);g.lineTo(40,fy+26);g.fill();
+  g.fillStyle=fl.right?'#8bffd2':'#59e0a8';g.beginPath();g.moveTo(W-40,fy+16);g.lineTo(W-170,fy+(fl.right?-10:16));g.lineTo(W-170,fy+26);g.lineTo(W-40,fy+26);g.fill();
+  g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=14;g.beginPath();g.arc(ball.x,ball.y,ball.r,0,Math.PI*2);g.fill();g.shadowBlur=0;
+  g.fillStyle='rgba(255,255,255,.35)';g.font='bold 11px system-ui';g.fillText('SCORE '+score,50,24);
+}
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){fl.left=true;if(!run)start()}if(e.key==='ArrowRight'){fl.right=true;if(!run)start()}});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')fl.left=false;if(e.key==='ArrowRight')fl.right=false});
+document.querySelectorAll('[data-f]').forEach(b=>{const k=b.dataset.f;
+  ['mousedown','touchstart'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();fl[k]=true;if(!run)start()},{passive:false}));
+  ['mouseup','mouseleave','touchend'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();fl[k]=false},{passive:false}));
+});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

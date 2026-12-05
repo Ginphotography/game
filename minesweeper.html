@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>扫雷 · Minesweeper</title>
+<link rel="stylesheet" href="game-base.css">
+<style>
+.w{width:min(100%,430px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.bar .s{display:flex;gap:12px;font-size:12px;color:var(--muted)}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:rgba(255,255,255,.04);padding:5px;border:1px solid var(--line);border-radius:11px;aspect-ratio:1}
+.cell{aspect-ratio:1;border:1px solid rgba(255,255,255,.09);border-radius:5px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-size:clamp(12px,3.4vw,17px);font-weight:900;cursor:pointer;color:#fff;transition:background .1s}
+.cell:hover:not(.open){background:rgba(89,224,168,.2)}
+.cell.open{background:rgba(255,255,255,.025);border-color:transparent;cursor:default}
+.cell.flag{color:var(--pink)}
+.cell.mine{background:rgba(255,114,159,.25)}
+.cell.bad{background:rgba(255,80,80,.4)}
+.c1{color:#4fe3ff}.c2{color:#59e0a8}.c3{color:#ff729f}.c4{color:#a98cff}.c5{color:#ffd166}.c6{color:#ff9d5c}.c7{color:#f5f5f5}.c8{color:#9fb4b0}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>💣 扫雷</h1><div class="s"><span>剩余 <b id="left">10</b></span><span>时间 <b id="time">0</b>s</span></div></div>
+  <div class="bar"><button id="face">🙂 新游戏</button><button id="mode">难度：初级 9×9</button></div>
+  <div id="grid"></div>
+  <div class="tip">左键翻开 · <b>右键 / 长按</b> 插旗 · 第一次点击必定安全</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid');
+const LV=[{r:9,c:9,m:10,n:'初级 9×9'},{r:12,c:12,m:22,n:'中级 12×12'},{r:14,c:14,m:36,n:'高级 14×14'}];
+let lv=0,R,C,M,board,flags,open,started,timer,secs,over,first;
+function init(){
+  ({r:R,c:C,m:M}=LV[lv]);$('mode').textContent='难度：'+LV[lv].n;
+  grid.style.gridTemplateColumns=`repeat(${C},1fr)`;grid.innerHTML='';
+  board=Array.from({length:R},()=>Array(C).fill(0));
+  flags=Array.from({length:R},()=>Array(C).fill(false));
+  open=Array.from({length:R},()=>Array(C).fill(false));
+  started=false;over=false;first=null;secs=0;clearInterval(timer);$('time').textContent=0;$('left').textContent=M;$('face').textContent='🙂 新游戏';
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){
+    const d=document.createElement('div');d.className='cell';d.dataset.x=x;d.dataset.y=y;grid.appendChild(d);
+  }
+}
+function cellAt(x,y){return grid.children[y*C+x]}
+function mines(y0,x0){
+  let placed=0;
+  while(placed<M){
+    const y=(Math.random()*R)|0,x=(Math.random()*C)|0;
+    if(board[y][x]===-1||(Math.abs(y-y0)<=1&&Math.abs(x-x0)<=1))continue;
+    board[y][x]=-1;placed++;
+  }
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){
+    if(board[y][x]===-1)continue;let n=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const Y=y+dy,X=x+dx;if((dx||dy)&&Y>=0&&Y<R&&X>=0&&X<C&&board[Y][X]===-1)n++;
+    }
+    board[y][x]=n;
+  }
+}
+function reveal(y,x){
+  if(over||open[y][x]||flags[y][x])return;
+  if(!started){mines(y,x);started=true;timer=setInterval(()=>{secs++;$('time').textContent=secs},1000)}
+  if(board[y][x]===-1){open[y][x]=true;cellAt(x,y).classList.add('open','mine');cellAt(x,y).textContent='💥';lose();return}
+  const st=[[y,x]];
+  while(st.length){
+    const [cy,cx]=st.pop();if(cy<0||cy>=R||cx<0||cx>=C||open[cy][cx]||flags[cy][cx])continue;
+    open[cy][cx]=true;const el=cellAt(cx,cy);el.classList.add('open');
+    const n=board[cy][cx];if(n){el.textContent=n;el.classList.add('c'+n)}
+    else for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)st.push([cy+dy,cx+dx]);
+  }
+  win();
+}
+function toggleFlag(y,x){
+  if(over||open[y][x])return;
+  flags[y][x]=!flags[y][x];const el=cellAt(x,y);
+  el.classList.toggle('flag',flags[y][x]);el.textContent=flags[y][x]?'🚩':'';
+  $('left').textContent=M-flags.flat().filter(Boolean).length;win();
+}
+function lose(){
+  over=true;clearInterval(timer);$('face').textContent='😵 再试一次';
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(board[y][x]===-1&&!flags[y][x]){cellAt(x,y).classList.add('mine');cellAt(x,y).textContent='💣'}
+}
+function win(){
+  if(over)return;
+  if(open.flat().filter(Boolean).length===R*C-M){over=true;clearInterval(timer);$('face').textContent='😎 通关!';
+    for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(board[y][x]===-1){flags[y][x]=true;cellAt(x,y).classList.add('flag');cellAt(x,y).textContent='🚩'}
+  }
+}
+let press=null;
+grid.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)reveal(+c.dataset.y,+c.dataset.x)});
+grid.addEventListener('contextmenu',e=>{const c=e.target.closest('.cell');if(c){e.preventDefault();toggleFlag(+c.dataset.y,+c.dataset.x)}});
+grid.addEventListener('touchstart',e=>{const c=e.target.closest('.cell');if(c)press={x:+c.dataset.x,y:+c.dataset.y,t:Date.now()}},{passive:true});
+grid.addEventListener('touchend',e=>{
+  if(!press)return;const p=press;press=null;
+  if(Date.now()-p.t>420){toggleFlag(p.y,p.x);e.preventDefault()}
+},{passive:false});
+$('face').onclick=init;$('mode').onclick=()=>{lv=(lv+1)%LV.length;init()};
+init();
+})();
+</script>
+</body>
+</html>

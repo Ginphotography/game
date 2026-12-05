@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>24 点 · Make 24</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,430px)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0}
+.num{background:linear-gradient(145deg,#233b52,#16283a);border:1px solid rgba(79,227,255,.35);border-radius:14px;aspect-ratio:.85;display:grid;place-items:center;font-size:clamp(28px,9vw,44px);font-weight:900;color:#67e8ff;cursor:pointer;transition:transform .14s,background .14s}
+.num.used{opacity:.25;transform:scale(.88)}
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.keys button{padding:11px 0;font-size:14px;font-weight:900}
+#expr{min-height:48px;border:1px dashed var(--line);border-radius:11px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:8px;font-size:20px;font-weight:800;color:var(--gold);background:rgba(255,255,255,.03)}
+#expr span{background:rgba(255,209,102,.14);border-radius:7px;padding:3px 8px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎯 24 点</h1><div class="s"><span>连对 <b id="streak">0</b></span><button id="undo">退格</button><button id="clear">清空</button><button id="next">换题</button></div></div>
+  <div class="nums" id="nums"></div>
+  <div class="keys" id="keys"></div>
+  <div id="expr"></div>
+  <div class="msg" id="msg">用四个数字和 + − × ÷ 括号，凑出 24（每个数字用一次）</div>
+  <div class="tip">点数字和运算符拼表达式 · <b>支持键盘输入</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),nums=$('nums'),keys=$('keys');
+let vals,expr,used,streak=0;
+function solve(v){
+  const eps=1e-6;
+  function go(a){
+    if(a.length===1)return Math.abs(a[0]-24)<eps;
+    for(let i=0;i<a.length;i++)for(let j=0;j<a.length;j++)if(i!==j){
+      const b=a.filter((_,k)=>k!==i&&k!==j),x=a[i],y=a[j];
+      if(go([...b,x+y])||go([...b,x-y])||go([...b,x*y]))return true;
+      if(Math.abs(y)>eps&&go([...b,x/y]))return true;
+    }
+    return false;
+  }
+  return go(v);
+}
+function next(){do{vals=Array.from({length:4},()=>1+((Math.random()*13)|0))}while(!solve(vals));expr='';used=[false,false,false,false];$('streak').textContent=streak;draw()}
+function draw(){
+  nums.innerHTML='';vals.forEach((v,i)=>{const d=document.createElement('div');d.className='num'+(used[i]?' used':'');d.textContent=v;d.dataset.i=i;nums.appendChild(d)});
+  $('expr').innerHTML=expr?expr.split(' ').map(t=>'<span>'+t+'</span>').join(''):'<span style="opacity:.4;background:none">点数字开始…</span>';
+}
+function add(t){
+  const n=parseInt(t,10);
+  if(!isNaN(n)){
+    const i=used.indexOf(false);if(i<0)return;
+    if(vals[i]!==n)return;used[i]=true;expr+=expr?' '+n:String(n);
+  }else if('+-×÷()'.includes(t))expr+=expr?' '+t:t;
+  draw();
+}
+function calc(s){
+  s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/\s/g,'');
+  if(!/^[0-9+\-*/().]+$/.test(s))throw Error('bad');
+  let ok=true;
+  const f=Function('"use strict";return ('+s+')');const v=f();
+  if(!isFinite(v))throw Error('inf');return v;
+}
+nums.addEventListener('click',e=>{const d=e.target.closest('.num');if(d&&!used[+d.dataset.i])add(d.textContent)});
+'+-×÷()'.split('').forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>add(t);keys.appendChild(b)});
+const clr=document.createElement('button');clr.textContent='=';clr.className='primary';clr.onclick=()=>{
+  try{
+    const v=calc(expr);
+    if(Math.abs(v-24)<1e-6){streak++;$('msg').innerHTML='🎉 <b>正确！= '+v+'</b> · 连对 '+streak;$('streak').textContent=streak;setTimeout(next,900)}
+    else $('msg').innerHTML='❌ 结果是 <b>'+Number(v.toFixed(4))+'</b>，不是 24';
+  }catch(e){$('msg').textContent='表达式不完整或有误'}
+};keys.appendChild(clr);
+$('undo').onclick=()=>{const parts=expr.split(' ');if(!parts.length)return;const last=parts.pop();const n=parseInt(last,10);if(!isNaN(n)){const i=vals.indexOf(n);if(i>=0&&used[i])used[i]=false}expr=parts.join(' ');draw()};
+$('clear').onclick=()=>{expr='';used=[false,false,false,false];draw()};
+$('next').onclick=()=>{$('msg').textContent='用四个数字和 + − × ÷ 括号，凑出 24（每个数字用一次）';next()};
+window.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(/[0-9]/.test(k)&&k.length===1){
+    const i=vals.findIndex((v,ix)=>v===Number(k)&&!used[ix]);if(i>=0)add(k);
+  }else if('+-*/()'.includes(k))add({'/':'÷','*':'×'}[k]||k);
+  else if(k==='Enter')clr.click();else if(k==='Backspace')$('undo').click();
+});
+next();
+})();
+</script>
+</body>
+</html>

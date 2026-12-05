@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>贪吃豆 · Pac-Man</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,70vh,380px);aspect-ratio:19/22}canvas{width:100%;height:100%;background:#05080f}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center;flex:none}
+.pad button{padding:11px 0;font-size:16px}.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>👻 贪吃豆</h1><div class="s"><span>分数 <b id="score">0</b></span><span>生命 <b id="life">3</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="380" height="440"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">准备出发</h2><p id="ovp">吃光豆子，避开幽灵</p><button class="primary" id="again">开始游戏</button></div>
+  </div></div>
+  <div class="pad"><button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button><button class="d" data-d="down">▼</button><button class="r" data-d="right">▶</button></div>
+  <div class="tip">方向键 / WASD 移动 · 吃到<b>大豆子</b>后可反吃幽灵</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const RAW=[
+'###################',
+'#........#........#',
+'#.##.###.#.###.##.#',
+'#o##.###.#.###.##o#',
+'#.................#',
+'#.##.#.#####.#.##.#',
+'#....#...#...#....#',
+'####.###.#.###.####',
+'####.#.......#.####',
+'####.#.#####.#.####',
+'......#.....#......',
+'####.#.#####.#.####',
+'####.#.......#.####',
+'####.#.#####.#.####',
+'#........#........#',
+'#.##.###.#.###.##.#',
+'#o..#.........#..o#',
+'##.#.#.#####.#.#.##',
+'#....#...#...#....#',
+'#.######.#.######.#',
+'#.................#',
+'###################'];
+const H=RAW.length,W=RAW[0].length,CW=cv.width/W,CH=cv.height/H;
+const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+let map,px,py,dir,want,ghosts,score,lives,left,fright,tick,run,over,started;
+function reset(){
+  map=RAW.map(r=>r.split(''));
+  px=9;py=16;dir=null;want='left';
+  ghosts=[
+    {x:9,y:10,c:'#ff729f',d:'left'},
+    {x:8,y:10,c:'#4fe3ff',d:'right'},
+    {x:10,y:10,c:'#ffd166',d:'up'},
+    {x:11,y:10,c:'#a98cff',d:'down'}];
+  score=0;lives=3;left=0;fright=0;tick=0;run=false;over=false;started=false;
+  map.forEach(r=>r.forEach(c=>{if(c==='.'||c==='o')left++}));
+  $('score').textContent=0;$('life').textContent=3;
+  $('ovt').textContent='准备出发';$('ovp').textContent='吃光豆子，避开幽灵';$('again').textContent='开始游戏';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();started=true;run=true;$('ov').classList.remove('show')}
+function free(x,y){if(y<0||y>=H)return false;if(x<0||x>=W)return y===10&&(x===-1||x===W)&&false;return map[y][x]!=='#'}
+function wrap(x){if(x<0)return W-1;if(x>=W)return 0;return x}
+function eat(y,x){
+  const c=map[y][x];
+  if(c==='.'){score+=10;left--}
+  else if(c==='o'){score+=50;left--;fright=110;ghosts.forEach(g=>g.d={up:'down',down:'up',left:'right',right:'left'}[g.d])}
+  if(c==='.'||c==='o'){map[y][x]=' ';$('score').textContent=score}
+  if(left<=0){over=true;run=false;$('ovt').textContent='🎉 全部吃光！';$('ovp').textContent='最终得分 '+score;$('again').textContent='再来一局';$('ov').classList.add('show')}
+}
+function step(){
+  tick++;
+  if(!run||over){draw();return}
+  if(fright>0)fright--;
+  if(free(px+DIR[want][0],py+DIR[want][1]))dir=want;
+  if(dir){
+    const [dx,dy]=DIR[dir];
+    if(free(px+dx,py+dy)){px=wrap(px+dx);py+=dy;eat(py,px)}
+  }
+  ghosts.forEach(g=>{
+    const opts=[];
+    for(const k of ['up','down','left','right']){
+      const [dx,dy]=DIR[k];
+      if((k==='up'&&g.d==='down')||(k==='down'&&g.d==='up')||(k==='left'&&g.d==='right')||(k==='right'&&g.d==='left'))continue;
+      const x=wrap(g.x+dx),y=g.y+dy;if(free(g.x+dx,y))opts.push({k,x,y});
+    }
+    if(!opts.length)return;
+    opts.forEach(o=>{
+      const d=Math.abs(o.x-px)+Math.abs(o.y-py);
+      o.s=(fright>0?-d:d)+Math.random()*2;
+    });
+    opts.sort((a,b)=>b.s-a.s);const o=opts[0];g.x=o.x;g.y=o.y;g.d=o.k;
+  });
+  for(const g of ghosts){
+    if(g.x===px&&g.y===py){
+      if(fright>0){g.x=9;g.y=10;score+=200;$('score').textContent=score}
+      else{
+        lives--;$('life').textContent=lives;started=false;run=false;dir=null;px=9;py=16;
+        ghosts.forEach((h,i)=>{h.x=9+i-1;h.y=10});
+        if(lives<=0){over=true;$('ovt').textContent='游戏结束';$('ovp').textContent='得分 '+score;$('again').textContent='再来一局';$('ov').classList.add('show')}
+        else{$('ovt').textContent='被抓住了！';$('ovp').textContent='剩余 '+lives+' 条生命';$('again').textContent='继续';$('ov').classList.add('show')}
+        break;
+      }
+    }
+  }
+  draw();
+}
+function draw(){
+  g.fillStyle='#05080f';g.fillRect(0,0,cv.width,cv.height);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const c=map[y][x],X=x*CW,Y=y*CH;
+    if(c==='#'){g.fillStyle='#1b3fa8';g.fillRect(X+1,Y+1,CW-2,CH-2);g.fillStyle='rgba(120,180,255,.22)';g.fillRect(X+2,Y+2,CW-4,2)}
+    else if(c==='.'){g.fillStyle='#ffd9a0';g.beginPath();g.arc(X+CW/2,Y+CH/2,2.4,0,Math.PI*2);g.fill()}
+    else if(c==='o'){g.fillStyle='#fff';g.shadowColor='#ffd166';g.shadowBlur=10;g.beginPath();g.arc(X+CW/2,Y+CH/2,5.5+Math.sin(tick*.15)*1.2,0,Math.PI*2);g.fill();g.shadowBlur=0}
+  }
+  const mouth=started?Math.abs(Math.sin(tick*.22))*.42:.2;
+  g.fillStyle='#ffd166';g.shadowColor='#ffd166';g.shadowBlur=12;
+  g.beginPath();g.moveTo(px*CW+CW/2,py*CH+CH/2);
+  const a=dir?{left:Math.PI,right:0,up:-Math.PI/2,down:Math.PI/2}[dir]:0;
+  g.arc(px*CW+CW/2,py*CH+CH/2,CW*.42,a+mouth,a+Math.PI*2-mouth);g.closePath();g.fill();g.shadowBlur=0;
+  ghosts.forEach(gh=>{
+    const X=gh.x*CW+CW/2,Y=gh.y*CH+CH/2,R=CW*.4;
+    g.fillStyle=fright>0?'#5b8cff':gh.c;g.shadowColor=g.fillStyle;g.shadowBlur=10;
+    g.beginPath();g.arc(X,Y-R*.1,R,Math.PI,0);g.lineTo(X+R,Y+R*.65);
+    for(let i=0;i<3;i++){const bx=X+R-i*(2*R/3);g.quadraticCurveTo(bx-R/6,Y+R*.3,bx-R/3,Y+R*.65);g.lineTo(bx-R/3,Y+R*.65)}
+    g.lineTo(X-R,Y+R*.65);g.closePath();g.fill();g.shadowBlur=0;
+    g.fillStyle='#fff';g.beginPath();g.arc(X-R*.32,Y-R*.1,R*.27,0,Math.PI*2);g.arc(X+R*.32,Y-R*.1,R*.27,0,Math.PI*2);g.fill();
+    g.fillStyle='#1b2a5c';g.beginPath();g.arc(X-R*.28,Y-R*.1,R*.13,0,Math.PI*2);g.arc(X+R*.36,Y-R*.1,R*.13,0,Math.PI*2);g.fill();
+  });
+}
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  const d=k==='arrowup'||k==='w'?'up':k==='arrowdown'||k==='s'?'down':k==='arrowleft'||k==='a'?'left':k==='arrowright'||k==='d'?'right':null;
+  if(d){e.preventDefault();if(!started)start();want=d}
+});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(!started)start();want=b.dataset.d});
+$('again').onclick=start;$('reset').onclick=reset;
+setInterval(step,125);reset();
+})();
+</script>
+</body>
+</html>

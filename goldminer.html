@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>黄金矿工 · Gold Miner</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(94vw,66vh,480px);aspect-ratio:1}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>💰 黄金矿工</h1><div class="s"><span>目标 <b id="goal">650</b></span><span>得分 <b id="score">0</b></span><span>时间 <b id="time">60</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="480" height="480"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">黄金矿工</h2><p id="ovp">点击放下钩子，抓金块换高分</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="tip">点击画面放下钩子 · <b>钻石轻且值钱</b>，石头重且分低</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let hook,objs,score,time,timer,run,over,caught,phase,ang,dir;
+function reset(){
+  ang=Math.PI/2;dir=1;hook={len:0,max:0,state:'swing'};caught=null;score=0;time=60;run=false;over=false;
+  objs=[];
+  for(let i=0;i<9;i++){
+    const t=Math.random(),x=30+Math.random()*(W-60),y=170+Math.random()*270;
+    if(t<.5)objs.push({x,y,r:15,t:'gold',v:60+Math.random()*60});
+    else if(t<.72)objs.push({x,y,r:11,t:'rock',v:12});
+    else objs.push({x,y,r:9,t:'gem',v:180});
+  }
+  $('score').textContent=0;$('time').textContent=60;
+  $('ovt').textContent='黄金矿工';$('ovp').textContent='点击放下钩子，抓金块换高分';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show');clearInterval(timer);timer=setInterval(()=>{time--;$('time').textContent=time;if(time<=0)end()},1000)}
+function end(){over=true;run=false;clearInterval(timer);$('ovt').textContent=score>=650?'🎉 达标！':'时间到';$('ovp').textContent='得分 '+score+' / 650';$('again').textContent='再来';$('ov').classList.add('show')}
+function drop(){if(!run||over||hook.state!=='swing')return;hook.state='extend';hook.len=0}
+function step(){
+  if(!run||over){draw();return}
+  if(hook.state==='swing'){
+    ang+=dir*.016;if(ang>2.9){ang=2.9;dir=-1}if(ang<.25){ang=.25;dir=1}
+  }else if(hook.state==='extend'){
+    hook.len+=7;const hx=W/2+Math.cos(ang)*hook.len,hy=Math.sin(ang)*hook.len+40;
+    const i=objs.findIndex(o=>Math.hypot(o.x-hx,o.y-hy)<o.r+7);
+    if(i>=0){caught=objs[i];objs.splice(i,1);hook.state='pull'}
+    else if(hook.len>460||hy>H){hook.state='pull'}
+  }else if(hook.state==='pull'){
+    hook.len-=caught?(caught.t==='rock'?3:6):8;
+    if(hook.len<=0){hook.len=0;hook.state='swing';if(caught){score+=caught.v;$('score').textContent=score;caught=null}}
+  }
+  draw();
+}
+function draw(){
+  const sky=g.createLinearGradient(0,0,0,220);sky.addColorStop(0,'#1a2438');sky.addColorStop(1,'#5a4030');g.fillStyle=sky;g.fillRect(0,0,W,220);
+  g.fillStyle='#3b2a1e';g.fillRect(0,220,W,H-220);
+  g.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<28;i++)g.fillRect((i*131)%W,240+(i*67)%220,4,3);
+  objs.forEach(o=>{
+    g.fillStyle=o.t==='gold'?'#ffd166':o.t==='gem'?'#4fe3ff':'#7a7f85';g.shadowColor=g.fillStyle;g.shadowBlur=12;
+    g.beginPath();g.arc(o.x,o.y,o.r,0,Math.PI*2);g.fill();g.shadowBlur=0;
+    if(o.t==='gem'){g.fillStyle='#fff';g.beginPath();g.moveTo(o.x,o.y-o.r);g.lineTo(o.x+o.r*.6,o.y);g.lineTo(o.x,o.y+o.r);g.lineTo(o.x-o.r*.6,o.y);g.fill()}
+  });
+  const hx=W/2+Math.cos(ang)*hook.len,hy=40+Math.sin(ang)*hook.len;
+  g.strokeStyle='#c9c9c9';g.lineWidth=3;g.beginPath();g.moveTo(W/2,40);g.lineTo(hx,hy);g.stroke();
+  g.strokeStyle='#e8e8e8';g.lineWidth=3;g.beginPath();g.arc(hx,hy,9,0,Math.PI*2);g.stroke();
+  if(caught){g.fillStyle=caught.t==='gold'?'#ffd166':caught.t==='gem'?'#4fe3ff':'#7a7f85';g.beginPath();g.arc(hx,hy+8,caught.r,0,Math.PI*2);g.fill()}
+  g.fillStyle='#8a6a3f';g.fillRect(W/2-22,20,44,22);g.fillStyle='#59e0a8';g.beginPath();g.arc(W/2,40,11,0,Math.PI*2);g.fill();
+}
+cv.addEventListener('click',()=>{if(!run)start();else drop()});
+cv.addEventListener('touchstart',e=>{e.preventDefault();if(!run)start();else drop()},{passive:false});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>接水果 · Catch Fruit</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,70vh,400px);aspect-ratio:2/3}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🍎 接水果</h1><div class="s"><span>得分 <b id="score">0</b></span><span>生命 <b id="life">3</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">接水果</h2><p id="ovp">左右移动篮子，接水果别接炸弹</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="tip">鼠标 / 手指拖动 · <b>← →</b> 或 A D 移动 · 漏水果也会扣命</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let basket,items,score,life,run,over,tick,keys={};
+function reset(){
+  basket={x:W/2,w:76};items=[];score=0;life=3;run=false;over=false;tick=0;keys={};
+  $('score').textContent=0;$('life').textContent=3;
+  $('ovt').textContent='接水果';$('ovp').textContent='左右移动篮子，接水果别接炸弹';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function hurt(){life--;$('life').textContent=life;if(life<=0){over=true;run=false;$('ovt').textContent='游戏结束';$('ovp').textContent='得分 '+score;$('again').textContent='再来';$('ov').classList.add('show')}}
+function step(){
+  tick++;if(!run||over){draw();return}
+  if(keys.left)basket.x-=5;if(keys.right)basket.x+=5;basket.x=Math.max(basket.w/2,Math.min(W-basket.w/2,basket.x));
+  if(tick%Math.max(12,30-score*.04)===0){
+    const bomb=Math.random()<.18;
+    items.push({x:20+Math.random()*(W-40),y:-25,r:15,v:2.3+tick*.0015,bomb,ico:bomb?'💣':['🍎','🍊','🍌','🍇','🍓'][(Math.random()*5)|0]});
+  }
+  items=items.filter(it=>{
+    it.y+=it.v;
+    if(it.y>H-46&&it.y<H-20&&Math.abs(it.x-basket.x)<basket.w/2+it.r){
+      if(it.bomb)hurt();else{score+=10;$('score').textContent=score}
+      return false;
+    }
+    if(it.y>H+20){if(!it.bomb)hurt();return false}
+    return true;
+  });
+  draw();
+}
+function draw(){
+  g.fillStyle='#12263a';g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<40;i++)g.fillRect((i*97)%W,(i*71+tick*.3)%H,2,2);
+  items.forEach(it=>{g.font=(it.r*2.2)+'px serif';g.textAlign='center';g.fillText(it.ico,it.x,it.y+it.r*.5)});
+  g.fillStyle='#d69b28';g.beginPath();g.moveTo(basket.x-basket.w/2,H-40);g.lineTo(basket.x+basket.w/2,H-40);g.lineTo(basket.x+basket.w/2-10,H-12);g.lineTo(basket.x-basket.w/2+10,H-12);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.65)';g.font='bold 11px system-ui';g.fillText('CATCH THE FRUIT',10,22);
+}
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
+function move(e){const r=cv.getBoundingClientRect();basket.x=(e.clientX-r.left)*(W/r.width)}
+cv.addEventListener('mousemove',move);
+cv.addEventListener('touchmove',e=>{move(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('click',()=>{if(!run)start()});
+cv.addEventListener('touchstart',e=>{move(e.touches[0]);if(!run)start()},{passive:true});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

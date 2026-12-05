@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>金字塔纸牌 · Pyramid</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,480px)}
+#pyr{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:300px}
+.row{display:flex;gap:3px;justify-content:center}
+.card{width:clamp(34px,9.5vw,50px);height:clamp(48px,13.5vw,70px);border-radius:6px;background:#f7f7f2;color:#18202a;display:grid;place-items:center;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .12s,border-color .12s;border:2px solid transparent;user-select:none}
+.card.red{color:#d43b52}.card.covered{filter:brightness(.5);cursor:default}
+.card.pick{border-color:var(--green);transform:translateY(-6px)}
+.card.gone{visibility:hidden}
+#stock{display:flex;gap:8px;justify-content:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔺 金字塔纸牌</h1><div class="s"><span>剩余 <b id="left">28</b></span><span>洗牌 <b id="redeal">2</b></span><button id="reset">新局</button></div></div>
+  <div id="pyr"></div>
+  <div id="stock"></div>
+  <div class="msg" id="msg">配对两张点数之和为 13 的牌（K=13 可单独移除）</div>
+  <div class="tip">只有<b>最底层的牌</b>可以点击 · A=1, J=11, Q=12, K=13</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),pyr=$('pyr'),stock=$('stock');
+const S=['♠','♥','♦','♣'];
+let cards,redeal,sel,over,stockCards;
+function nd(){return S.flatMap(s=>Array.from({length:13},(_,i)=>({s,v:i+1,n:i===1?'A':i===11?'J':i===12?'Q':i===13?'K':i+1}))).sort(()=>Math.random()-.5)}
+function reset(){
+  const d=nd();cards=[];let k=0;
+  for(let r=0;r<7;r++)for(let i=0;i<=r;i++)cards.push({...d[k++],r,i,gone:false});
+  stockCards=d.slice(28);redeal=2;sel=null;over=false;
+  $('msg').textContent='配对两张点数之和为 13 的牌（K=13 可单独移除）';draw();
+}
+function exposed(c){
+  if(c.gone)return false;
+  const below=cards.filter(q=>q.r===c.r+1&&!q.gone&&(q.i===c.i||q.i===c.i+1));
+  return below.length===0;
+}
+function cardEl(c,key){
+  const d=document.createElement('div');d.className='card'+(c.s==='♥'||c.s==='♦'?' red':'')+(c.gone?' gone':(!exposed(c)&&c.r!==undefined?' covered':''))+(sel&&sel.key===key?' pick':'');
+  d.textContent=c.n+c.s;d.dataset.key=key;return d;
+}
+function draw(){
+  pyr.innerHTML='';
+  for(let r=0;r<7;r++){
+    const row=document.createElement('div');row.className='row';
+    cards.forEach((c,i)=>{if(c.r===r)row.appendChild(cardEl(c,'p'+i))});
+    pyr.appendChild(row);
+  }
+  stock.innerHTML='';
+  stockCards.forEach((c,i)=>stock.appendChild(cardEl(c,'s'+i)));
+  const left=cards.filter(c=>!c.gone).length;$('left').textContent=left;$('redeal').textContent=redeal;
+  if(left===0&&!over){over=true;$('msg').innerHTML='🎉 <b>全部清空，你赢了！</b>'}
+}
+function get(key){return key[0]==='p'?cards[+key.slice(1)]:stockCards[+key.slice(1)]}
+function click(key){
+  if(over)return;const c=get(key);
+  if(c.r!==undefined&&!exposed(c)){$('msg').textContent='这张牌被压住了';return}
+  if(c.gone)return;
+  if(c.v===13){c.gone=true;sel=null;draw();$('msg').textContent='K 单独移除！';return}
+  if(!sel){sel={key,c};draw();$('msg').textContent='再选一张点数为 '+(13-c.v)+' 的牌';return}
+  if(sel.key===key){sel=null;draw();return}
+  if(sel.c.v+c.v===13){sel.c.gone=true;c.gone=true;sel=null;draw();$('msg').textContent='配对成功！'}
+  else{sel={key,c};draw();$('msg').textContent='点数之和不是 13，重新选择'}
+}
+[pyr,stock].forEach(el=>el.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)click(c.dataset.key)}));
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

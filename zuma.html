@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>祖玛 · Zuma</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(94vw,66vh,480px);aspect-ratio:4/5}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔮 祖玛</h1><div class="s"><span>得分 <b id="score">0</b></span><span>连击 <b id="combo">0</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="500"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">祖玛</h2><p id="ovp">移动鼠标瞄准，点击发射同色球</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="tip">三个及以上<b>同色相连</b>即可消除 · 别让球链滚进洞口</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+const COL=['#ff729f','#ffd166','#59e0a8','#4fe3ff','#a98cff'],R=13,TY=110;
+let chain,shot,cur,nxt,aimX,score,combo,run,over,tick;
+function reset(){
+  chain=Array.from({length:12},()=>({c:(Math.random()*5)|0,x:-20-Math.random()*200}));
+  cur=(Math.random()*5)|0;nxt=(Math.random()*5)|0;shot=null;aimX=W/2;score=0;combo=0;run=false;over=false;tick=0;
+  $('score').textContent=0;$('combo').textContent=0;
+  $('ovt').textContent='祖玛';$('ovp').textContent='移动鼠标瞄准，点击发射同色球';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function shoot(){if(!run||over||shot)return;shot={x:W/2,y:H-70,c:cur};cur=nxt;nxt=(Math.random()*5)|0}
+function step(){
+  tick++;if(!run||over){draw();return}
+  const gap=34;
+  chain.forEach((b,i)=>{b.x+=i===0?.35:.31});
+  // 保持间距
+  for(let i=chain.length-1;i>0;i--)if(chain[i].x-chain[i-1].x>gap)chain[i].x=chain[i-1].x+gap;
+  if(chain.length&&chain[chain.length-1].x>W+30){over=true;run=false;$('ovt').textContent='球进洞了';$('ovp').textContent='得分 '+score;$('again').textContent='再来';$('ov').classList.add('show');draw();return}
+  if(shot){
+    const a=Math.atan2(TY-shot.y,aimX-shot.x);shot.x+=Math.cos(a)*8;shot.y+=Math.sin(a)*8;
+    if(shot.y<=TY+8){
+      let idx=chain.findIndex(b=>b.x>shot.x);if(idx<0)idx=chain.length;
+      chain.splice(idx,0,{c:shot.c,x:shot.x});shot=null;resolve(idx);
+    }
+  }
+  if(tick%160===0&&chain.length<22)chain.unshift({c:(Math.random()*5)|0,x:-30});
+  draw();
+}
+function resolve(idx){
+  let l=idx,r=idx;while(l>0&&chain[l-1].c===chain[idx].c)l--;while(r<chain.length-1&&chain[r+1].c===chain[idx].c)r++;
+  if(r-l+1>=3){
+    const n=r-l+1;chain.splice(l,n);score+=n*20;combo++;$('score').textContent=score;$('combo').textContent=combo;
+    if(combo>=3)setTimeout(()=>{combo=0;$('combo').textContent=0},800);
+  }else combo=0;
+}
+function draw(){
+  g.fillStyle='#0d1620';g.fillRect(0,0,W,H);
+  g.fillStyle='#1c3a36';g.fillRect(0,TY-22,W,44);g.fillStyle='rgba(89,224,168,.18)';g.fillRect(0,TY-22,W,3);
+  g.fillStyle='#05100c';g.beginPath();g.arc(W+6,TY,26,0,Math.PI*2);g.fill();g.fillStyle='#59e0a8';g.font='bold 10px system-ui';g.fillText('HOLE',W-52,TY+3);
+  const bub=(x,y,c,r=R)=>{g.fillStyle=COL[c];g.shadowColor=COL[c];g.shadowBlur=10;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.shadowBlur=0;g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(x-r*.3,y-r*.35,r*.25,0,Math.PI*2);g.fill()};
+  chain.forEach(b=>bub(b.x,TY,b.c));
+  if(shot)bub(shot.x,shot.y,shot.c);
+  g.fillStyle='#1d3242';g.beginPath();g.roundRect(W/2-24,H-58,48,20,8);g.fill();bub(W/2,H-70,cur);
+  g.fillStyle='rgba(255,255,255,.55)';g.font='bold 10px system-ui';g.fillText('NEXT',W-38,H-66);bub(W-38,H-46,nxt,R*.65);
+}
+function point(e){const r=cv.getBoundingClientRect();aimX=Math.max(10,Math.min(W-10,(e.clientX-r.left)*(W/r.width)))}
+cv.addEventListener('mousemove',point);
+cv.addEventListener('touchmove',e=>{point(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('click',e=>{point(e);if(!run)start();else shoot()});
+cv.addEventListener('touchstart',e=>{point(e.touches[0]);if(!run)start();else shoot()},{passive:true});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>打字游戏 · Typing Rush</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,440px)}
+#area{height:min(60vh,420px);position:relative;background:#0d1620;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.word{position:absolute;font-size:17px;font-weight:900;color:var(--cyan);white-space:nowrap;text-shadow:0 0 10px rgba(79,227,255,.4)}
+.word.done{color:var(--green);opacity:.5}
+.inputbox{width:100%;font:inherit;font-size:17px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);outline:none}
+.inputbox:focus{border-color:var(--green)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>⌨️ 打字游戏</h1><div class="s"><span>得分 <b id="score">0</b></span><span>失误 <b id="miss">0</b>/3</span><button id="reset">重开</button></div></div>
+  <div id="area"></div>
+  <input class="inputbox" id="inp" placeholder="输入屏幕上的单词后按回车" autocomplete="off" spellcheck="false">
+  <div class="msg" id="msg">单词落到底部就算失误，输入正确按回车消除</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),area=$('area'),inp=$('inp');
+const WORDS=['apple','brain','cloud','dream','earth','flame','grape','house','input','jolly','knife','lemon','mouse','night','ocean','piano','queen','river','smile','tiger','unity','water','xenon','youth','zebra'];
+let words,score,miss,run,over,timer,spawnN;
+function reset(){
+  words=[];score=0;miss=0;run=false;over=false;spawnN=0;inp.value='';inp.disabled=false;
+  $('score').textContent=0;$('miss').textContent=0;$('msg').textContent='单词落到底部就算失误，输入正确按回车消除';area.innerHTML='';
+}
+function start(){if(over)reset();run=true;$('msg').textContent='开始打字！'}
+function add(){
+  const t=WORDS[(Math.random()*WORDS.length)|0];
+  const used=words.map(w=>w.t);if(used.includes(t))return;
+  const d=document.createElement('div');d.className='word';d.textContent=t;d.style.left=(8+Math.random()*65)+'%';d.style.top='0px';area.appendChild(d);
+  words.push({t,el:d,y:0});
+}
+function step(){
+  if(!run||over)return;
+  if(++spawnN%(Math.max(12,34-score*.3))===0)add();
+  words.forEach(w=>{
+    w.y+=.45+score*.004;w.el.style.top=w.y+'px';
+    if(w.y>area.clientHeight-30){
+      w.el.remove();w.dead=true;miss++;$('miss').textContent=miss;
+      if(miss>=3){over=true;run=false;$('msg').innerHTML='💥 <b>游戏结束，得分 '+score+'</b>';inp.disabled=true}
+    }
+  });
+  words=words.filter(w=>!w.dead);
+}
+$('inp').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(!run)start();
+  const v=inp.value.trim().toLowerCase();if(!v)return;
+  const i=words.findIndex(w=>w.t===v);
+  if(i>=0){words[i].el.classList.add('done');setTimeout(()=>words[i].el.remove(),150);words.splice(i,1);score+=10;$('score').textContent=score;inp.value='';$('msg').textContent='✓ 正确！'}
+  else{miss++;$('miss').textContent=miss;inp.value='';$('msg').textContent='✗ 没有这个单词';
+    if(miss>=3){over=true;run=false;$('msg').innerHTML='💥 <b>游戏结束，得分 '+score+'</b>';inp.disabled=true}}
+});
+$('reset').onclick=reset;reset();setInterval(step,30);
+})();
+</script>
+</body>
+</html>

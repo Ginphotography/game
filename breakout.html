@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>打砖块 · Breakout</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,66vh,400px);aspect-ratio:4/5}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🧨 打砖块</h1><div class="s"><span>分数 <b id="score">0</b></span><span>关卡 <b id="lv">1</b></span><span>生命 <b id="life">3</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="500"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">准备开始</h2><p id="ovp">点击任意位置发射小球</p><button class="primary" id="again">开始游戏</button></div>
+  </div></div>
+  <div class="tip">鼠标 / 手指移动挡板 · <b>← →</b> 也可控制 · <b>空格</b> 发球</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+const COLS=['#4fe3ff','#59e0a8','#ffd166','#ff9d5c','#ff729f','#a98cff'];
+let pad,ball,bricks,score,lives,level,run,over,keys={};
+function makeBricks(){
+  const b=[],rc=5,cc=8,bw=(W-20)/cc-6,bh=20;
+  for(let r=0;r<rc;r++)for(let c=0;c<cc;c++)b.push({x:10+c*(bw+6),y:42+r*(bh+7),w:bw,h:bh,c:COLOS(r),alive:true});
+  return b;
+}
+function COLOS(r){return COLS[r%COLS.length]}
+function reset(){score=0;lives=3;level=1;over=false;run=false;$('score').textContent=0;$('life').textContent=3;$('lv').textContent=1;setup();$('ovt').textContent='准备开始';$('ovp').textContent='点击任意位置发射小球';$('again').textContent='开始游戏';$('ov').classList.add('show')}
+function setup(){
+  pad={x:W/2-45,y:H-28,w:90,h:11};ball={x:W/2,y:H-40,vx:0,vy:0,r:6};
+  bricks=makeBricks();run=false;draw();
+}
+function launch(){if(over||run)return;ball.vx=(Math.random()*.6-.3+ (Math.random()<.5?-1:1)*1.9)*2.2;ball.vy=-4.6;run=true;$('ov').classList.remove('show')}
+function step(){
+  if(keys.left)pad.x-=6;if(keys.right)pad.x+=6;
+  pad.x=Math.max(4,Math.min(W-pad.w-4,pad.x));
+  if(!run){ball.x=pad.x+pad.w/2;ball.y=H-40;draw();return}
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.x<ball.r){ball.x=ball.r;ball.vx*=-1}if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx*=-1}
+  if(ball.y<ball.r){ball.y=ball.r;ball.vy*=-1}
+  if(ball.y>pad.y-ball.r&&ball.y<H&&ball.vy>0&&ball.x>pad.x&&ball.x<pad.x+pad.w&&ball.y<H-12){
+    ball.y=pad.y-ball.r;
+    const hit=(ball.x-(pad.x+pad.w/2))/(pad.w/2);ball.vx=hit*4.4;ball.vy=-Math.sqrt(Math.max(4,22-ball.vx*ball.vx));
+  }
+  for(const b of bricks){
+    if(!b.alive)continue;
+    if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
+      b.alive=false;score+=10;$('score').textContent=score;
+      const ox=Math.min(ball.x-b.x,b.x+b.w-ball.x),oy=Math.min(ball.y-b.y,b.y+b.h-ball.y);
+      if(ox<oy)ball.vx*=-1;else ball.vy*=-1;
+      break;
+    }
+  }
+  if(bricks.every(b=>!b.alive)){
+    level++;$('lv').textContent=level;
+    if(level%3===1){lives++;$('life').textContent=lives}
+    setup();$('ovt').textContent='第 '+level+' 关';$('ovp').textContent='砖块已清空，继续挑战';$('again').textContent='继续';$('ov').classList.add('show');return;
+  }
+  if(ball.y>H+12){
+    lives--;$('life').textContent=lives;
+    if(lives<=0){over=true;run=false;$('ovt').textContent='游戏结束';$('ovp').textContent='最终得分 '+score+' · 到达第 '+level+' 关';$('again').textContent='再来一局';$('ov').classList.add('show')}
+    else{setup();$('ovt').textContent='丢失一球';$('ovp').textContent='剩余 '+lives+' 条生命';$('again').textContent='继续';$('ov').classList.add('show')}
+    return;
+  }
+  draw();
+}
+function draw(){
+  g.fillStyle='#0d1620';g.fillRect(0,0,W,H);
+  bricks.forEach(b=>{if(!b.alive)return;g.fillStyle=b.c;g.globalAlpha=.85;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,4);g.fill();g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.28)';g.fillRect(b.x+3,b.y+2,b.w-6,2)});
+  g.fillStyle='#8bffd2';g.shadowColor='#59e0a8';g.shadowBlur=14;g.beginPath();g.roundRect(pad.x,pad.y,pad.w,pad.h,6);g.fill();g.shadowBlur=0;
+  g.fillStyle='#fff';g.shadowColor='#4fe3ff';g.shadowBlur=16;g.beginPath();g.arc(ball.x,ball.y,ball.r,0,Math.PI*2);g.fill();g.shadowBlur=0;
+}
+function move(e){const r=cv.getBoundingClientRect();pad.x=(e.clientX-r.left)*(W/r.width)-pad.w/2}
+cv.addEventListener('mousemove',move);
+cv.addEventListener('touchmove',e=>{move(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('click',launch);
+cv.addEventListener('touchstart',e=>{move(e.touches[0]);launch()},{passive:true});
+$('again').onclick=launch;$('reset').onclick=reset;
+window.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;
+  if(e.key===' '){e.preventDefault();launch()}
+});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});
+setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

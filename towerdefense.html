@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>塔防 · Tower Defense</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(94vw,66vh,480px);aspect-ratio:1}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🗼 塔防</h1><div class="s"><span>金币 <b id="coin">120</b></span><span>生命 <b id="life">10</b></span><span>波次 <b id="wave">1</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="480" height="480"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">塔防</h2><p id="ovp">点击草地放炮塔（每座 40 金币）</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="tip">敌人沿<b>褐色路径</b>前进 · 炮塔自动攻击 · 漏掉敌人扣生命</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,N=12,S=W/N;
+const PATH=[[0,2],[2,2],[2,6],[6,6],[6,2],[9,2],[9,9],[12,9]];
+let towers,foes,bullets,coin,life,wave,spawnN,run,over,tick;
+function reset(){
+  towers=[];foes=[];bullets=[];coin=120;life=10;wave=1;spawnN=0;run=false;over=false;tick=0;
+  $('coin').textContent=coin;$('life').textContent=life;$('wave').textContent=wave;
+  $('ovt').textContent='塔防';$('ovp').textContent='点击草地放炮塔（每座 40 金币）';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function pathPos(t){
+  let total=0;const segs=[];
+  for(let i=1;i<PATH.length;i++){const a=PATH[i-1],b=PATH[i],len=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);segs.push({a,b,len});total+=len}
+  let d=t*total;
+  for(const s of segs){if(d<=s.len){const r=d/s.len;return{x:(s.a[0]+(s.b[0]-s.a[0])*r)*S+S/2,y:(s.a[1]+(s.b[1]-s.a[1])*r)*S+S/2}}d-=s.len}
+  return{x:W+20,y:9*S+S/2};
+}
+function onPath(c,r){return PATH.some((p,i)=>{if(i===0)return false;const a=PATH[i-1],b=p;return (r===a[1]&&r===b[1]&&c>=Math.min(a[0],b[0])&&c<=Math.max(a[0],b[0]))||(c===a[0]&&c===b[0]&&r>=Math.min(a[1],b[1])&&r<=Math.max(a[1],b[1]))})}
+function step(){
+  tick++;if(!run||over){draw();return}
+  if(tick%(Math.max(22,52-wave*3))===0&&spawnN<8+wave*3){foes.push({t:0,hp:20+wave*8,max:20+wave*8,s:.0018+wave*.0001});spawnN++}
+  foes.forEach(f=>{
+    f.t+=f.s;const p=pathPos(f.t);f.x=p.x;f.y=p.y;
+    if(f.t>=1&&!f.dead){f.dead=true;life--;$('life').textContent=life;if(life<=0){over=true;run=false;$('ovt').textContent='基地失守';$('ovp').textContent='坚持到第 '+wave+' 波';$('again').textContent='再来';$('ov').classList.add('show')}}
+  });
+  towers.forEach(t=>{
+    if(tick%t.rate===0){
+      let best=null,bd=1e9;foes.forEach(f=>{if(f.dead)return;const d=Math.hypot(f.x-t.x,f.y-t.y);if(d<105&&d<bd){bd=d;best=f}});
+      if(best)bullets.push({x:t.x,y:t.y,target:best,v:5});
+    }
+  });
+  bullets.forEach(b=>{
+    if(b.target&&!b.target.dead){
+      const dx=b.target.x-b.x,dy=b.target.y-b.y,d=Math.hypot(dx,dy)||1;
+      if(d<8){b.target.hp-=12;b.dead=true;if(b.target.hp<=0){b.target.dead=true;coin+=8;$('coin').textContent=coin}}
+      else{b.x+=dx/d*b.v;b.y+=dy/d*b.v}
+    }else b.dead=true;
+  });
+  bullets=bullets.filter(b=>!b.dead);foes=foes.filter(f=>!f.dead);
+  if(!foes.length&&spawnN>=8+wave*3){wave++;spawnN=0;coin+=40;$('coin').textContent=coin;$('wave').textContent=wave}
+  draw();
+}
+function draw(){
+  g.fillStyle='#1d3b2c';g.fillRect(0,0,W,W);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(onPath(c,r)){g.fillStyle='#7a5a3c';g.fillRect(c*S,r*S,S+1,S+1)}
+  g.fillStyle='#1d3242';towers.forEach(t=>{g.beginPath();g.arc(t.x,t.y,12,0,Math.PI*2);g.fill();g.fillStyle='#4fe3ff';g.fillRect(t.x-3,t.y-16,6,12);g.fillStyle='#1d3242'});
+  foes.forEach(f=>{const hp=f.hp/f.max;g.fillStyle='#ff729f';g.beginPath();g.arc(f.x,f.y,9,0,Math.PI*2);g.fill();
+    g.fillStyle='rgba(0,0,0,.4)';g.fillRect(f.x-10,f.y-14,20,3);g.fillStyle='#59e0a8';g.fillRect(f.x-10,f.y-14,20*hp,3)});
+  bullets.forEach(b=>{g.fillStyle='#ffd166';g.beginPath();g.arc(b.x,b.y,3,0,Math.PI*2);g.fill()});
+  g.fillStyle='rgba(255,255,255,.5)';g.font='bold 11px system-ui';g.fillText('点击空地建塔 40 金币',10,20);
+}
+cv.addEventListener('click',e=>{
+  const r=cv.getBoundingClientRect(),c=Math.floor((e.clientX-r.left)*(W/r.width)/S),rr=Math.floor((e.clientY-r.top)*(W/r.height)/S);
+  if(!run){start();return}
+  if(onPath(c,rr)){$('ovp').textContent='不能建在路径上';return}
+  if(towers.some(t=>t.c===c&&t.r===rr)){return}
+  if(coin<40){$('ovp').textContent='金币不足';return}
+  coin-=40;$('coin').textContent=coin;towers.push({x:c*S+S/2,y:rr*S+S/2,c,r:rr,rate:22});draw();
+});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

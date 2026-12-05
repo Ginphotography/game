@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>钢琴块 · Piano Tiles</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,68vh,400px);aspect-ratio:2/3}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎹 钢琴块</h1><div class="s"><span>得分 <b id="score">0</b></span><span>最高 <b id="best">0</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">钢琴块</h2><p id="ovp">按顺序点击黑色方块，点到白格就结束</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="tip">速度会逐渐加快 · <b>连击越多分数越高</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let tiles,score,best,run,over,tick,lastCol,speed;
+try{best=Number(localStorage.getItem('pianoBest'))||0}catch(e){}
+$('best').textContent=best;
+function reset(){
+  tiles=[];score=0;run=false;over=false;tick=0;lastCol=-1;
+  $('score').textContent=0;
+  for(let i=0;i<9;i++)add();
+  $('ovt').textContent='钢琴块';$('ovp').textContent='按顺序点击黑色方块，点到白格就结束';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function add(){
+  let c=(Math.random()*4)|0;if(c===lastCol)c=(c+1+((Math.random()*3)|0))%4;lastCol=c;
+  tiles.push({col:c,y:-100,hit:false,miss:false});
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function step(){
+  tick++;if(!run||over){draw();return}
+  speed=2.4+score*.035;
+  tiles.forEach(t=>t.y+=speed);
+  while(tiles.length&&tiles[0].y>100){tiles.shift();add()}
+  const first=tiles.find(t=>!t.hit&&!t.miss);
+  if(first&&first.y>H){over=true;run=false;gameOver('漏掉了一个黑块');return}
+  draw();
+}
+function gameOver(reason){
+  if(score>best){best=score;$('best').textContent=best;try{localStorage.setItem('pianoBest',String(best))}catch(e){}}
+  $('ovt').textContent='游戏结束';$('ovp').textContent=reason+' · 得分 '+score;$('again').textContent='再来';$('ov').classList.add('show');
+}
+function tap(x,y){
+  if(!run){start();return}
+  const col=Math.floor(x/(W/4));
+  const t=tiles.find(v=>!v.hit&&!v.miss&&v.col===col&&v.y>0&&v.y<H);
+  if(t){t.hit=true;score++;$('score').textContent=score;t.y>420&&(speed+=.05)}
+  else gameOver('点错格子了');
+}
+function draw(){
+  g.fillStyle='#f7f7f2';g.fillRect(0,0,W,H);
+  for(let i=1;i<4;i++){g.strokeStyle='rgba(0,0,0,.1)';g.beginPath();g.moveTo(i*W/4,0);g.lineTo(i*W/4,H);g.stroke()}
+  tiles.forEach(t=>{
+    if(t.y<-100||t.y>H+100)return;
+    g.fillStyle=t.hit?'#59e0a8':t.miss?'#ff729f':'#1d3242';
+    g.beginPath();g.roundRect(t.col*W/4+4,t.y,W/4-8,100,6);g.fill();
+    if(!t.hit&&!t.miss){g.fillStyle='rgba(255,255,255,.08)';g.fillRect(t.col*W/4+10,t.y+8,W/4-20,3)}
+  });
+  g.fillStyle='rgba(29,50,66,.55)';g.font='bold 12px system-ui';g.fillText('点击黑块 '+score,12,22);
+}
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)}}
+cv.addEventListener('click',e=>{const p=pt(e);tap(p.x,p.y)});
+cv.addEventListener('touchstart',e=>{e.preventDefault();const p=pt(e.touches[0]);tap(p.x,p.y)},{passive:false});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

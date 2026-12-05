@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>幸运转盘 · Lucky Wheel</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}
+.rel{width:min(100%,360px);aspect-ratio:1;margin:0 auto}
+#cv{width:100%;height:100%}
+#pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:28px;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.prize{text-align:center;font-size:22px;font-weight:900;color:var(--gold);min-height:34px}
+.log{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:30px}
+.log span{font-size:11px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎡 幸运转盘</h1><div class="s"><span>金币 <b id="coin">100</b></span><span>次数 <b id="n">0</b></span><button id="reset">重开</button></div></div>
+  <div class="rel"><div id="pointer">▼</div><canvas id="cv" width="360" height="360"></canvas></div>
+  <div class="prize" id="prize">点击按钮转动转盘</div>
+  <div class="btnrow"><button class="primary" id="spin">转动 (−10 金币)</button></div>
+  <div class="log" id="log"></div>
+  <div class="tip">指针指向的扇区就是奖品 · <b>金币用完可重置</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const SEG=[{n:'+50',c:'#ff729f',v:50},{n:'−20',c:'#4fe3ff',v:-20},{n:'+10',c:'#59e0a8',v:10},{n:'+100',c:'#ffd166',v:100},{n:'0',c:'#a98cff',v:0},{n:'−10',c:'#ff9d5c',v:-10},{n:'+20',c:'#5b8cff',v:20},{n:'+5',c:'#8bffd2',v:5}];
+let ang=0,spinning=false,coin=100,n=0;
+function draw(){
+  const c=cv.width/2,r=cv.width/2-14;g.clearRect(0,0,cv.width,cv.height);
+  SEG.forEach((s,i)=>{
+    const a0=i*Math.PI/4+ang-Math.PI/2,a1=a0+Math.PI/4;
+    g.fillStyle=s.c;g.beginPath();g.moveTo(c,c);g.arc(c,c,r,a0,a1);g.closePath();g.fill();
+    g.save();g.translate(c,c);g.rotate((a0+a1)/2);g.fillStyle='#fff';g.font='bold 16px system-ui';g.textAlign='center';g.fillText(s.n,r*.62,6);g.restore();
+  });
+  g.fillStyle='#16243a';g.beginPath();g.arc(c,c,26,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffd166';g.font='bold 18px system-ui';g.textAlign='center';g.fillText('★',c,c+6);
+  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;g.beginPath();g.arc(c,c,r,0,Math.PI*2);g.stroke();
+}
+function spin(){
+  if(spinning)return;
+  if(coin<10){$('prize').textContent='金币不足，点击重开';return}
+  coin-=10;$('coin').textContent=coin;n++;$('n').textContent=n;spinning=true;
+  const turns=5+Math.random()*4,idx=(Math.random()*SEG.length)|0;
+  // 指针在正上方 = -PI/2，第 i 扇区中心角 = i*PI/4+ang
+  const target=-Math.PI/2-(idx*Math.PI/4+Math.PI/8)-turns*Math.PI*2;
+  const from=ang,to=target;let t=0;const dur=2600;
+  function frame(ts){
+    if(!t)t=ts;const p=Math.min(1,(ts-t)/dur);
+    const e=1-Math.pow(1-p,3);ang=from+(to-from)*e;draw();
+    if(p<1)requestAnimationFrame(frame);
+    else{
+      spinning=false;const s=SEG[idx];coin+=s.v;$('coin').textContent=coin;
+      $('prize').textContent=(s.v>0?'🎉 +':'💸 ')+s.v+' 金币';
+      const sp=document.createElement('span');sp.textContent=(s.v>0?'+':'')+s.v;sp.style.color=s.c;$('log').appendChild(sp);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+$('spin').onclick=spin;
+$('reset').onclick=()=>{coin=100;n=0;spinning=false;$('coin').textContent=100;$('n').textContent=0;$('log').innerHTML='';$('prize').textContent='点击按钮转动转盘';draw()};
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>钓鱼 · Fishing</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(94vw,66vh,480px);aspect-ratio:4/3}canvas{width:100%;height:100%}
+.pwr{height:11px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.pwr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fe3ff,#ffd166,#ff729f)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎣 钓鱼</h1><div class="s"><span>得分 <b id="score">0</b></span><span>条数 <b id="n">0</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="480" height="360"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">钓鱼</h2><p id="ovp">按住蓄力抛竿，浮标下沉时点击收线</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="pwr"><i id="bar"></i></div>
+  <div class="msg" id="msg">按住画面蓄力，松手抛竿</div>
+  <div class="tip">浮标<b>下沉</b>的瞬间收线才能钓到鱼 · 收早收晚都会跑掉</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let state,charge,bob,timer,tick,score,n,run,over,biteAt,fish;
+function reset(){
+  state='idle';charge=0;bob={x:W*.5,y:H-30};timer=0;tick=0;score=0;n=0;run=false;over=false;fish=null;
+  $('score').textContent=0;$('n').textContent=0;$('bar').style.width='0%';
+  $('ovt').textContent='钓鱼';$('ovp').textContent='按住蓄力抛竿，浮标下沉时点击收线';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show');$('msg').textContent='按住画面蓄力，松手抛竿'}
+function down(){if(!run){start();return}if(state==='idle'){state='charge';charge=0}}
+function up(){
+  if(state==='charge'){
+    state='wait';const dist=80+charge*180;bob.x=Math.min(W-20,Math.max(20,W/2+dist*(Math.random()-.5)*1.6));bob.y=120+Math.random()*120;
+    timer=50+Math.random()*160;biteAt=0;$('msg').textContent='等待鱼儿上钩…';$('bar').style.width='0%';
+  }else if(state==='bite'){
+    const good=timer>0&&timer<28;
+    if(good){const v=20+((Math.random()*80)|0);score+=v;n++;$('score').textContent=score;$('n').textContent=n;
+      $('msg').innerHTML='🎉 <b>钓到了！+'+v+' 分</b>';fish={x:bob.x,y:bob.y-20,t:60,v}}
+    else $('msg').textContent='收线太'+(timer>=28?'早':'晚')+'，鱼跑了';
+    state='idle';bob={x:W*.5,y:H-30};setTimeout(()=>{if(!over)$('msg').textContent='按住画面蓄力，松手抛竿'},900);
+  }
+}
+function step(){
+  tick++;if(!run||over){draw();return}
+  if(state==='charge'){charge=Math.min(1,charge+.014);$('bar').style.width=(charge*100)+'%'}
+  if(state==='wait'){
+    timer--;bob.y+=Math.sin(tick*.08)*.25;
+    if(timer<=0){state='bite';timer=60;$('msg').innerHTML='<b>浮标下沉了！快收线！</b>'}
+  }
+  if(state==='bite'){timer--;bob.y+=1.1;if(timer<=-20){state='idle';bob={x:W*.5,y:H-30};$('msg').textContent='鱼跑了，再来一次'}}
+  if(fish&&fish.t>0){fish.t--;fish.y-=.7}
+  draw();
+}
+function draw(){
+  g.fillStyle='#1a5f8a';g.fillRect(0,0,W,H);
+  const w=g.createLinearGradient(0,0,0,120);w.addColorStop(0,'#7fc4e8');w.addColorStop(1,'#1a5f8a');g.fillStyle=w;g.fillRect(0,0,W,120);
+  g.fillStyle='#e8d9a8';g.fillRect(0,118,W,H-118);
+  g.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<28;i++)g.fillRect((i*137+tick*.2)%W,130+(i*61)%H,18,2);
+  g.strokeStyle='#8a6a3f';g.lineWidth=4;g.beginPath();g.moveTo(W/2,20);g.lineTo(W/2,80);g.stroke();
+  g.strokeStyle='#e8e8e8';g.lineWidth=1.5;g.beginPath();g.moveTo(W/2,80);g.lineTo(bob.x,bob.y);g.stroke();
+  g.fillStyle=state==='bite'?'#ff729f':'#e5484d';g.beginPath();g.arc(bob.x,bob.y,7,0,Math.PI*2);g.fill();
+  g.fillStyle='#fff';g.fillRect(bob.x-1,bob.y-11,2,5);
+  if(fish&&fish.t>0){g.fillStyle='#ffd166';g.beginPath();g.ellipse(fish.x,fish.y,14,8,0,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(fish.x+12,fish.y);g.lineTo(fish.x+24,fish.y-7);g.lineTo(fish.x+24,fish.y+7);g.fill()}
+  g.fillStyle='rgba(255,255,255,.7)';g.font='bold 11px system-ui';g.fillText('FISHING',12,22);
+}
+cv.addEventListener('mousedown',down);cv.addEventListener('mouseup',up);
+cv.addEventListener('touchstart',e=>{e.preventDefault();down()},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();up()},{passive:false});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

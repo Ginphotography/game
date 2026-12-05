@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>飞机大战 · Space Shooter</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,70vh,400px);aspect-ratio:2/3}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🚀 飞机大战</h1><div class="s"><span>得分 <b id="score">0</b></span><span>生命 <b id="life">3</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">准备出击</h2><p id="ovp">移动战机，自动开火</p><button class="primary" id="again">开始游戏</button></div>
+  </div></div>
+  <div class="tip">鼠标 / 手指拖动战机 · <b>← → ↑ ↓</b> 或 WASD 移动 · <b>空格</b> 暂停</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let ship,bullets,foes,parts,stars,score,lives,wave,tickN,run,over,paused,keys={};
+function init(){
+  ship={x:W/2,y:H-70,w:30,h:34};bullets=[];foes=[];parts=[];score=0;lives=3;wave=1;tickN=0;run=false;over=false;paused=false;
+  stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.6+.3,v:Math.random()*2.2+.6}));
+  $('score').textContent=0;$('life').textContent=3;
+  $('ovt').textContent='准备出击';$('ovp').textContent='移动战机，自动开火';$('again').textContent='开始游戏';$('ov').classList.add('show');draw();
+}
+function start(){if(over)init();run=true;$('ov').classList.remove('show')}
+function boom(x,y,c,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:1,c})}
+function spawnFoe(){
+  const t=Math.random(),x=24+Math.random()*(W-48);
+  foes.push({x,y:-30,w:t<.18?38:24,h:t<.18?30:22,hp:t<.18?4:1,t:t<.18?'big':'small',v:t<.18?1.4:2.2+Math.random()*1.4+wave*.12,f:Math.random()*6});
+}
+function step(){
+  tickN++;
+  if(!run||paused||over){draw();return}
+  if(keys.left)ship.x-=5;if(keys.right)ship.x+=5;if(keys.up)ship.y-=5;if(keys.down)ship.y+=5;
+  ship.x=Math.max(16,Math.min(W-16,ship.x));ship.y=Math.max(30,Math.min(H-24,ship.y));
+  stars.forEach(s=>{s.y+=s.v;if(s.y>H){s.y=0;s.x=Math.random()*W}});
+  if(tickN%8===0)bullets.push({x:ship.x-6,y:ship.y-14}, {x:ship.x+6,y:ship.y-14});
+  bullets.forEach(b=>b.y-=9);bullets=bullets.filter(b=>b.y>-10);
+  if(tickN%(Math.max(16,46-wave*3))===0)spawnFoe();
+  if(tickN%420===0){wave++;foes.push({x:W/2,y:-40,w:66,h:44,hp:18,t:'boss',v:.8,f:0})}
+  foes.forEach(f=>{
+    f.y+=f.v;f.f+=.06;f.x+=f.t==='boss'?Math.sin(f.f)*2.2:Math.sin(f.f)*.7;
+    if(f.x<f.w/2)f.x=f.w/2;if(f.x>W-f.w/2)f.x=W-f.w/2;
+    for(const b of bullets){
+      if(b.hit)continue;
+      if(Math.abs(b.x-f.x)<f.w/2+3&&Math.abs(b.y-f.y)<f.h/2+3){
+        b.hit=true;f.hp--;boom(b.x,b.y,'#ffd166',3);
+        if(f.hp<=0){f.dead=true;boom(f.x,f.y,f.t==='boss'?'#ff729f':'#4fe3ff',f.t==='boss'?36:12);score+=f.t==='boss'?300:f.t==='big'?40:10;$('score').textContent=score}
+      }
+    }
+    if(!f.dead&&Math.abs(ship.x-f.x)<f.w/2+ship.w/2-4&&Math.abs(ship.y-f.y)<f.h/2+ship.h/2-4){
+      f.dead=true;boom(ship.x,ship.y,'#ff729f',22);lives--;$('life').textContent=lives;
+      if(lives<=0)gameOver();
+    }
+  });
+  foes=foes.filter(f=>!f.dead&&f.y<H+50);bullets=bullets.filter(b=>!b.hit);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.life-=.035});
+  parts=parts.filter(p=>p.life>0);
+  draw();
+}
+function gameOver(){over=true;run=false;$('ovt').textContent='战机坠毁';$('ovp').textContent='得分 '+score+' · 坚持到第 '+wave+' 波';$('again').textContent='再来一局';$('ov').classList.add('show')}
+function draw(){
+  g.fillStyle='#0a1119';g.fillRect(0,0,W,H);
+  stars.forEach(s=>{g.fillStyle='rgba(190,230,255,'+(s.s*.45)+')';g.fillRect(s.x,s.y,s.s,s.s*s.v)});
+  g.fillStyle='rgba(79,227,255,.9)';g.shadowColor='#4fe3ff';g.shadowBlur=12;
+  bullets.forEach(b=>{g.fillRect(b.x-1.5,b.y-8,3,12)});g.shadowBlur=0;
+  foes.forEach(f=>{
+    g.save();g.translate(f.x,f.y);
+    g.fillStyle=f.t==='boss'?'#ff729f':f.t==='big'?'#ff9d5c':'#ff5c7c';g.shadowColor=g.fillStyle;g.shadowBlur=14;
+    g.beginPath();g.moveTo(0,f.h/2);g.lineTo(-f.w/2,-f.h/2);g.lineTo(f.w/2,-f.h/2);g.closePath();g.fill();
+    g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(0,0,3,0,Math.PI*2);g.fill();g.restore();
+  });
+  if(!over&&!paused){
+    g.save();g.translate(ship.x,ship.y);g.shadowColor='#59e0a8';g.shadowBlur=18;
+    g.fillStyle='#8bffd2';g.beginPath();g.moveTo(0,-ship.h/2);g.lineTo(ship.w/2,ship.h/2);g.lineTo(0,ship.h/3);g.lineTo(-ship.w/2,ship.h/2);g.closePath();g.fill();
+    g.fillStyle='#ffd166';g.fillRect(-3,ship.h/2,6,9);g.restore();
+  }
+  parts.forEach(p=>{g.globalAlpha=p.life;g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)});g.globalAlpha=1;
+  g.fillStyle='rgba(255,255,255,.35)';g.font='bold 11px system-ui';g.fillText('WAVE '+wave,12,20);
+}
+function move(e){const r=cv.getBoundingClientRect();ship.x=(e.clientX-r.left)*(W/r.width);ship.y=(e.clientY-r.top)*(H/r.height)}
+cv.addEventListener('mousemove',move);
+cv.addEventListener('touchmove',e=>{move(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('touchstart',e=>{move(e.touches[0]);start()},{passive:true});
+cv.addEventListener('click',start);
+$('again').onclick=start;$('reset').onclick=init;
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true;
+  if(k==='arrowup'||k==='w')keys.up=true;if(k==='arrowdown'||k==='s')keys.down=true;
+  if(k===' '){e.preventDefault();if(!run)start();else{paused=!paused;if(paused){$('ovt').textContent='已暂停';$('ovp').textContent='点击继续';$('again').textContent='继续';$('ov').classList.add('show')}else $('ov').classList.remove('show')}}
+});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false;if(k==='arrowup'||k==='w')keys.up=false;if(k==='arrowdown'||k==='s')keys.down=false});
+setInterval(step,16);init();
+})();
+</script>
+</body>
+</html>

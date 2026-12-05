@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>保龄球 · Bowling</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,68vh,420px);aspect-ratio:2/3}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎳 保龄球</h1><div class="s"><span>第 <b id="frame">1</b>/10 局</span><span>本局 <b id="pins">10</b> 瓶</span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">保龄球</h2><p id="ovp">鼠标左右移动瞄准，点击投球</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="tip">球会带一点<b>旋转</b> · 全中得 10 分 · 10 局累计总分</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let pins,ball,frame,score,total,run,over,aim,roll;
+function reset(){
+  frame=1;total=0;score=0;run=false;over=false;aim=W/2;roll=null;setup();$('pins').textContent=10;$('frame').textContent=1;
+  $('ovt').textContent='保龄球';$('ovp').textContent='鼠标左右移动瞄准，点击投球';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function setup(){
+  pins=[];const rows=[1,2,3,4];rows.forEach((n,r)=>{for(let i=0;i<n;i++)pins.push({x:W/2+(i-n/2+.5)*38,y:110+r*34,vx:0,vy:0,down:false})});
+  ball=null;score=0;$('pins').textContent=10;
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function throwBall(){
+  if(!run||over||ball||roll)return;
+  ball={x:aim,y:H-60,vx:(aim-W/2)*-.012,vy:0,r:15};roll=true;
+}
+function step(){
+  if(!run||over){draw();return}
+  if(ball){
+    ball.y-=10;ball.x+=ball.vx;ball.vx*=.995;
+    pins.forEach(p=>{
+      if(p.down)return;const dx=p.x-ball.x,dy=p.y-ball.y,d=Math.hypot(dx,dy);
+      if(d<40){p.down=true;p.vx=dx*.12+ball.vx*.6;p.vy=dy*.12-1}
+    });
+    if(ball.y<40){ball=null;setTimeout(finishRoll,500)}
+  }
+  pins.forEach(p=>{if(p.down){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.vx*=.96}});
+  draw();
+}
+function finishRoll(){
+  const n=pins.filter(p=>p.down).length;score+=n;
+  const left=pins.filter(p=>!p.down);
+  if(left.length===0||frame>=10){
+    total+=Math.max(0,10-left.length);
+    if(frame>=10){over=true;run=false;$('ovt').textContent='🎉 全部完成';$('ovp').textContent='总分 '+total;$('again').textContent='再来';$('ov').classList.add('show');draw();return}
+    frame++;$('frame').textContent=frame;setup();
+  }else{
+    pins=left.map(p=>({x:p.x<W/2?p.x-40:p.x+40,y:p.y,vx:0,vy:0,down:false}));
+    ball=null;
+  }
+  roll=false;
+  $('pins').textContent=pins.filter(p=>!p.down).length;draw();
+}
+function draw(){
+  g.fillStyle='#a9743e';g.fillRect(0,0,W,H);
+  g.fillStyle='#c99758';g.fillRect(40,40,W-80,H-40);
+  g.strokeStyle='rgba(90,55,25,.45)';for(let i=0;i<26;i++){g.beginPath();g.moveTo(40+i*13,40);g.lineTo(40+i*13,H);g.stroke()}
+  g.fillStyle='#e8e0cd';g.fillRect(44,H-160,W-88,160);
+  g.fillStyle='#8a5a32';g.beginPath();g.arc(aim,H-60,9,0,Math.PI*2);g.fill();
+  pins.forEach(p=>{
+    g.save();g.translate(p.x,p.y);if(p.down)g.rotate(1.2);
+    g.fillStyle='#fff';g.beginPath();g.ellipse(0,0,10,16,0,0,Math.PI*2);g.fill();
+    g.fillStyle='#e5484d';g.fillRect(-8,-7,16,5);g.restore();
+  });
+  if(ball){g.fillStyle='#3b6fd4';g.shadowColor='#3b6fd4';g.shadowBlur=16;g.beginPath();g.arc(ball.x,ball.y,ball.r,0,Math.PI*2);g.fill();g.shadowBlur=0}
+  else if(run&&!over){g.strokeStyle='#ffd166';g.setLineDash([5,7]);g.beginPath();g.moveTo(aim,H-70);g.lineTo(aim,200);g.stroke();g.setLineDash([])}
+  g.fillStyle='rgba(255,255,255,.8)';g.font='bold 13px system-ui';g.fillText('FRAME '+frame+' · SCORE '+score,16,24);
+}
+function move(e){const r=cv.getBoundingClientRect();aim=Math.max(50,Math.min(W-50,(e.clientX-r.left)*(W/r.width)))}
+cv.addEventListener('mousemove',move);
+cv.addEventListener('touchmove',e=>{move(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('click',e=>{move(e);if(!run)start();else throwBall()});
+cv.addEventListener('touchstart',e=>{move(e.touches[0]);if(!run)start();else throwBall()},{passive:true});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

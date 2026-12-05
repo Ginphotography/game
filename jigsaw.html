@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>图片拼图 · Jigsaw</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}#grid{grid-template-columns:repeat(4,1fr);gap:3px}
+.tile{position:relative;overflow:hidden;border-radius:3px;font-size:0;transition:transform .14s}
+.tile .pic{position:absolute;inset:0;background-size:400% 400%;background-image:linear-gradient(135deg,#ff9d5c,#ff729f 25%,#a98cff 50%,#4fe3ff 75%,#59e0a8)}
+.tile .num{position:absolute;right:3px;bottom:2px;font-size:10px;color:rgba(255,255,255,.7);font-weight:900}
+.tile.sel{box-shadow:0 0 0 3px var(--green);z-index:2}
+.tile.ok{box-shadow:inset 0 0 0 2px rgba(89,224,168,.7)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🖼️ 图片拼图</h1><div class="s"><span>交换 <b id="moves">0</b></span><span>难度 <b id="diff">4×4</b></span><button id="diffBtn">切换</button><button id="reset">重排</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">点击两块交换位置，还原完整图案</div>
+  <div class="tip">右上角数字是原位编号 · <b>背景色块连续</b>即完成</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid');
+let N=4,a,sel,moves,over;
+function shuffle(v){for(let i=v.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[v[i],v[j]]=[v[j],v[i]]}return v}
+function reset(){
+  a=shuffle(Array.from({length:N*N},(_,i)=>i));
+  // 保证不是已完成状态
+  if(a.every((v,i)=>v===i))[a[0],a[1]]=[a[1],a[0]];
+  sel=null;moves=0;over=false;$('moves').textContent=0;$('diff').textContent=N+'×'+N;$('msg').textContent='点击两块交换位置，还原完整图案';draw();
+}
+function draw(){
+  grid.style.gridTemplateColumns=`repeat(${N},1fr)`;grid.innerHTML='';
+  a.forEach((v,i)=>{
+    const d=document.createElement('div');d.className='tile'+(sel===i?' sel':'')+(v===i?' ok':'');d.dataset.i=i;
+    const p=document.createElement('div');p.className='pic';
+    p.style.backgroundPosition=(v%N)/(N-1)*100+'% '+((v/N)|0)/(N-1)*100+'%';
+    d.appendChild(p);const n=document.createElement('div');n.className='num';n.textContent=v+1;d.appendChild(n);grid.appendChild(d);
+  });
+}
+function click(i){
+  if(over)return;
+  if(sel===null){sel=i;draw();return}
+  if(sel===i){sel=null;draw();return}
+  [a[sel],a[i]]=[a[i],a[sel]];moves++;$('moves').textContent=moves;sel=null;draw();
+  if(a.every((v,k)=>v===k)){over=true;$('msg').innerHTML='🎉 <b>拼图完成！交换了 '+moves+' 次</b>'}
+}
+grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)click(+t.dataset.i)});
+$('reset').onclick=reset;$('diffBtn').onclick=()=>{N=N===4?5:N===5?3:4;reset()};
+reset();
+})();
+</script>
+</body>
+</html>

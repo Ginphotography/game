@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>地牢探险 · Dungeon</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}
+#grid{grid-template-columns:repeat(9,1fr);gap:2px;aspect-ratio:1}
+.tile{font-size:clamp(12px,3.6vw,20px);border-radius:3px;background:#1b2733}
+.tile.wall{background:#3b4a5a}.tile.hero{background:#59e0a8}.tile.mon{background:rgba(255,114,159,.3)}
+.pad{display:grid;grid-template-columns:repeat(3,50px);gap:5px;justify-content:center}
+.pad button{padding:10px 0;font-size:15px}.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🗝️ 地牢探险</h1><div class="s"><span>宝藏 <b id="gold">0</b>/8</span><span>生命 <b id="hp">3</b></span><button id="reset">重开</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="pad"><button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button><button class="d" data-d="down">▼</button><button class="r" data-d="right">▶</button></div>
+  <div class="msg" id="msg">收集全部 8 个宝藏，避开怪物或踩死它们</div>
+  <div class="tip">方向键 / WASD 移动 · <b>生命归零或走回起点</b>结束</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),N=9;
+let m,hero,mons,gold,hp,over,turns;
+function reset(){
+  m=Array.from({length:N},()=>Array(N).fill(' '));
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(x===0||y===0||x===N-1||y===N-1||Math.random()<.09)m[y][x]='#';
+  m[1][1]=' ';hero={x:1,y:1};gold=0;hp=3;over=false;turns=0;
+  const spots=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(m[y][x]===' '&&(x!==1||y!==1))spots.push([x,y]);
+  spots.sort(()=>Math.random()-.5);
+  spots.slice(0,8).forEach(([x,y])=>m[y][x]='$');
+  spots.slice(8,14).forEach(([x,y])=>m[y][x]='👹');
+  $('gold').textContent=0;$('hp').textContent=3;$('msg').textContent='收集全部 8 个宝藏，避开怪物或踩死它们';draw();
+}
+function draw(){
+  grid.innerHTML='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const d=document.createElement('div'),v=m[y][x];
+    d.className='tile'+(v==='#'?' wall':v==='👹'?' mon':v==='@'?' hero':'');
+    d.textContent=v===' '?'':v;grid.appendChild(d);
+  }
+  m[hero.y][hero.x]='@';grid.children[hero.y*N+hero.x].textContent='🧙';grid.children[hero.y*N+hero.x].classList.add('hero');
+}
+function move(dx,dy){
+  if(over)return;
+  const X=hero.x+dx,Y=hero.y+dy;
+  if(X<0||X>=N||Y<0||Y>=N||m[Y][X]==='#')return;
+  if(X===1&&Y===1&&gold>0){over=true;$('msg').innerHTML='🏁 <b>带着 '+gold+' 个宝藏回到起点！</b>';return}
+  m[hero.y][hero.x]=' ';hero={x:X,y:Y};turns++;
+  const v=m[Y][X];
+  if(v==='$'){gold++;$('gold').textContent=gold;$('msg').textContent='💰 找到宝藏！还剩 '+(8-gold)+' 个'}
+  else if(v==='👹'){hp--;$('hp').textContent=hp;$('msg').textContent='⚔️ 遭遇怪物，生命 −1';if(hp<=0){over=true;$('msg').innerHTML='💀 <b>生命耗尽，得分 '+gold+'</b>'}}
+  else if(v===' '&&turns%7===0)$('msg').textContent='地牢深处传来脚步声…';
+  if(gold>=8){over=true;$('msg').innerHTML='🎉 <b>收齐 8 个宝藏！用了 '+turns+' 步</b>'}
+  draw();
+}
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'){e.preventDefault();move(0,-1)}
+  if(k==='arrowdown'||k==='s'){e.preventDefault();move(0,1)}
+  if(k==='arrowleft'||k==='a'){e.preventDefault();move(-1,0)}
+  if(k==='arrowright'||k==='d'){e.preventDefault();move(1,0)}
+});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d;move(d==='left'?-1:d==='right'?1:0,d==='up'?-1:d==='down'?1:0)});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

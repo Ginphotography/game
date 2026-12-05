@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>躲避球 · Dodge</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,70vh,400px);aspect-ratio:2/3}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>☄️ 躲避球</h1><div class="s"><span>存活 <b id="time">0</b>s</span><span>撞击 <b id="hit">0</b>/3</span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">躲避球</h2><p id="ovp">左右移动，别被落下的球砸到</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="tip">鼠标 / 手指拖动 · <b>← →</b> 或 A D 移动 · 撑过 60 秒</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let p,obs,hits,secs,run,over,tick,keys={},inv;
+function reset(){p={x:W/2,y:H-60,r:14};obs=[];hits=0;secs=0;run=false;over=false;tick=0;inv=0;keys={};
+  $('time').textContent=0;$('hit').textContent=0;
+  $('ovt').textContent='躲避球';$('ovp').textContent='左右移动，别被落下的球砸到';$('again').textContent='开始';$('ov').classList.add('show');draw()}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function step(){
+  tick++;if(!run||over){draw();return}
+  if(keys.left)p.x-=5;if(keys.right)p.x+=5;p.x=Math.max(16,Math.min(W-16,p.x));
+  if(inv>0)inv--;
+  if(tick%Math.max(9,26-secs*.2)===0)obs.push({x:18+Math.random()*(W-36),y:-24,r:8+Math.random()*13,v:3+secs*.035,c:['#ff729f','#ffd166','#4fe3ff','#a98cff'][(Math.random()*4)|0]});
+  obs.forEach(o=>{
+    o.y+=o.v;
+    if(inv<=0&&Math.hypot(o.x-p.x,o.y-p.y)<o.r+p.r-3){
+      inv=55;hits++;$('hit').textContent=hits;
+      if(hits>=3){over=true;run=false;$('ovt').textContent='被砸晕了';$('ovp').textContent='坚持了 '+secs+' 秒';$('again').textContent='再来';$('ov').classList.add('show')}
+    }
+  });
+  obs=obs.filter(o=>o.y<H+40);
+  if(!over){secs=tick/60|0;$('time').textContent=secs;if(secs>=60){over=true;run=false;$('ovt').textContent='🎉 坚持到底！';$('ovp').textContent='成功存活 60 秒';$('again').textContent='再来';$('ov').classList.add('show')}}
+  draw();
+}
+function draw(){
+  g.fillStyle='#0d1620';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.04)';for(let i=0;i<W;i+=40){g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke()}
+  obs.forEach(o=>{g.fillStyle=o.c;g.shadowColor=o.c;g.shadowBlur=14;g.beginPath();g.arc(o.x,o.y,o.r,0,Math.PI*2);g.fill();g.shadowBlur=0});
+  g.fillStyle=inv>0&&Math.floor(inv/5)%2?'rgba(255,255,255,.4)':'#59e0a8';g.shadowColor='#59e0a8';g.shadowBlur=14;
+  g.beginPath();g.arc(p.x,p.y,p.r,0,Math.PI*2);g.fill();g.shadowBlur=0;
+  g.fillStyle='rgba(255,255,255,.5)';g.font='bold 11px system-ui';g.fillText('SURVIVE 60s',12,22);
+}
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
+function move(e){const r=cv.getBoundingClientRect();p.x=(e.clientX-r.left)*(W/r.width)}
+cv.addEventListener('mousemove',move);cv.addEventListener('touchmove',e=>{move(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('click',()=>{if(!run)start()});cv.addEventListener('touchstart',e=>{move(e.touches[0]);if(!run)start()},{passive:true});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

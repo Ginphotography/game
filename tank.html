@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>坦克大战 · Tank Battle</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,68vh,440px);aspect-ratio:1}canvas{width:100%;height:100%}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center}
+.pad button{padding:10px 0;font-size:14px}.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .f{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎖️ 坦克大战</h1><div class="s"><span>击毁 <b id="score">0</b></span><span>生命 <b id="life">3</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="440" height="440"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">准备战斗</h2><p id="ovp">方向键移动，空格开火</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="pad"><button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button><button class="f" data-d="fire">开火</button><button class="r" data-d="right">▶</button></div>
+  <div class="tip">WASD / 方向键移动 · <b>空格开火</b> · 击毁所有敌方坦克</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let me,foes,bullets,walls,parts,score,lives,kills,run,over,keys={},tickN;
+function reset(){
+  me={x:W/2,y:H-50,a:-Math.PI/2};foes=[];bullets=[];parts=[];score=0;lives=3;kills=0;run=false;over=false;tickN=0;
+  walls=[[100,120],[300,120],[100,300],[300,300],[200,220]];
+  $('score').textContent=0;$('life').textContent=3;
+  $('ovt').textContent='准备战斗';$('ovp').textContent='方向键移动，空格开火';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function spawn(){foes.push({x:40+Math.random()*(W-80),y:40,a:Math.PI/2,v:.7,t:60+Math.random()*60})}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function fire(who){
+  const s=who==='me'?me:who;bullets.push({x:s.x,y:s.y,vx:Math.cos(s.a)*6,vy:Math.sin(s.a)*6,who});
+}
+function boom(x,y){for(let i=0;i<12;i++)parts.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:1})}
+function step(){
+  tickN++;
+  if(!run||over){draw();return}
+  let dx=0,dy=0;if(keys.left)dx=-1;if(keys.right)dx=1;if(keys.up)dy=-1;if(keys.down)dy=1;
+  if(dx||dy){const l=Math.hypot(dx,dy);me.x+=dx/l*2.5;me.y+=dy/l*2.5;me.a=Math.atan2(dy,dx)}
+  me.x=Math.max(14,Math.min(W-14,me.x));me.y=Math.max(14,Math.min(H-14,me.y));
+  if(tickN%(Math.max(30,90-kills*6))===0&&foes.length<6)spawn();
+  if(tickN%14===0&&keys.fire)fire('me');
+  foes.forEach(f=>{
+    const a=Math.atan2(me.y-f.y,me.x-f.x);f.a+=(a-f.a)*.04;
+    f.x+=Math.cos(f.a)*f.v;f.y+=Math.sin(f.a)*f.v;
+    f.x=Math.max(14,Math.min(W-14,f.x));f.y=Math.max(14,Math.min(H-14,f.y));
+    if(tickN%50===0&&Math.random()<.5)fire(f);
+    if(Math.hypot(me.x-f.x,me.y-f.y)<24){lives--;$('life').textContent=lives;boom(me.x,me.y);me.x=W/2;me.y=H-50;f.x=40;f.y=40;
+      if(lives<=0){over=true;run=false;$('ovt').textContent='坦克被毁';$('ovp').textContent='击毁 '+kills+' 辆';$('again').textContent='再来';$('ov').classList.add('show')}}
+  });
+  bullets.forEach(b=>{
+    b.x+=b.vx;b.y+=b.vy;
+    if(b.x<0||b.x>W||b.y<0||b.y>H)b.dead=true;
+    if(walls.some(w=>Math.abs(b.x-w[0])<22&&Math.abs(b.y-w[1])<22))b.dead=true;
+    if(b.who==='me'){
+      const i=foes.findIndex(f=>Math.hypot(f.x-b.x,f.y-b.y)<20);
+      if(i>=0){foes.splice(i,1);b.dead=true;boom(b.x,b.y);score+=100;kills++;$('score').textContent=score}
+    }else if(Math.hypot(me.x-b.x,me.y-b.y)<18){b.dead=true;lives--;$('life').textContent=lives;boom(me.x,me.y);
+      if(lives<=0){over=true;run=false;$('ovt').textContent='坦克被毁';$('ovp').textContent='击毁 '+kills+' 辆';$('again').textContent='再来';$('ov').classList.add('show')}}
+  });
+  bullets=bullets.filter(b=>!b.dead);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.l-=.03});parts=parts.filter(p=>p.l>0);
+  if(kills>=15){over=true;run=false;$('ovt').textContent='🎉 任务完成！';$('ovp').textContent='击毁 15 辆敌方坦克';$('again').textContent='再来';$('ov').classList.add('show')}
+  draw();
+}
+function draw(){
+  g.fillStyle='#132018';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.03)';for(let i=0;i<W;i+=40){g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(W,i);g.stroke()}
+  walls.forEach(([x,y])=>{g.fillStyle='#4a3021';g.fillRect(x-22,y-22,44,44);g.fillStyle='#a6764c';g.fillRect(x-22,y-22,44,5)});
+  bullets.forEach(b=>{g.fillStyle=b.who==='me'?'#ffd166':'#ff729f';g.beginPath();g.arc(b.x,b.y,3.5,0,Math.PI*2);g.fill()});
+  const tank=(x,y,a,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.fillRect(-14,-12,28,24);g.fillStyle='#fff';g.fillRect(-3,-15,6,30);g.fillStyle=c;g.fillRect(4,-4,18,8);g.restore()};
+  foes.forEach(f=>tank(f.x,f.y,f.a,'#ff729f'));tank(me.x,me.y,me.a,'#59e0a8');
+  parts.forEach(p=>{g.globalAlpha=p.l;g.fillStyle='#ff9d5c';g.fillRect(p.x-2,p.y-2,4,4)});g.globalAlpha=1;
+}
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true;
+  if(k==='arrowup'||k==='w')keys.up=true;if(k==='arrowdown'||k==='s')keys.down=true;
+  if(e.key===' '){e.preventDefault();keys.fire=true;if(!run)start()}
+});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false;if(k==='arrowup'||k==='w')keys.up=false;if(k==='arrowdown'||k==='s')keys.down=false;if(e.key===' ')keys.fire=false});
+document.querySelectorAll('[data-d]').forEach(b=>{const k=b.dataset.d;
+  ['mousedown','touchstart'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();if(k==='fire')keys.fire=true;else keys[k]=true;if(!run)start()},{passive:false}));
+  ['mouseup','mouseleave','touchend'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();if(k==='fire')keys.fire=false;else keys[k]=false},{passive:false}));
+});
+$('again').onclick=start;$('reset').onclick=reset;
+setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

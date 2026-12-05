@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>数织 · Nonogram</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,430px)}
+#board{display:grid;grid-template-columns:52px repeat(5,1fr);grid-template-rows:52px repeat(5,1fr);gap:2px;width:min(100%,400px);margin:0 auto;background:rgba(255,255,255,.03);padding:6px;border:1px solid var(--line);border-radius:12px}
+.clue{display:flex;align-items:flex-end;justify-content:flex-end;gap:3px;padding:3px;font-size:11px;color:var(--muted);font-weight:800}
+.clue.col{flex-direction:column;align-items:center;justify-content:flex-end}
+.tile{aspect-ratio:1;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:3px;cursor:pointer;display:grid;place-items:center;font-size:19px}
+.tile.on{background:var(--green);color:#07150f}.tile.off{background:rgba(255,255,255,.02);color:rgba(255,255,255,.2)}
+.tile.wrong{background:rgba(255,114,159,.5)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🧶 数织</h1><div class="s"><span>关卡 <b id="lv">1</b></span><button id="reset">新题</button><button id="check">检查</button></div></div>
+  <div id="board"></div>
+  <div class="msg" id="msg">数字表示连续填充格数，多段之间至少空一格</div>
+  <div class="tip">左键填充 · <b>右键标记空格</b> · 填满 5×5 隐藏图案</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),board=$('board'),N=5;
+let target,cur,marks,lv=1,over;
+function clueLine(a){const r=[];let n=0;for(const v of [...a,false]){if(v)n++;else if(n){r.push(n);n=0}}return r.length?r:[0]}
+function reset(){
+  target=Array.from({length:N},()=>Array.from({length:N},()=>Math.random()<.5));
+  if(target.flat().filter(Boolean).length<8)target[2][2]=true;
+  cur=Array.from({length:N},()=>Array(N).fill(0));marks=Array.from({length:N},()=>Array(N).fill(false));over=false;
+  $('lv').textContent=lv;$('msg').textContent='数字表示连续填充格数，多段之间至少空一格';draw();
+}
+function draw(){
+  board.innerHTML='';
+  const corner=document.createElement('div');board.appendChild(corner);
+  for(let x=0;x<N;x++){
+    const d=document.createElement('div');d.className='clue col';d.textContent=clueLine(target.map(r=>r[x])).join(' ');board.appendChild(d);
+  }
+  for(let y=0;y<N;y++){
+    const c=document.createElement('div');c.className='clue';c.textContent=clueLine(target[y]).join(' ');board.appendChild(c);
+    for(let x=0;x<N;x++){
+      const d=document.createElement('div');d.className='tile'+(cur[y][x]===1?' on':cur[y][x]===2?' off':'');
+      d.dataset.x=x;d.dataset.y=y;d.textContent=cur[y][x]===1?'■':cur[y][x]===2?'×':'';board.appendChild(d);
+    }
+  }
+}
+function click(x,y,right){
+  if(over)return;cur[y][x]=right?(cur[y][x]===2?0:2):(cur[y][x]===1?0:1);draw();
+}
+board.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)click(+t.dataset.x,+t.dataset.y,false)});
+board.addEventListener('contextmenu',e=>{const t=e.target.closest('.tile');if(t){e.preventDefault();click(+t.dataset.x,+t.dataset.y,true)}});
+$('check').onclick=()=>{
+  let bad=0,miss=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const t=e2=>({x,y});
+    if(cur[y][x]===1&&!target[y][x]){bad++;board.children[(y+1)*(N+1)+1+x].classList.add('wrong')}
+    if(cur[y][x]!==1&&target[y][x])miss++;
+  }
+  if(!bad&&!miss){over=true;lv++;$('msg').innerHTML='🎉 <b>解开啦！下一关已生成</b>';setTimeout(reset,900)}
+  else $('msg').innerHTML='❌ 多填 <b>'+bad+'</b> 格，少填 <b>'+miss+'</b> 格';
+};
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

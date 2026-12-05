@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>百米赛跑 · Running</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,480px)}
+.track{position:relative;height:64px;border-radius:12px;background:linear-gradient(90deg,#3b2a1d,#6b4a2c);margin:10px 0;overflow:hidden;border:1px solid var(--line)}
+.lane{position:absolute;left:0;right:0;height:50%;border-bottom:2px solid rgba(255,255,255,.2)}
+.runner{position:absolute;top:3px;font-size:28px;transition:left .06s}
+.runner.cpu{filter:grayscale(.4)}
+.big{font-size:clamp(38px,11vw,58px);font-weight:900;text-align:center;color:var(--gold);font-variant-numeric:tabular-nums}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pads button{font-size:20px;padding:18px 0;font-weight:900}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🏃 百米赛跑</h1><div class="s"><span>距离 <b id="dist">0</b>m</span><button id="reset">重开</button></div></div>
+  <div class="track"><div class="lane"><div class="runner" id="me" style="left:0">🏃</div></div><div class="lane" style="top:50%"><div class="runner cpu" id="ai" style="left:0">🏃</div></div></div>
+  <div class="big" id="speed">0 <span style="font-size:14px;color:var(--muted)">km/h</span></div>
+  <div class="pads"><button id="left">◀ 左</button><button id="right">右 ▶</button></div>
+  <div class="msg" id="msg">快速交替点击左右按钮加速，先到 100m 获胜</div>
+  <div class="tip">连续按错会减速 · <b>键盘 ← →</b> 也可以</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let d,ad,sp,asp,last,over,tick,combo;
+function reset(){d=0;ad=0;sp=0;asp=0;last=0;over=false;tick=0;combo=0;
+  $('dist').textContent=0;$('speed').innerHTML='0 <span style="font-size:14px;color:var(--muted)">km/h</span>';
+  $('me').style.left='0%';$('ai').style.left='0%';$('msg').textContent='快速交替点击左右按钮加速，先到 100m 获胜';}
+function step(){
+  tick++;if(over)return;
+  const target=2.6+Math.sin(tick*.05)*.6;
+  asp+=(target-asp)*.04;
+  sp*=.94;
+  d+=sp;ad+=asp;
+  if(d>100)d=100;if(ad>100)ad=100;
+  $('dist').textContent=d|0;$('me').style.left=d+'%';$('ai').style.left=ad+'%';
+  $('speed').innerHTML=Math.round(sp*22)+' <span style="font-size:14px;color:var(--muted)">km/h</span>';
+  if(d>=100||ad>=100){over=true;$('msg').innerHTML=d>=100?'🎉 <b>你先冲线，获胜！</b>':'🤖 <b>电脑先冲线，你输了</b>'}
+}
+function tap(side){
+  if(over)return;
+  if(side===last){sp*=.55;combo=0;$('msg').textContent='要交替按！速度下降了'}
+  else{sp=Math.min(5,sp+.85);combo++;$('msg').textContent=combo>12?'🔥 节奏很棒！':'保持交替'}
+  last=side;
+}
+$('left').onclick=()=>tap(1);$('right').onclick=()=>tap(2);
+$('reset').onclick=reset;
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')tap(1);if(e.key==='ArrowRight')tap(2)});
+setInterval(step,50);reset();
+})();
+</script>
+</body>
+</html>

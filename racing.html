@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>极速赛车 · Racing</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,70vh,400px);aspect-ratio:2/3}canvas{width:100%;height:100%}
+.pad{display:flex;gap:10px;justify-content:center;flex:none}.pad button{min-width:80px;font-size:17px}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🏎️ 极速赛车</h1><div class="s"><span>里程 <b id="dist">0</b>m</span><span>生命 <b id="life">3</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">准备出发</h2><p id="ovp">躲避来车，跑得越远越好</p><button class="primary" id="again">开始游戏</button></div>
+  </div></div>
+  <div class="pad"><button data-k="left">◀ 左</button><button data-k="right">右 ▶</button></div>
+  <div class="tip">← → / A D 转向 · 鼠标 / 手指左右拖动 · <b>撞车扣 1 条命</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let car,cars,stripe,cam,dist,lives,run,over,keys={},invuln,curve;
+function reset(){
+  car={x:0};cars=[];stripe=0;cam=0;dist=0;lives=3;run=false;over=false;invuln=0;curve=0;
+  $('dist').textContent=0;$('life').textContent=3;
+  $('ovt').textContent='准备出发';$('ovp').textContent='躲避来车，跑得越远越好';$('again').textContent='开始游戏';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function road(z){
+  const scale=1-z*.68;
+  return{y:H-70-z*(H-130),w:150*scale+14*scale,scale};
+}
+function centerAt(y){return W/2+Math.sin(y*.004+cam*.0009)*38+curve}
+function spawn(){
+  const n=1+((Math.random()*2)|0);
+  for(let i=0;i<n;i++)cars.push({z:1.05+i*.09,x:(Math.random()*2-1)*.8,v:.0035+Math.random()*.0035,c:['#ff729f','#ffd166','#a98cff','#4fe3ff'][(Math.random()*4)|0]});
+}
+function step(){
+  if(!run||over){draw();return}
+  if(keys.left)car.x-=.045;if(keys.right)car.x+=.045;
+  car.x=Math.max(-.92,Math.min(.92,car.x));
+  curve+=(0-curve)*.005+Math.sin(cam*.003)*.0015;
+  cam+=5;dist=(cam/10)|0;$('dist').textContent=dist;
+  stripe=(stripe+5)%70;
+  if(Math.random()<.012+dist*.000008)spawn();
+  cars.forEach(c=>{
+    c.z-=c.v*(1+dist*.00012);
+    const r=road(c.z),cx=centerAt(r.y)+c.x*r.w*.42;
+    if(c.z<.055&&c.z>-.03&&invuln<=0&&Math.abs(cx-(centerAt(H-70)+car.x*82))<30){
+      invuln=90;lives--;$('life').textContent=lives;
+      if(lives<=0){over=true;run=false;$('ovt').textContent='撞毁了！';$('ovp').textContent='行驶 '+dist+' 米 · 再来一次？';$('again').textContent='重新出发';$('ov').classList.add('show')}
+    }
+  });
+  cars=cars.filter(c=>c.z>-.06);
+  if(invuln>0)invuln--;
+  draw();
+}
+function draw(){
+  g.fillStyle='#132018';g.fillRect(0,0,W,H);
+  for(let i=0;i<26;i++){
+    const y=(i*61+cam*.55)%H,x=(i*97)%W;
+    g.fillStyle=i%3?'rgba(89,224,168,.2)':'rgba(255,255,255,.18)';g.fillRect(x,y,3,3);
+  }
+  const top=road(1),bot=road(0);
+  const pts=[[centerAt(top.y)-top.w,top.y],[centerAt(top.y)+top.w,top.y],[centerAt(bot.y)+bot.w,bot.y],[centerAt(bot.y)-bot.w,bot.y]];
+  g.fillStyle='#3b4149';g.beginPath();g.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>g.lineTo(p[0],p[1]));g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.3)';
+  [pts[0],pts[3]].forEach((p,i)=>{g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(i?pts[2][0]:pts[1][0],bot.y);g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.45)';g.stroke()});
+  for(let z=0;z<1.1;z+=.055){
+    const zz=(z+cam*.0022)%1.1,r=road(zz);
+    if(Math.floor(zz*18)%2)continue;
+    const w=5*r.scale;
+    g.fillStyle='rgba(255,255,255,.75)';g.fillRect(centerAt(r.y)-w/2,r.y,w,Math.max(2,12*r.scale));
+  }
+  [...cars].sort((a,b)=>b.z-a.z).forEach(c=>{
+    const r=road(c.z),cx=centerAt(r.y)+c.x*r.w*.42,cw=24*r.scale+3,ch=44*r.scale+4;
+    g.fillStyle=c.c;g.shadowColor=c.c;g.shadowBlur=8*r.scale;
+    g.beginPath();g.roundRect(cx-cw/2,r.y-ch/2,cw,ch,5*r.scale);g.fill();g.shadowBlur=0;
+    g.fillStyle='rgba(10,15,20,.7)';g.fillRect(cx-cw/2+3,r.y-ch*.25,cw-6,ch*.22);
+  });
+  const cy=H-70,cx=centerAt(cy)+car.x*82;
+  if(invuln<=0||Math.floor(invuln/6)%2===0){
+    g.fillStyle='#59e0a8';g.shadowColor='#59e0a8';g.shadowBlur=20;
+    g.beginPath();g.roundRect(cx-24,cy-34,48,68,9);g.fill();g.shadowBlur=0;
+    g.fillStyle='rgba(7,21,15,.78)';g.beginPath();g.roundRect(cx-18,cy-22,36,25,5);g.fill();
+    g.fillStyle='#ffd166';g.fillRect(cx-20,cy+22,8,7);g.fillRect(cx+12,cy+22,8,7);
+  }
+  g.fillStyle='rgba(255,255,255,.75)';g.font='bold 12px system-ui';g.fillText(dist+' m',12,22);
+}
+function move(e){const r=cv.getBoundingClientRect();car.x=((e.clientX-r.left)*(W/r.width)-W/2)/82;car.x=Math.max(-.92,Math.min(.92,car.x))}
+cv.addEventListener('mousemove',move);
+cv.addEventListener('touchmove',e=>{move(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('touchstart',e=>{move(e.touches[0]);start()},{passive:true});
+cv.addEventListener('click',start);
+$('again').onclick=start;$('reset').onclick=reset;
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true;
+});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
+  ['mousedown','touchstart'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();keys[k]=true;if(!run)start()},{passive:false}));
+  ['mouseup','mouseleave','touchend'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();keys[k]=false},{passive:false}));
+});
+setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

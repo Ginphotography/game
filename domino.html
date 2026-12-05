@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>多米诺 · Domino</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,520px)}
+#hand{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;min-height:80px}
+.dm{width:52px;height:26px;background:#f4f0e6;border-radius:5px;display:flex;color:#17202a;font-weight:900;font-size:13px;cursor:pointer;overflow:hidden;transition:transform .14s;border:2px solid transparent;user-select:none}
+.dm:hover{transform:translateY(-4px)}
+.dm.pick{border-color:var(--green)}
+.dm .half{flex:1;display:grid;place-items:center;border-right:1px solid rgba(0,0,0,.15)}
+.dm .half:last-child{border:0}
+#chain{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:60px;align-items:center}
+#chain .dm{cursor:default;opacity:.9}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎲 多米诺</h1><div class="s"><span>剩余 <b id="left">0</b></span><button id="reset">新局</button></div></div>
+  <div style="font-size:11px;color:var(--muted);text-align:center">已摆出的链条</div>
+  <div id="chain"></div>
+  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px">你的手牌</div>
+  <div id="hand"></div>
+  <div class="msg" id="msg">选一张两端与链条端点相同的骨牌接上去</div>
+  <div class="tip">链尾数字显示在中间 · <b>翻面</b>按钮可交换骨牌两端</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),hand=$('hand'),chain=$('chain');
+let tiles,used,tail,sel,flipped,over;
+function makeTile(a,b){const d=document.createElement('div');d.className='dm';
+  d.innerHTML='<div class="half">'+a+'</div><div class="half">'+b+'</div>';return d}
+function reset(){
+  const all=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)all.push([a,b]);
+  all.sort(()=>Math.random()-.5);tiles=all.slice(0,10);used=Array(tiles.length).fill(false);
+  const first=tiles.findIndex(t=>t[0]===t[1]);if(first>=0)used[first]=true;
+  tail=first>=0?tiles[first][1]:tiles[0][1];sel=null;flipped=false;over=false;draw();
+  $('msg').textContent=first>=0?'已从对子牌开局，继续接牌':'选一张包含 '+tail+' 的骨牌接上';
+}
+function draw(){
+  chain.innerHTML='';tiles.forEach((t,i)=>{if(!used[i])return;const d=makeTile(t[0],t[1]);chain.appendChild(d)});
+  hand.innerHTML='';tiles.forEach((t,i)=>{
+    if(used[i])return;let p=sel===i&&flipped?[t[1],t[0]]:t;
+    const d=makeTile(p[0],p[1]);d.className='dm'+(sel===i?' pick':'');d.dataset.i=i;hand.appendChild(d);
+  });
+  $('left').textContent=tiles.filter((_,i)=>!used[i]).length;
+  if(tiles.every((_,i)=>used[i])&&!over){over=true;$('msg').innerHTML='🎉 <b>全部接完！</b>'}
+}
+function click(i){
+  if(over)return;
+  if(sel===i){flipped=!flipped;draw();return}
+  sel=i;flipped=false;draw();
+}
+function place(){
+  if(sel===null||over)return;
+  const t=tiles[sel],p=flipped?[t[1],t[0]]:t;
+  if(p[0]!==tail&&p[1]!==tail){$('msg').textContent='这张牌接不上，换一张';return}
+  tail=p[0]===tail?p[1]:p[0];used[sel]=true;sel=null;flipped=false;draw();
+  if(!over)$('msg').textContent='当前链尾是 '+tail+'，继续接牌';
+}
+hand.addEventListener('click',e=>{const d=e.target.closest('.dm');if(d)click(+d.dataset.i)});
+$('reset').onclick=reset;
+window.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')place()});
+const btn=document.createElement('button');btn.textContent='放下 / 接牌';btn.onclick=place;document.querySelector('.w').appendChild(btn);
+reset();
+})();
+</script>
+</body>
+</html>

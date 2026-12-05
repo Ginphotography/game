@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>高山滑雪 · Ski</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,70vh,400px);aspect-ratio:2/3}canvas{width:100%;height:100%}
+.pad{display:flex;gap:12px;justify-content:center}.pad button{min-width:100px;font-size:15px}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>⛷️ 高山滑雪</h1><div class="s"><span>距离 <b id="dist">0</b>m</span><span>碰撞 <b id="hit">0</b>/3</span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">准备滑雪</h2><p id="ovp">左右闪避树木和岩石</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="pad"><button data-d="left">◀ 左</button><button data-d="right">右 ▶</button></div>
+  <div class="tip">← → / A D 转向 · 撞到 3 次结束 · <b>速度会越来越快</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let x,hits,dist,obs,run,over,keys={},tick;
+function reset(){x=W/2;hits=0;dist=0;obs=[];run=false;over=false;tick=0;keys={};$('dist').textContent=0;$('hit').textContent=0;
+  $('ovt').textContent='准备滑雪';$('ovp').textContent='左右闪避树木和岩石';$('again').textContent='开始';$('ov').classList.add('show');draw()}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function step(){
+  tick++;if(!run||over){draw();return}
+  const sp=3+dist*.0015;
+  if(keys.left)x-=4.6;if(keys.right)x+=4.6;x=Math.max(22,Math.min(W-22,x));
+  dist+=sp/4;$('dist').textContent=dist|0;
+  obs.forEach(o=>{
+    o.y+=sp;
+    if(Math.abs(o.x-x)<o.r+13&&Math.abs(o.y-(H-70))<o.r+12&&!o.hit){
+      o.hit=true;hits++;$('hit').textContent=hits;
+      if(hits>=3){over=true;run=false;$('ovt').textContent='摔倒了！';$('ovp').textContent='滑行 '+ (dist|0) +' 米';$('again').textContent='再来';$('ov').classList.add('show')}
+    }
+  });
+  obs=obs.filter(o=>o.y<H+50);
+  if(tick%(Math.max(14,34-dist*.02))===0)obs.push({x:24+Math.random()*(W-48),y:-40,r:14+Math.random()*10,t:Math.random()<.7?'🌲':'🪨',hit:false});
+  draw();
+}
+function draw(){
+  g.fillStyle='#dceaf0';g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.75)';
+  for(let i=0;i<50;i++){const px=(i*97+tick*.3)%W,py=(i*131+tick*1.2)%H;g.fillRect(px,py,2,2)}
+  g.strokeStyle='rgba(120,160,190,.25)';g.lineWidth=2;
+  for(let i=-1;i<4;i++){g.beginPath();g.moveTo(i*130-40,0);g.lineTo(i*130+80,H);g.stroke()}
+  obs.forEach(o=>{g.font=(o.r*2.4)+'px serif';g.textAlign='center';g.fillText(o.t,o.x,o.y+o.r*.6)});
+  g.save();g.translate(x,H-70);
+  g.fillStyle='#ff729f';g.fillRect(-11,-22,22,34);g.fillStyle='#fff';g.fillRect(-9,-18,18,8);
+  g.fillStyle='#1d3242';g.fillRect(-14,10,10,20);g.fillRect(4,10,10,20);
+  g.strokeStyle='#8a6a3f';g.lineWidth=3;g.beginPath();g.moveTo(-13,-24);g.lineTo(-20,12);g.moveTo(13,-24);g.lineTo(20,12);g.stroke();g.restore();
+}
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true;if(!run)start()});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
+document.querySelectorAll('[data-d]').forEach(b=>{const k=b.dataset.d;
+  ['mousedown','touchstart'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();keys[k]=true;if(!run)start()},{passive:false}));
+  ['mouseup','mouseleave','touchend'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();keys[k]=false},{passive:false}));
+});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

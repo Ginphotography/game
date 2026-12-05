@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>平台跳跃 · Platformer</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(94vw,64vh,640px);aspect-ratio:8/5}canvas{width:100%;height:100%}
+.pad{display:flex;gap:10px;justify-content:center;flex:none}.pad button{font-size:17px;min-width:70px}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🏃 平台跳跃</h1><div class="s"><span>金币 <b id="coin">0</b></span><span>距离 <b id="dist">0</b>m</span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="640" height="400"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">准备出发</h2><p id="ovp">收集金币，别掉下去</p><button class="primary" id="again">开始游戏</button></div>
+  </div></div>
+  <div class="pad"><button data-k="left">◀</button><button data-k="jump">⤒ 跳跃</button><button data-k="right">▶</button></div>
+  <div class="tip">← → 移动 · <b>空格 / ↑</b> 跳跃（可二段跳）· 手机用下方按钮</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let p,plats,coins,parts,cam,coinsN,dist,run,over,keys={},lastX;
+function reset(){
+  p={x:70,y:280,w:24,h:30,vx:0,vy:0,jumps:0,on:false};
+  plats=[{x:0,y:350,w:420,h:60}];coins=[];parts=[];cam=0;coinsN=0;dist=0;run=false;over=false;lastX=70;
+  $('coin').textContent=0;$('dist').textContent=0;
+  $('ovt').textContent='准备出发';$('ovp').textContent='收集金币，别掉下去';$('again').textContent='开始游戏';$('ov').classList.add('show');
+  generate();draw();
+}
+function generate(){
+  while(plats[plats.length-1].x+plats[plats.length-1].w<cam+W+500){
+    const prev=plats[plats.length-1];
+    const w=110+Math.random()*170;
+    const gap=58+Math.random()*78;
+    const y=Math.max(210,Math.min(360,prev.y+(Math.random()-.5)*90));
+    const x=prev.x+prev.w+gap;
+    plats.push({x,y,w,h:H-y+20});
+    const cn=1+((Math.random()*3)|0);
+    for(let i=0;i<cn;i++)coins.push({x:x+w*(i+1)/(cn+1),y:y-42,got:false,f:Math.random()*6});
+  }
+  plats=plats.filter(t=>t.x+t.w>cam-100);
+  coins=coins.filter(c=>c.x>cam-100&&!c.got);
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function step(){
+  if(!run||over){draw();return}
+  const ax=keys.left?-0.55:keys.right?0.55:0;
+  p.vx+=ax;p.vx*=0.88;p.vx=Math.max(-6.2,Math.min(6.2,p.vx));
+  p.vy+=0.68;p.vy=Math.min(15,p.vy);
+  p.x+=p.vx;p.y+=p.vy;
+  p.on=false;
+  for(const t of plats){
+    if(p.x+p.w>t.x&&p.x<t.x+t.w){
+      if(p.vy>=0&&p.y+p.h<=t.y+12&&p.y+p.h>=t.y-6){p.y=t.y-p.h;p.vy=0;p.on=true;p.jumps=0}
+      else if(p.vy<0&&p.y>=t.y+t.h-4&&p.y<t.y+t.h+8){p.y=t.y+t.h;p.vy=2}
+    }
+  }
+  generate();
+  for(const c of coins){
+    if(c.got||Math.abs(c.x-(p.x+p.w/2))>24||Math.abs(c.y-(p.y+p.h/2))>30)continue;
+    c.got=true;coinsN++;$('coin').textContent=coinsN;
+    for(let i=0;i<8;i++)parts.push({x:c.x,y:c.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:1});
+  }
+  parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.l-=.04});parts=parts.filter(q=>q.l>0);
+  dist=Math.max(dist,((p.x-70)/10)|0);$('dist').textContent=dist;
+  cam=Math.max(0,p.x-W*.35);
+  if(p.y>H+80){over=true;run=false;$('ovt').textContent='掉下去了！';$('ovp').textContent='收集 '+coinsN+' 金币 · 跑出 '+dist+' 米';$('again').textContent='再来一次';$('ov').classList.add('show')}
+  draw();
+}
+function jump(){
+  if(!run)return start();
+  if(p.jumps<2){p.vy=p.jumps===0?-12.5:-10.5;p.jumps++}
+}
+function draw(){
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#101e33');sky.addColorStop(1,'#243b46');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.035)';
+  for(let i=0;i<24;i++){const x=((i*137-cam*.2)%W+W)%W,y=(i*73)%230;g.fillRect(x,y,2,2)}
+  g.save();g.translate(-cam,0);
+  plats.forEach(t=>{
+    g.fillStyle='#1c3a36';g.fillRect(t.x,t.y,t.w,H-t.y);
+    g.fillStyle='#59e0a8';g.fillRect(t.x,t.y,t.w,5);
+    g.fillStyle='rgba(89,224,168,.16)';g.fillRect(t.x,t.y+5,t.w,10);
+  });
+  coins.forEach(c=>{
+    if(c.got)return;c.f+=.07;
+    g.save();g.translate(c.x,c.y+Math.sin(c.f)*4);g.scale(Math.abs(Math.cos(c.f))*.7+.3,1);
+    g.fillStyle='#ffd166';g.shadowColor='#ffd166';g.shadowBlur=12;g.beginPath();g.arc(0,0,10,0,Math.PI*2);g.fill();g.shadowBlur=0;
+    g.fillStyle='#8a6500';g.font='bold 12px system-ui';g.textAlign='center';g.fillText('$',0,4);g.restore();
+  });
+  parts.forEach(q=>{g.globalAlpha=q.l;g.fillStyle='#ffd166';g.fillRect(q.x-2,q.y-2,4,4)});g.globalAlpha=1;
+  g.fillStyle='#4fe3ff';g.shadowColor='#4fe3ff';g.shadowBlur=14;g.fillRect(p.x,p.y,p.w,p.h);g.shadowBlur=0;
+  g.fillStyle='#07150f';g.fillRect(p.x+4,p.y+6,5,5);g.fillRect(p.x+15,p.y+6,5,5);
+  g.restore();
+}
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowleft'||k==='a')keys.left=true;
+  if(k==='arrowright'||k==='d')keys.right=true;
+  if(k===' '||k==='arrowup'||k==='w'){e.preventDefault();jump()}
+  if(k==='r')reset();
+});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
+document.querySelectorAll('[data-k]').forEach(b=>{
+  const k=b.dataset.k;
+  const on=e=>{e.preventDefault();if(k==='jump')jump();else keys[k]=true};
+  const off=e=>{e.preventDefault();if(k!=='jump')keys[k]=false};
+  b.addEventListener('mousedown',on);b.addEventListener('touchstart',on,{passive:false});
+  b.addEventListener('mouseup',off);b.addEventListener('mouseleave',off);b.addEventListener('touchend',off,{passive:false});
+});
+$('again').onclick=start;$('reset').onclick=reset;
+setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

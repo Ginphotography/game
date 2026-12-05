@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>泡泡龙 · Bubble Shooter</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,70vh,400px);aspect-ratio:2/3}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🫧 泡泡龙</h1><div class="s"><span>分数 <b id="score">0</b></span><span>剩余 <b id="left">0</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="400" height="600"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">泡泡龙</h2><p id="ovp">移动鼠标瞄准，点击发射</p><button class="primary" id="again">开始游戏</button></div>
+  </div></div>
+  <div class="tip">鼠标 / 手指移动瞄准 · <b>点击发射</b> · 3 个同色相连即可消除</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+const R=19,COLS=9,ROWS=13,TOP=36,VS=R*Math.sqrt(3),OX=(W-COLS*2*R)/2,SY=H-52;
+const COL=['#ff729f','#ffd166','#59e0a8','#4fe3ff','#a98cff'];
+const cx=(c,r)=>OX+R+c*2*R+(r%2)*R,cy=r=>TOP+R+r*VS;
+let grid,bullet,cur,nxt,score,aim,run,over,busy;
+function make(){return Array.from({length:ROWS},()=>Array(COLS).fill(-1))}
+function reset(){
+  grid=make();bullet=null;score=0;run=false;over=false;busy=false;aim=-Math.PI/2;
+  for(let r=0;r<6;r++)for(let c=0;c<COLS;c++)grid[r][c]=(Math.random()*COL.length)|0;
+  cur=(Math.random()*COL.length)|0;nxt=(Math.random()*COL.length)|0;
+  $('score').textContent=0;count();
+  $('ovt').textContent='泡泡龙';$('ovp').textContent='移动鼠标瞄准，点击发射';$('again').textContent='开始游戏';$('ov').classList.add('show');draw();
+}
+function count(){let n=0;grid.forEach(r=>r.forEach(v=>{if(v>=0)n++}));$('left').textContent=n;return n}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function shoot(){
+  if(!run||over||busy||bullet)return;
+  bullet={x:W/2,y:SY,vx:Math.cos(aim)*11,vy:Math.sin(aim)*11,c:cur};
+  cur=nxt;nxt=(Math.random()*COL.length)|0;busy=true;
+}
+function neighbors(r,c){
+  const d=r%2===0?[[0,-1],[0,1],[-1,-1],[-1,0],[1,-1],[1,0]]:[[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,1]];
+  return d.map(([dr,dc])=>[r+dr,c+dc]).filter(([Y,C])=>Y>=0&&Y<ROWS&&C>=0&&C<COLS);
+}
+function step(){
+  if(!run||over){draw();return}
+  if(bullet){
+    bullet.x+=bullet.vx;bullet.y+=bullet.vy;
+    if(bullet.x<R){bullet.x=R;bullet.vx*=-1}if(bullet.x>W-R){bullet.x=W-R;bullet.vx*=-1}
+    let hit=false;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]>=0){
+      const dx=bullet.x-cx(c,r),dy=bullet.y-cy(r);
+      if(dx*dx+dy*dy<(2*R-2)*(2*R-2)){hit=true;break}
+    }
+    if(bullet.y<TOP+R)hit=true;
+    if(hit){snap();bullet=null}
+  }
+  draw();
+}
+function snap(){
+  let best=null,bd=Infinity;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(grid[r][c]>=0)continue;
+    if(r>0&&!neighbors(r,c).some(([Y,C])=>grid[Y][C]>=0))continue;
+    const dx=cx(c,r)-bullet.x,dy=cy(r)-bullet.y,d=dx*dx+dy*dy;
+    if(d<bd){bd=d;best=[r,c]}
+  }
+  if(!best){busy=false;return}
+  const [r,c]=best;grid[r][c]=bullet.c;
+  const seen=new Set(),st=[[r,c]];
+  while(st.length){
+    const [y,x]=st.pop(),k=y+','+x;if(seen.has(k))continue;seen.add(k);
+    neighbors(y,x).forEach(([Y,C])=>{if(grid[Y][C]===grid[r][c]&&!seen.has(Y+','+C))st.push([Y,C])});
+  }
+  if(seen.size>=3){
+    seen.forEach(k=>{const[y,x]=k.split(',').map(Number);grid[y][x]=-1});
+    score+=seen.size*12;$('score').textContent=score;
+    const vis=new Set(),q=[];
+    for(let c2=0;c2<COLS;c2++)if(grid[0][c2]>=0&&!vis.has('0,'+c2))q.push([0,c2]);
+    while(q.length){
+      const [y,x]=q.pop(),k=y+','+x;if(vis.has(k))continue;vis.add(k);
+      neighbors(y,x).forEach(([Y,C])=>{if(grid[Y][C]>=0&&!vis.has(Y+','+C))q.push([Y,C])});
+    }
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(grid[y][x]>=0&&!vis.has(y+','+x)){grid[y][x]=-1;score+=20}
+    $('score').textContent=score;
+  }
+  const n=count();busy=false;
+  if(n===0){over=true;run=false;$('ovt').textContent='🎉 全部清空！';$('ovp').textContent='得分 '+score;$('again').textContent='再来一局';$('ov').classList.add('show')}
+  else if(grid.some((row,i)=>i>=ROWS-2&&row.some(v=>v>=0))){over=true;run=false;$('ovt').textContent='泡泡触底了';$('ovp').textContent='得分 '+score;$('again').textContent='再来一局';$('ov').classList.add('show')}
+}
+function draw(){
+  g.fillStyle='#0a1119';g.fillRect(0,0,W,H);
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'rgba(30,60,80,.4)');bg.addColorStop(1,'rgba(10,17,25,0)');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(0,TOP);g.lineTo(W,TOP);g.stroke();
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]>=0)bub(cx(c,r),cy(r),grid[r][c]);
+  if(run&&!bullet&&!over){
+    g.strokeStyle='rgba(255,255,255,.25)';g.setLineDash([5,7]);g.beginPath();g.moveTo(W/2,SY);
+    let x=W/2,y=SY,vx=Math.cos(aim),vy=Math.sin(aim);
+    for(let i=0;i<300;i++){x+=vx*8;y+=vy*8;if(x<R||x>W-R)vx*=-1;if(y<TOP+R)break}
+    g.lineTo(x,y);g.stroke();g.setLineDash([]);
+  }
+  if(bullet)bub(bullet.x,bullet.y,bullet.c);
+  g.fillStyle='#1d3242';g.beginPath();g.roundRect(W/2-30,SY+8,60,18,8);g.fill();
+  bub(W/2,SY,cur);
+  g.fillStyle='rgba(255,255,255,.6)';g.font='bold 10px system-ui';g.textAlign='center';g.fillText('NEXT',W-34,SY+4);
+  bub(W-34,SY+24,nxt,R*.6);
+}
+function bub(x,y,c,r=R){
+  g.fillStyle=COL[c];g.shadowColor=COL[c];g.shadowBlur=9;
+  g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.shadowBlur=0;
+  g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(x-r*.32,y-r*.35,r*.3,r*.18,-.5,0,Math.PI*2);g.fill();
+}
+function point(e){
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*(W/r.width),y=(e.clientY-r.top)*(H/r.height);
+  aim=Math.atan2(y-SY,x-W/2);
+  aim=Math.max(-Math.PI+.18,Math.min(-.18,aim));
+}
+cv.addEventListener('mousemove',point);
+cv.addEventListener('touchmove',e=>{point(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('click',e=>{point(e);if(!run)start();else shoot()});
+cv.addEventListener('touchstart',e=>{point(e.touches[0]);if(!run)start();else shoot()},{passive:true});
+$('again').onclick=start;$('reset').onclick=reset;
+setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

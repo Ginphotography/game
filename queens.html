@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>八皇后 · Eight Queens</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}#grid{grid-template-columns:repeat(8,1fr);gap:2px;aspect-ratio:1}
+.tile{font-size:clamp(16px,5vw,28px);border-radius:2px}
+.tile.light{background:rgba(255,255,255,.09)}.tile.dark{background:rgba(255,255,255,.03)}
+.tile.bad{background:rgba(255,114,159,.45)}.tile.q{background:rgba(89,224,168,.38)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>♛ 八皇后</h1><div class="s"><span>皇后 <b id="n">0</b>/8</span><span>冲突 <b id="bad">0</b></span><button id="clear">清空</button><button id="solve">提示</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">在棋盘上放 8 个皇后，使它们互不攻击</div>
+  <div class="tip">任意两个皇后不能同行、同列或同一斜线</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),N=8;
+let b,over;
+function reset(){b=Array.from({length:N},()=>Array(N).fill(false));over=false;$('msg').textContent='在棋盘上放 8 个皇后，使它们互不攻击';draw()}
+function conflicts(){
+  const bad=new Set();
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(!b[y][x])continue;
+    for(let Y=0;Y<N;Y++)for(let X=0;X<N;X++){
+      if(!b[Y][X]||X===x&&Y===y)continue;
+      if(X===x||Y===y||Math.abs(X-x)===Math.abs(Y-y)){bad.add(y+','+x);bad.add(Y+','+X)}
+    }
+  }
+  return bad;
+}
+function draw(){
+  grid.innerHTML='';const bad=conflicts(),cnt=b.flat().filter(Boolean).length;
+  $('n').textContent=cnt;$('bad').textContent=bad.size;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const d=document.createElement('div');d.className='tile '+((x+y)%2?'dark':'light')+(bad.has(y+','+x)?' bad':b[y][x]?' q':'');
+    d.dataset.x=x;d.dataset.y=y;d.textContent=b[y][x]?'♛':'';grid.appendChild(d);
+  }
+  if(cnt===8&&bad.size===0&&!over){over=true;$('msg').innerHTML='🎉 <b>完美！八皇后互不相攻</b>'}
+}
+grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||over)return;const x=+t.dataset.x,y=+t.dataset.y;b[y][x]=!b[y][x];draw()});
+$('clear').onclick=reset;
+$('solve').onclick=()=>{
+  const r=[];function ok(y,x){return r.every((px,i)=>px!==x&&Math.abs(i-y)!==Math.abs(px-x))}
+  function go(y){if(y===N)return true;for(let x=0;x<N;x++)if(ok(y,x)){r[y]=x;if(go(y+1))return true}return false}
+  go(0);b=Array.from({length:N},(_,y)=>Array.from({length:N},(_,x)=>x===r[y]));draw();$('msg').textContent='提示：这是一种标准解，可继续尝试其他排法';
+};
+reset();
+})();
+</script>
+</body>
+</html>

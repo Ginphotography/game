@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>井字棋 · Tic Tac Toe</title>
+<link rel="stylesheet" href="game-base.css">
+<style>
+.w{width:min(100%,400px)}
+.score{display:flex;justify-content:center;gap:26px;font-size:12px;color:var(--muted)}
+.score b{display:block;text-align:center;font-size:24px;color:var(--green);font-variant-numeric:tabular-nums}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;aspect-ratio:1;width:min(86vw,340px);margin:0 auto}
+.c{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;font-size:clamp(38px,12vw,64px);font-weight:900;cursor:pointer;transition:background .16s,transform .12s}
+.c:hover{background:rgba(89,224,168,.13)}.c:active{transform:scale(.96)}
+.c.x{color:var(--cyan);text-shadow:0 0 22px rgba(79,227,255,.5)}
+.c.o{color:var(--pink);text-shadow:0 0 22px rgba(255,114,159,.5)}
+.c.win{background:rgba(89,224,168,.22)}
+#msg{text-align:center;font-size:13px;color:var(--muted);min-height:20px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>⭕ 井字棋</h1><button id="reset">重新开局</button></div>
+  <div class="score"><div>你 (X)<b id="sw">0</b></div><div>平局<b id="sd">0</b></div><div>AI (O)<b id="sl">0</b></div></div>
+  <div id="grid"></div>
+  <div id="msg">你先手，点击格子落子</div>
+  <div class="tip">AI 使用<b>极大极小算法</b>，完整对局无法被击败</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid');
+let b,turn,over,sw=0,sd=0,sl=0;
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function render(){
+  grid.innerHTML='';
+  b.forEach((v,i)=>{const d=document.createElement('div');d.className='c'+(v?' '+v.toLowerCase():'');d.textContent=v||'';d.dataset.i=i;grid.appendChild(d)});
+}
+function winner(s){for(const [a,c,d] of LINES)if(s[a]&&s[a]===s[c]&&s[a]===s[d])return[a,c,d];return null}
+function full(s){return s.every(Boolean)}
+function mini(s,depth,isMax){
+  const w=winner(s);if(w)return isMax?-10+depth:10-depth;if(full(s))return 0;
+  let best=isMax?-Infinity:Infinity;
+  for(let i=0;i<9;i++)if(!s[i]){s[i]=isMax?'O':'X';const v=mini(s,depth+1,!isMax);s[i]='';best=isMax?Math.max(best,v):Math.min(best,v)}
+  return best;
+}
+function bestMove(){
+  let m=-Infinity,pick=-1;
+  for(let i=0;i<9;i++)if(!b[i]){b[i]='O';const v=mini(b,0,false);b[i]='';if(v>m){m=v;pick=i}}
+  return pick;
+}
+function place(i,p){
+  if(over||b[i])return;
+  b[i]=p;render();const w=winner(b);
+  if(w){w.forEach(k=>grid.children[k].classList.add('win'));finish(p==='X'?'你赢了！':'AI 获胜',p==='X'?++sw:++sl);return}
+  if(full(b)){finish('平局',++sd);return}
+  if(p==='X'){
+    $('msg').textContent='AI 思考中…';
+    setTimeout(()=>{
+      const j=bestMove();if(j<0)return;b[j]='O';render();const w2=winner(b);
+      if(w2){w2.forEach(k=>grid.children[k].classList.add('win'));finish('AI 获胜',++sl)}
+      else if(full(b))finish('平局',++sd);else $('msg').textContent='轮到你了';
+    },180);
+  }else $('msg').textContent='轮到你了';
+}
+function finish(text,val){over=true;$('msg').textContent=text;update()}
+function update(){$('sw').textContent=sw;$('sd').textContent=sd;$('sl').textContent=sl}
+function reset(){b=Array(9).fill('');over=false;$('msg').textContent='你先手，点击格子落子';render()}
+grid.addEventListener('click',e=>{const c=e.target.closest('.c');if(c)place(+c.dataset.i,'X')});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

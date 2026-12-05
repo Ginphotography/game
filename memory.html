@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>记忆翻牌 · Memory</title>
+<link rel="stylesheet" href="game-base.css">
+<style>
+.w{width:min(100%,440px)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;aspect-ratio:1}
+.card{position:relative;border-radius:12px;border:1px solid var(--line);background:linear-gradient(145deg,#1d3242,#13212d);display:grid;place-items:center;font-size:clamp(24px,8vw,40px);cursor:pointer;transform-style:preserve-3d;transition:transform .34s,background .2s}
+.card::before{content:'?';color:rgba(89,224,168,.55);font-weight:900;font-size:clamp(20px,6vw,30px)}
+.card.flip,.card.done{transform:rotateY(180deg)}
+.card.flip::before,.card.done::before{content:''}
+.card .face{position:absolute;inset:0;display:grid;place-items:center;transform:rotateY(180deg);backface-visibility:hidden}
+.card.done{background:rgba(89,224,168,.16);border-color:rgba(89,224,168,.45)}
+.card.shake{animation:sh .35s}
+@keyframes sh{25%{transform:rotateY(180deg) translateX(-4px)}75%{transform:rotateY(180deg) translateX(4px)}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🃏 记忆翻牌</h1><div class="s"><span>步数 <b id="moves">0</b></span><span>配对 <b id="pairs">0/8</b></span><button id="reset">重开</button></div></div>
+  <div id="grid"></div>
+  <div class="tip">翻开两张相同的图案即可配对 · <b>步数越少越厉害</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid');
+const ICONS=['🐶','🐱','🦊','🐼','🐸','🦁','🐨','🐧'];
+let cards=[],first=null,second=null,lock=false,moves,pairs;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function reset(){
+  moves=0;pairs=0;first=second=null;lock=false;$('moves').textContent=0;$('pairs').textContent='0/8';
+  cards=shuffle([...ICONS,...ICONS].map((v,i)=>({icon:v,id:i,done:false,flip:false})));
+  grid.innerHTML='';
+  cards.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='card';d.dataset.i=i;
+    d.innerHTML='<div class="face">'+c.icon+'</div>';grid.appendChild(d);
+  });
+}
+function flip(i){
+  if(lock||cards[i].done||cards[i].flip)return;
+  const el=grid.children[i];cards[i].flip=true;el.classList.add('flip');
+  if(!first){first=i;return}
+  second=i;moves++;$('moves').textContent=moves;lock=true;
+  if(cards[first].icon===cards[second].icon){
+    setTimeout(()=>{
+      [first,second].forEach(k=>{cards[k].done=true;grid.children[k].classList.add('done')});
+      pairs++;$('pairs').textContent=pairs+'/8';first=second=null;lock=false;
+      if(pairs===8)$('pairs').textContent='🎉 全部配对!';
+    },320);
+  }else{
+    setTimeout(()=>{
+      [first,second].forEach(k=>{cards[k].flip=false;const e=grid.children[k];e.classList.remove('flip');e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),360)});
+      first=second=null;lock=false;
+    },800);
+  }
+}
+grid.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)flip(+c.dataset.i)});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

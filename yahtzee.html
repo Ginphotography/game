@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>快艇骰子 · Yahtzee</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,450px)}
+.dice{display:flex;gap:9px;justify-content:center;margin:6px 0}
+.d{width:clamp(46px,13vw,62px);aspect-ratio:1;border-radius:12px;background:#f7f7f2;color:#18202a;display:grid;place-items:center;font-size:clamp(24px,7vw,36px);font-weight:900;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.35);transition:transform .12s,box-shadow .12s;user-select:none}
+.d.hold{background:#59e0a8;box-shadow:0 0 0 3px var(--green),0 5px 12px rgba(0,0,0,.35);transform:translateY(-4px)}
+.d.roll{animation:rk .3s}
+@keyframes rk{50%{transform:rotate(20deg) scale(1.12)}}
+#cats{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.cat{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:11px;cursor:pointer}
+.cat:hover:not(.used){background:rgba(89,224,168,.18)}
+.cat b{color:var(--gold);font-size:13px}
+.cat.used{opacity:.4;cursor:default}.cat.used b{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎲 快艇骰子</h1><div class="s"><span>回合 <b id="round">1</b>/13</span><span>总分 <b id="total">0</b></span><button id="reset">重开</button></div></div>
+  <div class="dice" id="dice"></div>
+  <div class="btnrow"><button class="primary" id="roll">掷骰子</button><button id="auto">一键最优</button></div>
+  <div class="msg" id="msg">点击骰子可保留，每回合最多掷 3 次</div>
+  <div id="cats"></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),dice=$('dice'),cats=$('cats');
+const CATS=[['1点',d=>d.filter(v=>v===1).length*1],['2点',d=>d.filter(v=>v===2).length*2],['3点',d=>d.filter(v=>v===3).length*3],['4点',d=>d.filter(v=>v===4).length*4],['5点',d=>d.filter(v=>v===5).length*5],['6点',d=>d.filter(v=>v===6).length*6],
+['三条',d=>uniq(d,3)?sum(d):0],['四条',d=>uniq(d,4)?sum(d):0],['葫芦',d=>{const c=count(d);return c.includes(3)&&c.includes(2)?25:0}],['小顺子',d=>[[1,2,3,4],[2,3,4,5],[3,4,5,6]].some(s=>s.every(v=>d.includes(v)))?30:0],
+['大顺子',d=>[1,2,3,4,5].every(v=>d.includes(v))||[2,3,4,5,6].every(v=>d.includes(v))?40:0],['五连号',d=>d.every(v=>v===d[0])?50:0],['全选',d=>sum(d)]];
+function sum(d){return d.reduce((a,b)=>a+b,0)}
+function uniq(d,n){return [...new Set(d)].some(v=>d.filter(x=>x===v).length>=n)}
+function count(d){return [...new Set(d)].map(v=>d.filter(x=>x===v).length)}
+let d=[1,1,1,1,1],hold=[],left=3,used=[],round=1,total=0;
+function reset(){d=[1,1,1,1,1];hold=[false,false,false,false,false];left=3;used=Array(CATS.length).fill(false);round=1;total=0;$('msg').textContent='点击骰子可保留，每回合最多掷 3 次';draw()}
+function draw(){
+  dice.innerHTML='';d.forEach((v,i)=>{const e=document.createElement('div');e.className='d'+(hold[i]?' hold':'');e.textContent=v;e.dataset.i=i;dice.appendChild(e)});
+  cats.innerHTML='';CATS.forEach(([n,fn],i)=>{const e=document.createElement('div');e.className='cat'+(used[i]?' used':'');e.innerHTML='<span>'+n+'</span><b>'+(used[i]?used[i]:'—')+'</b>';e.dataset.i=i;cats.appendChild(e)});
+  $('round').textContent=Math.min(round,13);$('total').textContent=total;$('roll').textContent=left>0?'掷骰子 ('+left+')':'本回合已掷完';
+}
+function roll(){
+  if(!left){$('msg').textContent='先选一个计分项目';return}
+  d=d.map((v,i)=>hold[i]?v:1+((Math.random()*6)|0));left--;draw();
+  [...dice.children].forEach(e=>{e.classList.add('roll');setTimeout(()=>e.classList.remove('roll'),300)});
+  $('msg').textContent=left?'还可掷 '+left+' 次 · 点击骰子保留':'已掷完，请选择计分项目';
+}
+function score(i){
+  if(used[i]||left===3){$('msg').textContent='请先掷骰子';return}
+  const v=CATS[i][1](d);used[i]=v;total+=v;round++;left=3;hold=[false,false,false,false,false];
+  $('msg').textContent=v?'获得 '+v+' 分':'本项得 0 分';
+  if(round>13){$('msg').innerHTML='🎉 <b>游戏结束！总分 '+total+'</b>';setTimeout(reset,1800)}
+  draw();
+}
+dice.addEventListener('click',e=>{const t=e.target.closest('.d');if(!t||!left)return;const i=+t.dataset.i;hold[i]=!hold[i];draw()});
+cats.addEventListener('click',e=>{const t=e.target.closest('.cat');if(t)score(+t.dataset.i)});
+$('roll').onclick=roll;$('reset').onclick=reset;
+$('auto').onclick=()=>{
+  if(left===3)roll();
+  let best=-1,bv=-1;CATS.forEach(([n,fn],i)=>{if(!used[i]){const v=fn(d);if(v>bv){bv=v;best=i}}});
+  if(best>=0)score(best);
+};
+reset();
+})();
+</script>
+</body>
+</html>

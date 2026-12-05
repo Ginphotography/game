@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>打地鼠 · Whack a Mole</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,400px)}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;aspect-ratio:1}
+.hole{background:radial-gradient(ellipse at 50% 70%,#3b2a1d,#1d1712 70%);border-radius:50%;display:grid;place-items:center;font-size:clamp(36px,11vw,58px);cursor:pointer;position:relative;overflow:hidden}
+.mole{transform:translateY(70%);transition:transform .14s}
+.hole.up .mole{transform:translateY(0)}
+.hole.hit .mole{transform:translateY(30%) rotate(20deg);filter:grayscale(.6)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔨 打地鼠</h1><div class="s"><span>得分 <b id="score">0</b></span><span>漏掉 <b id="miss">0</b></span><span>时间 <b id="time">30</b>s</span><button id="reset">重开</button></div></div>
+  <div id="grid"></div>
+  <div class="msg" id="msg">点击开始，打中冒头的地鼠！</div>
+  <div class="tip">金色地鼠 <b>+3 分</b> · 普通地鼠 +1 分 · 漏掉 5 只结束</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid');
+let up,score,miss,time,timer,pop,over,gold;
+function reset(){
+  grid.innerHTML='';for(let i=0;i<9;i++){const d=document.createElement('div');d.className='hole';d.dataset.i=i;d.innerHTML='<span class="mole">🐹</span>';grid.appendChild(d)}
+  up=-1;score=0;miss=0;time=30;over=false;gold=false;clearInterval(timer);clearTimeout(pop);
+  $('score').textContent=0;$('miss').textContent=0;$('time').textContent=30;$('msg').textContent='点击开始，打中冒头的地鼠！';
+}
+function start(){
+  if(over)reset();over=false;$('msg').textContent='打中地鼠！';
+  timer=setInterval(()=>{
+    time--;$('time').textContent=time;
+    if(time<=0){clearInterval(timer);clearTimeout(pop);over=true;$('msg').innerHTML='⏰ <b>时间到！得分 '+score+'</b>';return}
+  },1000);
+  next();
+}
+function next(){
+  if(over)return;
+  if(up>=0){grid.children[up].classList.remove('up');miss++;$('miss').textContent=miss;if(miss>=5){clearInterval(timer);over=true;$('msg').innerHTML='💥 <b>漏掉太多！得分 '+score+'</b>';return}}
+  up=(Math.random()*9)|0;gold=Math.random()<.18;
+  const e=grid.children[up];e.querySelector('.mole').textContent=gold?'🐹✨':'🐹';e.classList.add('up');
+  pop=setTimeout(()=>{e.classList.remove('up');up=-1;next()},Math.max(420,900-time*12));
+}
+grid.addEventListener('click',e=>{
+  const h=e.target.closest('.hole');if(!h)return;
+  if(!timer&&!over){start();return}
+  const i=+h.dataset.i;
+  if(i===up&&h.classList.contains('up')){
+    clearTimeout(pop);h.classList.remove('up');h.classList.add('hit');setTimeout(()=>h.classList.remove('hit'),220);
+    score+=gold?3:1;$('score').textContent=score;up=-1;next();
+  }
+});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

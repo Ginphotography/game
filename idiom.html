@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>看图猜成语 · Idiom Quiz</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,440px)}
+.quiz{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.emoji{font-size:clamp(38px,11vw,62px);letter-spacing:.06em;line-height:1.4;min-height:90px}
+.q{font-size:11px;color:var(--muted);letter-spacing:.12em;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.opt{padding:13px 6px;font-size:14px;font-weight:800;border-radius:11px}
+.opt.ok{background:linear-gradient(135deg,#9ff5d1,#42c89a);color:#07150f;border-color:transparent}
+.opt.bad{background:linear-gradient(135deg,#ffb3c6,#ff729f);color:#3a0010;border-color:transparent}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:16px}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🀄 看图猜成语</h1><div class="s"><span>得分 <b id="score">0</b></span><span id="n">1/10</span><button id="reset">重开</button></div></div>
+  <div class="quiz">
+    <div class="q">下面这套图案代表哪个成语？</div>
+    <div class="emoji" id="emoji"></div>
+    <div class="opts" id="opts"></div>
+    <div class="bar"><i id="bar" style="width:0%"></i></div>
+  </div>
+  <div class="msg" id="msg">点击你认为正确的答案</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const Q=[
+ ['🐍➕🦶','画蛇添足'],['🌳🐰⏳','守株待兔'],['🐑🏃🔧','亡羊补牢'],['🕳️🐸','井底之蛙'],['🦊🐯','狐假虎威'],
+ ['🐂🎹','对牛弹琴'],['🦢🐔','鹤立鸡群'],['🏹🎯🦅','一箭双雕'],['🔥🛢️','火上浇油'],['💧🌙','水中捞月'],
+ ['👁️🐘','盲人摸象'],['🐔🥚','鸡飞蛋打']];
+let order,idx,score,locked;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function reset(){order=shuffle(Q.slice()).slice(0,10);idx=0;score=0;$('score').textContent=0;show()}
+function show(){
+  if(idx>=order.length){$('emoji').textContent='🎉';$('opts').innerHTML='';$('msg').innerHTML='<b>全部完成！得分 '+score+'/10</b>';return}
+  locked=false;const [e,a]=order[idx];
+  $('emoji').textContent=e;$('n').textContent=(idx+1)+'/10';$('bar').style.width=(idx/10*100)+'%';
+  const opts=shuffle([a,...shuffle(Q.filter(q=>q[1]!==a)).slice(0,3).map(q=>q[1])]);
+  $('opts').innerHTML='';opts.forEach(t=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>pick(b,t,a);$('opts').appendChild(b)});
+  $('msg').textContent='点击你认为正确的答案';
+}
+function pick(btn,t,a){
+  if(locked)return;locked=true;
+  if(t===a){btn.classList.add('ok');score++;$('score').textContent=score;$('msg').innerHTML='✅ <b>正确！</b>'}
+  else{btn.classList.add('bad');[...$('opts').children].forEach(b=>{if(b.textContent===a)b.classList.add('ok')});$('msg').innerHTML='❌ 答案是 <b>'+a+'</b>'}
+  setTimeout(()=>{idx++;show()},1000);
+}
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

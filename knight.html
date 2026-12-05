@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>骑士巡游 · Knight's Tour</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}#grid{grid-template-columns:repeat(8,1fr);gap:2px;aspect-ratio:1}
+.tile{font-size:clamp(11px,3vw,16px);border-radius:2px}
+.tile.light{background:rgba(255,255,255,.09)}.tile.dark{background:rgba(255,255,255,.03)}
+.tile.here{background:var(--pink);color:#fff;font-size:clamp(15px,4.5vw,24px)}
+.tile.hintcell{box-shadow:inset 0 0 0 2px var(--gold)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>♞ 骑士巡游</h1><div class="s"><span>已走 <b id="n">1</b>/64</span><button id="hint">提示</button><button id="reset">重开</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">马走日字，不重复地走遍 64 格</div>
+  <div class="tip">点击可行的落点移动 · <b>提示</b>会高亮下一步推荐位置</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),N=8;
+const M=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+let path,over,hintCell;
+function reset(){const sx=(Math.random()*N)|0,sy=(Math.random()*N)|0;path=[[sx,sy]];over=false;hintCell=null;$('msg').textContent='马走日字，不重复地走遍 64 格';draw()}
+function valid(x,y){return x>=0&&x<N&&y>=0&&y<N&&!path.some(p=>p[0]===x&&p[1]===y)}
+function deg(x,y){return M.filter(d=>valid(x+d[0],y+d[1])).length}
+function moves(x,y){return M.map(d=>[x+d[0],y+d[1]]).filter(([X,Y])=>valid(X,Y)).sort((a,b)=>deg(a[0],a[1])-deg(b[0],b[1]))}
+function draw(){
+  grid.innerHTML='';const [cx,cy]=path[path.length-1],vis=new Map(path.map((p,i)=>[p[0]+','+p[1],i+1]));
+  $('n').textContent=path.length;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const d=document.createElement('div'),k=x+','+y,v=vis.get(k);
+    d.className='tile '+((x+y)%2?'dark':'light')+(x===cx&&y===cy?' here':'')+(hintCell===k?' hintcell':'');
+    d.dataset.x=x;d.dataset.y=y;d.textContent=v?String(v).padStart(2,'0'):'';grid.appendChild(d);
+  }
+  if(path.length===64){over=true;$('msg').innerHTML='🎉 <b>完成巡游！走遍全部 64 格</b>'}
+}
+grid.addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t||over)return;
+  const x=+t.dataset.x,y=+t.dataset.y,[cx,cy]=path[path.length-1];
+  if(!M.some(d=>cx+d[0]===x&&cy+d[1]===y)||!valid(x,y))return;
+  path.push([x,y]);hintCell=null;draw();
+});
+$('hint').onclick=()=>{if(over)return;const [x,y]=path[path.length-1],m=moves(x,y);if(m.length){hintCell=m[0][0]+','+m[0][1];draw();$('msg').textContent='建议走到高亮的格子（可走位置越少越优先）'}};
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

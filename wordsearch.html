@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>单词搜索 · Word Search</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,430px)}#grid{grid-template-columns:repeat(10,1fr);gap:2px;aspect-ratio:1}
+.tile{font-size:clamp(10px,3vw,15px);border-radius:3px;text-transform:uppercase}
+.tile.sel{background:var(--gold);color:#241500}
+.tile.found{background:rgba(89,224,168,.45)}
+.words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.words span{font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);letter-spacing:.1em;font-weight:800}
+.words span.ok{background:rgba(89,224,168,.2);border-color:var(--green);color:var(--green);text-decoration:line-through}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔤 单词搜索</h1><div class="s"><span>找到 <b id="n">0</b>/8</span><button id="reset">新题</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="words" id="words"></div>
+  <div class="msg" id="msg">点击单词首字母和末尾字母，选中一条直线</div>
+  <div class="tip">单词可能<b>横、竖、斜</b>排列，也可能倒着写</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),N=10;
+const WORDS=['APPLE','BEACH','CLOUD','DREAM','FLAME','GRAPE','HEART','LIGHT','OCEAN','PLANT','RIVER','SMILE','STONE','WATER','WIND'];
+let g,words,found,sel;
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+function reset(){
+  g=Array.from({length:N},()=>Array(N).fill(''));found=[];sel=null;
+  words=WORDS.slice().sort(()=>Math.random()-.5).slice(0,8);
+  for(const w of words){
+    let placed=false;
+    for(let k=0;k<200&&!placed;k++){
+      const d=DIRS[(Math.random()*DIRS.length)|0],x=(Math.random()*N)|0,y=(Math.random()*N)|0;
+      const ex=x+d[0]*(w.length-1),ey=y+d[1]*(w.length-1);
+      if(ex<0||ex>=N||ey<0||ey>=N)continue;
+      let ok=true;
+      for(let i=0;i<w.length;i++)if(g[y+d[1]*i][x+d[0]*i]&&g[y+d[1]*i][x+d[0]*i]!==w[i]){ok=false;break}
+      if(!ok)continue;
+      for(let i=0;i<w.length;i++)g[y+d[1]*i][x+d[0]*i]=w[i];placed=true;
+    }
+  }
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!g[y][x])g[y][x]=String.fromCharCode(65+(Math.random()*26)|0);
+  $('n').textContent=0;$('msg').textContent='点击单词首字母和末尾字母，选中一条直线';draw();
+}
+function draw(){
+  grid.innerHTML='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const d=document.createElement('div');d.className='tile'+(sel&&sel.y===y&&sel.x===x?' sel':'');
+    const isFound=found.some(w=>w.cells.some(c=>c.x===x&&c.y===y));if(isFound)d.classList.add('found');
+    d.dataset.x=x;d.dataset.y=y;d.textContent=g[y][x];grid.appendChild(d);
+  }
+  $('words').innerHTML=words.map((w,i)=>'<span class="'+(found.some(f=>f.w===w)?'ok':'')+'">'+w+'</span>').join('');
+  $('n').textContent=found.length;
+}
+function click(x,y){
+  if(!sel){sel={x,y};draw();return}
+  const dx=x-sel.x,dy=y-sel.y;
+  if(!dx&&!dy){sel=null;draw();return}
+  const len=Math.max(Math.abs(dx),Math.abs(dy))+1;
+  const sx=Math.sign(dx),sy=Math.sign(dy);
+  if((sx&&sy&&Math.abs(dx)!==Math.abs(dy))||(sx&&sy===0&&Math.abs(dy)>0)||(sy&&sx===0&&Math.abs(dx)>0)){sel={x,y};draw();return}
+  let s='',cells=[];
+  for(let i=0;i<len;i++){const X=sel.x+sx*i,Y=sel.y+sy*i;s+=g[Y][X];cells.push({x:X,y:Y})}
+  const hit=words.find(w=>w===s||w===s.split('').reverse().join(''));
+  if(hit&&!found.some(f=>f.w===hit)){found.push({w:hit,cells});$('msg').innerHTML='✅ 找到 <b>'+hit+'</b>！';if(found.length===words.length)$('msg').innerHTML='🎉 <b>全部找到！</b>'}
+  else $('msg').textContent=s+' 不是列表里的单词';
+  sel=null;draw();
+}
+grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)click(+t.dataset.x,+t.dataset.y)});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

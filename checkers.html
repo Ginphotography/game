@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>国际跳棋 · Checkers</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}#grid{grid-template-columns:repeat(8,1fr);gap:2px;aspect-ratio:1}
+.tile{background:#e8c88f;border-radius:2px;font-size:clamp(16px,5vw,28px)}
+.tile.dark{background:#5a7a6a}
+.tile.pick{box-shadow:inset 0 0 0 3px var(--gold)}
+.tile.can{box-shadow:inset 0 0 0 3px var(--green)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>♟️ 国际跳棋</h1><div class="s"><span>你 <b id="me">12</b></span><span>AI <b id="ai">12</b></span><button id="reset">重开</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">你执绿色棋子向上走，点击自己的棋子再点目标格</div>
+  <div class="tip">斜走一格 · <b>跳过对方棋子即可吃掉</b> · 到底线升王（可后退）</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),N=8;
+let pcs,turn,sel,moves,over;
+function reset(){
+  pcs=[];for(let y=0;y<3;y++)for(let x=0;x<N;x++)if((x+y)%2)pcs.push({x,y,p:2,k:false});
+  for(let y=5;y<8;y++)for(let x=0;x<N;x++)if((x+y)%2)pcs.push({x,y,p:1,k:false});
+  turn=1;sel=null;moves=[];over=false;$('msg').textContent='你执绿色棋子向上走，点击自己的棋子再点目标格';draw();
+}
+function at(x,y){return pcs.find(p=>p.x===x&&p.y===y)}
+function legal(pc){
+  if(!pc)return [];
+  const dirs=pc.k?[-1,1]:[pc.p===1?-1:1],out=[];
+  for(const dy of dirs)for(const dx of [-1,1]){
+    const X=pc.x+dx,Y=pc.y+dy,m=at(X,Y);
+    if(!m){if(!at(pc.x+2*dx,pc.y+2*dy)&&X>=0&&X<N&&Y>=0&&Y<N&&!at(pc.x+2*dx,pc.y+2*dy))out.push({x:X,y:Y,eat:null});continue}
+    if(m.p===pc.p)continue;
+    const BX=pc.x+2*dx,BY=pc.y+2*dy;
+    if(BX>=0&&BX<N&&BY>=0&&BY<N&&!at(BX,BY))out.push({x:BX,y:BY,eat:m});
+  }
+  const cap=out.filter(m=>m.eat);return cap.length?cap:out;
+}
+function allMoves(p){const r=[];pcs.forEach(pc=>{if(pc.p!==p)return;legal(pc).forEach(m=>r.push({pc,m}))});return r}
+function apply(pc,m){
+  if(m.eat)pcs=pcs.filter(q=>q!==m.eat);
+  pc.x=m.x;pc.y=m.y;
+  if((pc.p===1&&pc.y===0)||(pc.p===2&&pc.y===N-1))pc.k=true;
+}
+function finish(){over=true;const a=pcs.filter(p=>p.p===1).length,b=pcs.filter(p=>p.p===2).length;
+  $('msg').innerHTML=a&&!b?'🎉 <b>你赢了！</b>':!a&&b?'🤖 <b>AI 获胜</b>':'<b>平局</b>'}
+function step(){
+  const am=allMoves(turn);if(!am.length){finish();return}
+  if(turn===2){
+    setTimeout(()=>{
+      const caps=am.filter(v=>v.m.eat),pool=caps.length?caps:am;
+      const pick=pool[(Math.random()*pool.length)|0];
+      apply(pick.pc,pick.m);turn=1;sel=null;moves=[];draw();
+      if(!allMoves(1).length)finish();
+    },320);return;
+  }
+  draw();
+}
+function click(x,y){
+  if(over||turn!==1)return;
+  if(sel){
+    const m=moves.find(m=>m.x===x&&m.y===y);
+    if(m){apply(sel,m);turn=2;sel=null;moves=[];step();draw();return}
+  }
+  const pc=at(x,y);
+  if(pc&&pc.p===1){sel=pc;moves=legal(pc);draw()}
+  else{sel=null;moves=[];draw()}
+}
+function draw(){
+  grid.innerHTML='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const d=document.createElement('div'),pc=at(x,y);
+    d.className='tile'+((x+y)%2?' dark':'')+(sel===pc?' pick':'')+(moves.some(m=>m.x===x&&m.y===y)?' can':'');
+    if(pc){d.textContent=pc.p===1?'●':'●';d.style.color=pc.p===1?'#1d624d':'#a41f36';d.style.textShadow='0 1px 2px rgba(0,0,0,.3)'}
+    if(pc&&pc.k){d.textContent='♛';d.style.color=pc.p===1?'#1d624d':'#a41f36'}
+    d.dataset.x=x;d.dataset.y=y;grid.appendChild(d);
+  }
+  $('me').textContent=pcs.filter(p=>p.p===1).length;$('ai').textContent=pcs.filter(p=>p.p===2).length;
+}
+grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)click(+t.dataset.x,+t.dataset.y)});
+$('reset').onclick=reset;reset();step();
+})();
+</script>
+</body>
+</html>

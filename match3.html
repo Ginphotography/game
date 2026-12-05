@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>宝石三消 · Match 3</title>
+<link rel="stylesheet" href="game-base.css">
+<style>
+.w{width:min(100%,430px)}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:rgba(255,255,255,.04);padding:6px;border:1px solid var(--line);border-radius:12px;aspect-ratio:1}
+.g{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(15px,5vw,26px);border-radius:7px;background:rgba(255,255,255,.045);cursor:pointer;transition:transform .14s,background .14s}
+.g:hover{background:rgba(255,255,255,.11)}
+.g.sel{background:rgba(89,224,168,.28);transform:scale(.87)}
+.g.pop{transform:scale(0);opacity:0}
+.g.new{animation:drop .22s}
+@keyframes drop{from{transform:translateY(-24px);opacity:0}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>💎 宝石三消</h1><div class="s"><span>分数 <b id="score">0</b></span><span>步数 <b id="moves">30</b></span><button id="reset">重开</button></div></div>
+  <div id="grid"></div>
+  <div class="tip">点击相邻的<b>两个宝石</b>交换 · 三个及以上连成一线即可消除</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),N=8;
+const GEMS=['🔴','🟠','🟡','🟢','🔵','🟣'];
+let b,sel,score,moves,busy,over;
+function rnd(){return (Math.random()*GEMS.length)|0}
+function fill(){
+  b=Array.from({length:N},()=>Array(N).fill(0));
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    let v;
+    do{v=rnd()}while((x>=2&&b[y][x-1]===v&&b[y][x-2]===v)||(y>=2&&b[y-1][x]===v&&b[y-2][x]===v));
+    b[y][x]=v;
+  }
+}
+function render(){
+  grid.innerHTML='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const d=document.createElement('div');d.className='g'+(sel&&sel.y===y&&sel.x===x?' sel':'');d.dataset.y=y;d.dataset.x=x;d.textContent=GEMS[b[y][x]];grid.appendChild(d);
+  }
+}
+function matches(){
+  const s=new Set();
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(x>=2&&b[y][x]===b[y][x-1]&&b[y][x]===b[y][x-2]){s.add(y+','+x);s.add(y+','+(x-1));s.add(y+','+(x-2))}
+    if(y>=2&&b[y][x]===b[y-1][x]&&b[y][x]===b[y-2][x]){s.add(y+','+x);s.add((y-1)+','+x);s.add((y-2)+','+x)}
+  }
+  return s;
+}
+function swap(a,c){const t=b[a.y][a.x];b[a.y][a.x]=b[c.y][c.x];b[c.y][c.x]=t}
+function near(a,c){return Math.abs(a.y-c.y)+Math.abs(a.x-c.x)===1}
+function trySwap(a,c){
+  if(busy||over||!near(a,c))return;
+  swap(a,c);const m=matches();
+  if(!m.size){swap(a,c);sel=null;render();return}
+  sel=null;moves--;$('moves').textContent=moves;busy=true;render();
+  setTimeout(()=>resolve(m),180);
+}
+function resolve(m){
+  m.forEach(k=>{const[y,x]=k.split(',').map(Number);const e=grid.children[y*N+x];if(e)e.classList.add('pop')});
+  setTimeout(()=>{
+    m.forEach(k=>{const[y,x]=k.split(',').map(Number);b[y][x]=-1});
+    for(let x=0;x<N;x++){
+      let write=N-1;
+      for(let y=N-1;y>=0;y--)if(b[y][x]>=0)b[write--][x]=b[y][x];
+      while(write>=0){b[write][x]=rnd();write--}
+    }
+    score+=m.size*10;$('score').textContent=score;render();
+    [...grid.children].forEach(e=>e.classList.add('new'));
+    const next=matches();
+    if(next.size)setTimeout(()=>resolve(next),200);
+    else{busy=false;checkEnd()}
+  },180);
+}
+function checkEnd(){if(moves<=0){over=true;setTimeout(()=>alert('步数用完！最终得分 '+score),120)}}
+function reset(){fill();sel=null;score=0;moves=30;busy=false;over=false;$('score').textContent=0;$('moves').textContent=30;render()}
+grid.addEventListener('click',e=>{
+  const c=e.target.closest('.g');if(!c)return;
+  const p={y:+c.dataset.y,x:+c.dataset.x};
+  if(!sel){sel=p;render();return}
+  if(sel.y===p.y&&sel.x===p.x){sel=null;render();return}
+  trySwap(sel,p);
+});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>数字连线 · Numberlink</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}#grid{grid-template-columns:repeat(7,1fr);gap:3px}
+.tile{font-size:clamp(12px,3.6vw,19px)}
+.tile.p0{background:rgba(255,114,159,.4)}.tile.p1{background:rgba(79,227,255,.4)}
+.tile.p2{background:rgba(89,224,168,.4)}.tile.p3{background:rgba(255,209,102,.4)}
+.tile.end{box-shadow:inset 0 0 0 3px #fff}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔢 数字连线</h1><div class="s"><span>完成 <b id="n">0</b>/4</span><button id="clear">清空</button><button id="reset">新题</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">选择颜色，点击空格画路径，把相同数字连起来</div>
+  <div class="btnrow" id="colors"></div>
+  <div class="tip">路径<b>不能交叉</b> · 每格只能属于一条路径 · 连满四组即获胜</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),colors=$('colors'),N=7;
+const CO=['#ff729f','#4fe3ff','#59e0a8','#ffd166'];
+let pairs,owner,sel,over;
+function reset(){
+  owner=Array.from({length:N},()=>Array(N).fill(-1));over=false;sel=0;
+  const edges=[];for(let i=0;i<N;i++){edges.push([0,i],[N-1,i],[i,0],[i,N-1])}
+  edges.sort(()=>Math.random()-.5);pairs=[];
+  const used=new Set();
+  for(let k=0;k<4;k++){
+    const a=edges.find(e=>!used.has(e+''));used.add(a+'');
+    let b;do{b=edges[(Math.random()*edges.length)|0]}while(used.has(b+'')||Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1])<3);
+    used.add(b+'');pairs.push({a,b});
+  }
+  $('n').textContent=0;$('msg').textContent='选择颜色，点击空格画路径，把相同数字连起来';renderColors();draw();
+}
+function renderColors(){
+  colors.innerHTML='';CO.forEach((c,i)=>{const b=document.createElement('button');b.textContent='● '+(i+1);b.style.color=c;b.className=i===sel?'primary':'';b.onclick=()=>{sel=i;renderColors()};colors.appendChild(b)});
+}
+function at(x,y){return pairs.findIndex(p=>(p.a[0]===x&&p.a[1]===y)||(p.b[0]===x&&p.b[1]===y))}
+function isEnd(x,y){return at(x,y)>=0}
+function draw(){
+  grid.innerHTML='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const d=document.createElement('div'),o=owner[y][x],e=isEnd(x,y);
+    d.className='tile'+(o>=0?' p'+o:'')+(e?' end':'');
+    d.textContent=e?String(at(x,y)+1):(o>=0?'·':'');d.dataset.x=x;d.dataset.y=y;grid.appendChild(d);
+  }
+  let done=0;
+  pairs.forEach((p,i)=>{
+    const seen=new Set([p.a[0]+','+p.a[1]]),q=[p.a];
+    while(q.length){const [x,y]=q.shift();
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const X=x+dx,Y=y+dy,k=X+','+Y;
+        if(X<0||X>=N||Y<0||Y>=N||seen.has(k)||owner[Y][X]!==i)continue;
+        seen.add(k);q.push([X,Y]);
+      }
+    }
+    if(seen.has(p.b[0]+','+p.b[1]))done++;
+  });
+  $('n').textContent=done;
+  if(done===4&&!over){over=true;$('msg').innerHTML='🎉 <b>四组数字全部连好！</b>'}
+}
+grid.addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t||over)return;
+  const x=+t.dataset.x,y=+t.dataset.y;
+  if(isEnd(x,y))return;
+  owner[y][x]=owner[y][x]===sel?-1:sel;draw();
+});
+$('clear').onclick=()=>{owner=Array.from({length:N},()=>Array(N).fill(-1));over=false;$('msg').textContent='已清空，重新连线';draw()};
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

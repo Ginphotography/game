@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>扑克比大小 · War</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,440px)}
+.field{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center;background:radial-gradient(ellipse at 50% 50%,#1d5443,#0d2a23 72%);border:2px solid #3d8a6c;border-radius:20px;padding:22px 12px}
+.card{width:68px;height:96px;margin:0 auto;background:#f7f7f2;color:#18202a;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:24px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.card.red{color:#d43b52}
+.count{font-size:12px;color:rgba(255,255,255,.7);margin-bottom:8px}
+.count b{display:block;font-size:30px;color:#8bffd2}
+.vs{font-size:11px;color:var(--muted);text-align:center;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🃏 扑克比大小</h1><div class="s"><span>回合 <b id="round">0</b></span><button id="reset">新局</button></div></div>
+  <div class="field">
+    <div><div class="count">你<b id="me">26</b></div><div class="card back" id="mc">🂠</div></div>
+    <div><div class="count">电脑<b id="ai">26</b></div><div class="card back" id="ac">🂠</div></div>
+  </div>
+  <div class="vs" id="vs">点击开始按钮，翻开双方牌面</div>
+  <div class="btnrow"><button class="primary" id="next">翻牌</button><button id="auto">自动进行</button></div>
+  <div class="msg" id="msg">点数大的收走两张牌 · A 最大 · 平局则继续比（战争）</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const S=['♠','♥','♦','♣'];
+let a,b,round,war,auto,timer,over;
+function nd(){return S.flatMap(s=>Array.from({length:13},(_,i)=>({s,v:i+2,n:i===0?'A':i===11?'J':i===12?'Q':i===13?'K':i+1}))).sort(()=>Math.random()-.5)}
+function reset(){
+  const d=nd();a=d.slice(0,26);b=d.slice(26);round=0;war=0;over=false;clearInterval(timer);auto=false;$('auto').textContent='自动进行';
+  $('round').textContent=0;$('mc').textContent='🂠';$('mc').className='card back';$('ac').textContent='🂠';$('ac').className='card back';
+  $('vs').textContent='点击翻牌开始';$('msg').textContent='点数大的收走两张牌 · A 最大 · 平局则继续比（战争）';draw();
+}
+function draw(){$('me').textContent=a.length;$('ai').textContent=b.length;$('round').textContent=round}
+function show(el,c){el.textContent=c.n+c.s;el.className='card'+((c.s==='♥'||c.s==='♦')?' red':'')}
+function step(){
+  if(over)return;
+  if(a.length<1||b.length<1){over=true;clearInterval(timer);$('vs').textContent=a.length?'🎉 你赢了！':b.length?'🤖 电脑赢了！':'平局';return}
+  const x=a.shift(),y=b.shift();round++;show($('mc'),x);show($('ac'),y);
+  if(x.v>y.v){a.push(x,y);war=0;$('vs').textContent=x.n+' 胜 '+y.n+' · 你收牌';$('msg').textContent='你赢了这一回合'}
+  else if(x.v<y.v){b.push(x,y);war=0;$('vs').textContent=y.n+' 胜 '+x.n+' · 电脑收牌';$('msg').textContent='电脑赢了这一回合'}
+  else{
+    war++;
+    const n=Math.min(3,a.length,b.length);
+    for(let i=0;i<n;i++){a.push(a.shift());b.push(b.shift())}
+    // 保留对比牌，放到底部
+    a.push(x);b.push(y);
+    $('vs').textContent='🤝 平局！战争 '+war;$('msg').textContent='双方各扣 3 张牌，继续比大小';
+  }
+  if(a.length>=52){over=true;clearInterval(timer);$('vs').textContent='🎉 你赢下了整副牌！'}
+  else if(b.length>=52){over=true;clearInterval(timer);$('vs').textContent='🤖 电脑赢下了整副牌！'}
+  draw();
+}
+$('next').onclick=step;
+$('auto').onclick=()=>{auto=!auto;$('auto').textContent=auto?'暂停':'自动进行';clearInterval(timer);if(auto)timer=setInterval(step,420)};
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

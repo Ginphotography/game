@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>迷宫探险 · Maze</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,68vh,460px);aspect-ratio:1}canvas{width:100%;height:100%;background:#0d1620}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center;flex:none}
+.pad button{padding:11px 0;font-size:16px}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🌀 迷宫探险</h1><div class="s"><span>关卡 <b id="lv">1</b></span><span>用时 <b id="time">0</b>s</span><button id="reset">重生成</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="460" height="460"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">找到出口！</h2><p id="ovp">方向键移动，到达右下角金色终点</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="pad"><button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button><button class="d" data-d="down">▼</button><button class="r" data-d="right">▶</button></div>
+  <div class="tip">方向键 / WASD 移动 · 手机上用上方按钮 · <b>走出迷宫进入下一关</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+let N,m,px,py,lv,secs,timer,over,started;
+function gen(n){
+  N=n;m=Array.from({length:N},()=>Array(N).fill(1));
+  const st=[[1,1]];m[1][1]=0;
+  const dirs=[[0,-2],[0,2],[-2,0],[2,0]];
+  while(st.length){
+    const [y,x]=st[(Math.random()*st.length)|0];
+    const opts=dirs.filter(([dy,dx])=>{const Y=y+dy,X=x+dx;return Y>0&&Y<N-1&&X>0&&X<N-1&&m[Y][X]===1});
+    if(!opts.length){st.pop();continue}
+    const [dy,dx]=opts[(Math.random()*opts.length)|0];
+    m[y+dy/2][x+dx/2]=0;m[y+dy][x+dx]=0;st.push([y+dy,x+dx]);
+  }
+  m[N-2][N-2]=0;px=1;py=1;
+}
+function startLevel(){
+  gen(11+lv*2);over=false;started=false;secs=0;clearInterval(timer);$('time').textContent=0;$('lv').textContent=lv;
+  $('ovt').textContent='第 '+lv+' 关';$('ovp').textContent='找到右下角的金色出口';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)startLevel();started=true;$('ov').classList.remove('show');clearInterval(timer);timer=setInterval(()=>{secs++;$('time').textContent=secs},1000)}
+function move(dx,dy){
+  if(!started||over)return;
+  const X=px+dx,Y=py+dy;
+  if(X<0||Y<0||X>=N||Y>=N||m[Y][X])return;
+  px=X;py=Y;draw();
+  if(px===N-2&&py===N-2){over=true;clearInterval(timer);$('ovt').textContent='🎉 通关！';$('ovp').textContent='第 '+lv+' 关用时 '+secs+' 秒';$('again').textContent='下一关';$('ov').classList.add('show')}
+}
+function draw(){
+  const s=cv.width/N;
+  g.fillStyle='#0d1620';g.fillRect(0,0,cv.width,cv.height);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(!m[y][x])continue;
+    const grd=g.createLinearGradient(x*s,y*s,x*s,y*s+s);grd.addColorStop(0,'#254b52');grd.addColorStop(1,'#17353c');
+    g.fillStyle=grd;g.fillRect(x*s,y*s,s+.5,s+.5);
+    g.fillStyle='rgba(89,224,168,.12)';g.fillRect(x*s,y*s,s,2);
+  }
+  const ex=(N-2)*s,ey=(N-2)*s;
+  g.fillStyle='#ffd166';g.shadowColor='#ffd166';g.shadowBlur=18;g.fillRect(ex+s*.16,ey+s*.16,s*.68,s*.68);g.shadowBlur=0;
+  g.fillStyle='#4fe3ff';g.shadowColor='#4fe3ff';g.shadowBlur=16;
+  g.beginPath();g.arc(px*s+s/2,py*s+s/2,s*.33,0,Math.PI*2);g.fill();g.shadowBlur=0;
+  g.fillStyle='#07150f';g.beginPath();g.arc(px*s+s/2-2,py*s+s/2-1,1.6,0,Math.PI*2);g.fill();
+}
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'){e.preventDefault();if(!started)start();move(0,-1)}
+  if(k==='arrowdown'||k==='s'){e.preventDefault();if(!started)start();move(0,1)}
+  if(k==='arrowleft'||k==='a'){e.preventDefault();if(!started)start();move(-1,0)}
+  if(k==='arrowright'||k==='d'){e.preventDefault();if(!started)start();move(1,0)}
+});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+  if(!started)start();
+  const d=b.dataset.d;move(d==='left'?-1:d==='right'?1:0,d==='up'?-1:d==='down'?1:0);
+});
+$('again').onclick=()=>{if(over){lv++;startLevel();start()}else start()};
+$('reset').onclick=()=>{lv=1;startLevel()};
+let t=null;
+cv.addEventListener('touchstart',e=>{t={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+cv.addEventListener('touchend',e=>{
+  if(!t)return;const r=cv.getBoundingClientRect(),dx=e.changedTouches[0].clientX-t.x,dy=e.changedTouches[0].clientY-t.y;t=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+  if(!started)start();
+  if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1,0);else move(0,dy>0?1:-1);
+},{passive:true});
+lv=1;startLevel();
+})();
+</script>
+</body>
+</html>

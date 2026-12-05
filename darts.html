@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>飞镖 · Darts</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,68vh,420px);aspect-ratio:1}canvas{width:100%;height:100%}
+.slider{display:flex;align-items:center;gap:10px;justify-content:center;font-size:11px;color:var(--muted)}
+input[type=range]{width:170px;accent-color:var(--pink)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🎯 飞镖</h1><div class="s"><span>得分 <b id="score">0</b></span><span>飞镖 <b id="left">9</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="420" height="420"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">飞镖</h2><p id="ovp">移动鼠标瞄准，点击投掷</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="slider"><span>风向</span><input type="range" id="wind" min="-30" max="30" value="0"><span id="windv">0</span></div>
+  <div class="tip">靶心 50 分 · 越外圈分越低 · <b>风向会让飞镖偏移</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let darts,score,left,run,over,aim,dart,wind;
+function reset(){
+  darts=[];score=0;left=9;run=false;over=false;aim={x:W/2,y:H/2};dart=null;wind=0;$('wind').value=0;$('windv').textContent='0';
+  $('score').textContent=0;$('left').textContent=9;
+  $('ovt').textContent='飞镖';$('ovp').textContent='移动鼠标瞄准，点击投掷';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function throwDart(){
+  if(!run||over||dart||left<=0)return;
+  const dx=aim.x-W/2,dy=aim.y-H/2,d=Math.hypot(dx,dy)||1;
+  dart={x:W/2,y:H-10,vx:dx/d*11+wind*.14,vy:dy/d*11,t:0};left--;$('left').textContent=left;
+}
+function step(){
+  if(!run||over){draw();return}
+  if(dart){
+    dart.x+=dart.vx;dart.y+=dart.vy;dart.t++;
+    if(dart.t>60||Math.hypot(dart.x-W/2,dart.y-H/2)>190){
+      const d=Math.hypot(dart.x-W/2,dart.y-H/2);
+      let s=0;if(d<18)s=50;else if(d<45)s=25;else if(d<75)s=15;else if(d<110)s=10;else if(d<150)s=5;else if(d<190)s=2;
+      score+=s;$('score').textContent=score;darts.push({x:dart.x,y:dart.y,s});dart=null;
+      if(left<=0){over=true;run=false;$('ovt').textContent='投掷结束';$('ovp').textContent='总分 '+score;$('again').textContent='再来';$('ov').classList.add('show')}
+    }
+  }
+  draw();
+}
+function draw(){
+  g.fillStyle='#101820';g.fillRect(0,0,W,H);
+  const cx=W/2,cy=H/2;
+  const rings=[[190,'#1d3b5c'],[150,'#c2475e'],[110,'#f2f0e6'],[75,'#c2475e'],[45,'#1d3b5c'],[18,'#ffd166']];
+  rings.forEach(([r,c])=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill()});
+  for(let i=0;i<20;i++){const a=i*Math.PI/10;g.strokeStyle='rgba(0,0,0,.12)';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*190,cy+Math.sin(a)*190);g.stroke()}
+  g.fillStyle='#e5484d';g.beginPath();g.arc(cx,cy,5,0,Math.PI*2);g.fill();
+  darts.forEach(d=>{g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(d.x,d.y,5,0,Math.PI*2);g.stroke();
+    g.fillStyle='rgba(255,255,255,.8)';g.font='bold 10px system-ui';g.fillText('+'+d.s,d.x+8,d.y-8)});
+  if(run&&!dart){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.arc(aim.x,aim.y,10,0,Math.PI*2);g.moveTo(aim.x-16,aim.y);g.lineTo(aim.x+16,aim.y);g.moveTo(aim.x,aim.y-16);g.lineTo(aim.x,aim.y+16);g.stroke()}
+  if(dart){g.fillStyle='#fff';g.beginPath();g.arc(dart.x,dart.y,4,0,Math.PI*2);g.fill()}
+}
+function move(e){const r=cv.getBoundingClientRect();aim={x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)}}
+cv.addEventListener('mousemove',move);cv.addEventListener('touchmove',e=>{move(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('click',e=>{move(e);if(!run)start();else throwDart()});
+cv.addEventListener('touchstart',e=>{move(e.touches[0]);if(!run)start();else throwDart()},{passive:true});
+$('wind').oninput=e=>{wind=+e.target.value;$('windv').textContent=wind};
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

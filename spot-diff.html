@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>找不同 · Spot the Diff</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,560px)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.board{display:grid;gap:4px;background:rgba(255,255,255,.04);padding:7px;border:1px solid var(--line);border-radius:12px;aspect-ratio:1}
+.tile{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(14px,4vw,28px);background:rgba(255,255,255,.05);border-radius:6px;cursor:pointer}
+.tile.hit{background:rgba(89,224,168,.5);box-shadow:0 0 0 2px var(--green)}
+.tile.miss{background:rgba(255,114,159,.35)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔍 找不同</h1><div class="s"><span>回合 <b id="round">1</b>/10</span><span>用时 <b id="time">0</b>s</span><button id="reset">新局</button></div></div>
+  <div class="pair"><div class="board" id="a"></div><div class="board" id="b"></div></div>
+  <div class="msg" id="msg">找出左右两图中不一样的那一个</div>
+  <div class="tip">点<b>任意一边</b>的不同格子即可 · 10 回合累计用时</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),A=$('a'),B=$('b');
+const EMO=['🍎','🍊','🍋','🍉','🍇','🍓','🍒','🥝','🍑','🍍','🥥','🥑','🍆','🌽','🥕','🍄','🌻','🌈','⭐','🌙'];
+let N=6,base,diff,round,secs,timer,over,busy;
+function reset(){round=1;secs=0;over=false;clearInterval(timer);timer=setInterval(()=>{secs++;$('time').textContent=secs},1000);$('time').textContent=0;next()}
+function next(){
+  busy=false;N=round<=4?6:round<=7?7:8;$('round').textContent=round;
+  base=Array.from({length:N*N},()=>EMO[(Math.random()*EMO.length)|0]);
+  diff=Array.from(base);const i=(Math.random()*N*N)|0;diff[i]=EMO[(EMO.indexOf(diff[i])+1)%EMO.length];
+  $('msg').textContent='找出左右两图中不一样的那一个';render();
+}
+function render(){[A,B].forEach((el,k)=>{
+  el.style.gridTemplateColumns=`repeat(${N},1fr)`;el.innerHTML='';
+  (k?diff:base).forEach((v,i)=>{const d=document.createElement('div');d.className='tile';d.dataset.i=i;d.textContent=v;el.appendChild(d)});
+})}
+function click(i){
+  if(over||busy)return;
+  if(base[i]!==diff[i]){
+    busy=true;A.children[i].classList.add('hit');B.children[i].classList.add('hit');
+    $('msg').innerHTML='✅ <b>找到了！</b>';
+    if(round>=10){over=true;clearInterval(timer);$('msg').innerHTML='🎉 <b>全部完成！总用时 '+secs+' 秒</b>';return}
+    setTimeout(()=>{round++;next()},700);
+  }else{A.children[i].classList.add('miss');B.children[i].classList.add('miss');setTimeout(()=>{A.children[i].classList.remove('miss');B.children[i].classList.remove('miss')},350)}
+}
+[A,B].forEach(el=>el.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)click(+t.dataset.i)}));
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

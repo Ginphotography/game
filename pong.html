@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pong · 双人乒乓</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(94vw,62vh,520px);aspect-ratio:3/2}canvas{width:100%;height:100%}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🏓 Pong 乒乓</h1><div class="s"><span>你 <b id="me">0</b></span><span>AI <b id="ai">0</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="480" height="320"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">你赢了吗？</h2><p id="ovp">先得 11 分获胜</p><button class="primary" id="again">开始游戏</button></div>
+  </div></div>
+  <div class="tip">鼠标 / 手指上下移动控制左侧球拍 · <b>W / S</b> 或 <b>↑ / ↓</b> 也可控制</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let py,ay,ball,ms,as,run,over,keys={};
+const PW=10,PH=64,SPEED=11;
+function reset(){
+  py=H/2-PH/2;ay=H/2-PH/2;ms=0;as=0;over=false;$('me').textContent=0;$('ai').textContent=0;
+  $('ovt').textContent='Pong 乒乓';$('ovp').textContent='先得 11 分获胜';$('again').textContent='开始游戏';$('ov').classList.add('show');
+  resetBall();draw();
+}
+function resetBall(){ball={x:W/2,y:H/2,r:6,vx:(Math.random()<.5?-1:1)*4.4,vy:(Math.random()*2-1)*2.6};run=false}
+function serve(){if(over||run)return;run=true;$('ov').classList.remove('show');ball.vx=Math.abs(ball.vx)*(ball.vx<0?-1:1)}
+function step(){
+  if(keys.up)py-=6.5;if(keys.down)py+=6.5;
+  py=Math.max(0,Math.min(H-PH,py));
+  if(run){
+    const target=ball.y-ball.r-PH/2+(Math.random()-.5)*18;
+    ay+=(target-ay)*(ball.vx>0?.11:.045);ay=Math.max(0,Math.min(H-PH,ay));
+    ball.x+=ball.vx;ball.y+=ball.vy;
+    if(ball.y<ball.r){ball.y=ball.r;ball.vy*=-1}if(ball.y>H-ball.r){ball.y=H-ball.r;ball.vy*=-1}
+    if(ball.vx<0&&ball.x-ball.r<20&&ball.x>10&&ball.y>py&&ball.y<py+PH){
+      ball.x=20+ball.r;ball.vx=Math.abs(ball.vx)*1.04;
+      ball.vy+=(ball.y-(py+PH/2))*.13;
+    }
+    if(ball.vx>0&&ball.x+ball.r>W-20&&ball.x<W-10&&ball.y>ay&&ball.y<ay+PH){
+      ball.x=W-20-ball.r;ball.vx=-Math.abs(ball.vx)*1.04;
+      ball.vy+=(ball.y-(ay+PH/2))*.13;
+    }
+    ball.vy=Math.max(-8,Math.min(8,ball.vy));
+    if(ball.x<0){as++;$('ai').textContent=as;score()}
+    else if(ball.x>W){ms++;$('me').textContent=ms;score()}
+  }
+  draw();
+}
+function score(){
+  if(ms>=11||as>=11){
+    over=true;run=false;$('ovt').textContent=ms>=11?'🎉 你获胜了！':'🤖 AI 获胜';
+    $('ovp').textContent=ms+' : '+as+' · 再来一局？';$('again').textContent='再玩一次';$('ov').classList.add('show');
+  }else{resetBall();$('ovt').textContent=ms>=11?'得分!':'交换发球';$('ovp').textContent='比分 '+ms+' : '+as+' · 点击继续';$('again').textContent='继续';$('ov').classList.add('show')}
+}
+function draw(){
+  g.fillStyle='#0d1620';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.16)';g.setLineDash([7,9]);g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(79,227,255,.35)';g.font='bold 44px system-ui';g.textAlign='center';g.fillText(ms,W/2-46,66);
+  g.fillStyle='rgba(255,114,159,.35)';g.fillText(as,W/2+46,66);
+  g.fillStyle='#59e0a8';g.shadowColor='#59e0a8';g.shadowBlur=14;g.fillRect(12,py,PW,PH);
+  g.fillStyle='#ff729f';g.shadowColor='#ff729f';g.fillRect(W-22,ay,PW,PH);g.shadowBlur=0;
+  g.fillStyle='#fff';g.shadowColor='#4fe3ff';g.shadowBlur=16;g.beginPath();g.arc(ball.x,ball.y,ball.r||6,0,Math.PI*2);g.fill();g.shadowBlur=0;
+}
+function move(e){const r=cv.getBoundingClientRect();py=(e.clientY-r.top)*(H/r.height)-PH/2;py=Math.max(0,Math.min(H-PH,py))}
+cv.addEventListener('mousemove',move);
+cv.addEventListener('touchmove',e=>{move(e.touches[0]);e.preventDefault()},{passive:false});
+cv.addEventListener('click',serve);
+cv.addEventListener('touchstart',e=>{move(e.touches[0]);serve()},{passive:true});
+$('again').onclick=serve;$('reset').onclick=reset;
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='w'||e.key==='ArrowUp')keys.up=true;
+  if(k==='s'||e.key==='ArrowDown')keys.down=true;
+  if(e.key===' ')serve();
+});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')keys.up=false;if(k==='s'||e.key==='ArrowDown')keys.down=false});
+setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

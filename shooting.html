@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>打靶射击 · Shooting Range</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(94vw,66vh,480px);aspect-ratio:4/3}canvas{width:100%;height:100%;cursor:crosshair}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔫 打靶射击</h1><div class="s"><span>得分 <b id="score">0</b></span><span>命中 <b id="hit">0</b></span><span>时间 <b id="time">30</b>s</span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="480" height="360"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">打靶射击</h2><p id="ovp">点击出现的靶子，越小的靶分越高</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="tip">红心 <b>+10</b> · 小靶额外加分 · 点空会扣时间</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let targets,score,hit,time,timer,run,over,marks,tick;
+function reset(){
+  targets=[];marks=[];score=0;hit=0;time=30;run=false;over=false;tick=0;clearInterval(timer);
+  $('score').textContent=0;$('hit').textContent=0;$('time').textContent=30;
+  $('ovt').textContent='打靶射击';$('ovp').textContent='点击出现的靶子，越小的靶分越高';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show');clearInterval(timer);timer=setInterval(()=>{time--;$('time').textContent=time;if(time<=0){over=true;run=false;clearInterval(timer);$('ovt').textContent='时间到';$('ovp').textContent='得分 '+score+' · 命中 '+hit;$('again').textContent='再来';$('ov').classList.add('show')}},1000)}
+function step(){
+  tick++;if(!run||over){draw();return}
+  if(tick%Math.max(12,34-time*.2)===0&&targets.length<5){
+    const small=Math.random()<.35;
+    targets.push({x:30+Math.random()*(W-60),y:30+Math.random()*(H-60),r:small?18:30,life:50+Math.random()*45,small});
+  }
+  targets.forEach(t=>t.life--);
+  targets=targets.filter(t=>t.life>0);
+  marks=marks.filter(m=>m.life-->0);
+  draw();
+}
+function shoot(x,y){
+  if(!run){start();return}
+  const i=targets.findIndex(t=>Math.hypot(t.x-x,t.y-y)<t.r);
+  if(i>=0){
+    const t=targets[i];targets.splice(i,1);hit++;
+    const d=Math.hypot(t.x-x,t.y-y);
+    const v=(d<t.r*.3?10:d<t.r*.6?6:3)+(t.small?4:0);
+    score+=v;$('score').textContent=score;$('hit').textContent=hit;
+    marks.push({x,y,life:20,ok:true,v});
+  }else{marks.push({x,y,life:20,ok:false});time=Math.max(1,time-1);$('time').textContent=time}
+}
+function draw(){
+  g.fillStyle='#16281f';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(120,180,150,.12)';for(let i=0;i<W;i+=30){g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke()}
+  for(let i=0;i<H;i+=30){g.beginPath();g.moveTo(0,i);g.lineTo(W,i);g.stroke()}
+  targets.forEach(t=>{
+    g.fillStyle='#e8e0cd';g.beginPath();g.arc(t.x,t.y,t.r,0,Math.PI*2);g.fill();
+    g.fillStyle='#c2475e';g.beginPath();g.arc(t.x,t.y,t.r*.7,0,Math.PI*2);g.fill();
+    g.fillStyle='#e8e0cd';g.beginPath();g.arc(t.x,t.y,t.r*.4,0,Math.PI*2);g.fill();
+    g.fillStyle='#e5484d';g.beginPath();g.arc(t.x,t.y,t.r*.16,0,Math.PI*2);g.fill();
+    const hp=t.life/95;g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();g.arc(t.x,t.y,t.r+4,-Math.PI/2,-Math.PI/2+Math.PI*2*hp);g.stroke();
+  });
+  marks.forEach(m=>{
+    g.strokeStyle=m.ok?'#59e0a8':'#ff729f';g.lineWidth=2;
+    g.beginPath();g.moveTo(m.x-9,m.y-9);g.lineTo(m.x+9,m.y+9);g.moveTo(m.x+9,m.y-9);g.lineTo(m.x-9,m.y+9);g.stroke();
+    if(m.ok&&m.v){g.fillStyle='#ffd166';g.font='bold 12px system-ui';g.fillText('+'+m.v,m.x+12,m.y-10)}
+  });
+  g.fillStyle='rgba(255,255,255,.5)';g.font='bold 11px system-ui';g.fillText('RANGE · 30s',12,20);
+}
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)}}
+cv.addEventListener('click',e=>{const p=pt(e);shoot(p.x,p.y)});
+cv.addEventListener('touchstart',e=>{e.preventDefault();const p=pt(e.touches[0]);shoot(p.x,p.y)},{passive:true});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

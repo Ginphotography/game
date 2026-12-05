@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>推箱子 · Sokoban</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,400px)}
+.board{display:grid;gap:2px;background:#0d1620;padding:5px;border:1px solid var(--line);border-radius:12px;margin:0 auto;width:min(100%,380px)}
+.c{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font-size:clamp(16px,5vw,26px);background:rgba(255,255,255,.03)}
+.c.wall{background:#2b3b48;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.c.goal{background:rgba(255,209,102,.16);box-shadow:inset 0 0 0 2px rgba(255,209,102,.4)}
+.c.done{background:rgba(89,224,168,.25)}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center}
+.pad button{padding:11px 0;font-size:16px}.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>📦 推箱子</h1><div class="s"><span>关卡 <b id="lv">1</b>/6</span><span>步数 <b id="steps">0</b></span><button id="undo">撤销</button><button id="reset">重置</button></div></div>
+  <div class="board" id="board"></div>
+  <div class="pad"><button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button><button class="d" data-d="down">▼</button><button class="r" data-d="right">▶</button></div>
+  <div class="msg" id="msg">把所有箱子推到金色目标点</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),board=$('board');
+const LV=[
+['#######','#     #','# .$  #','#  @  #','#     #','#######'],
+['########','#      #','# .$   #','#  @$  #','#   .  #','########'],
+['########','#  .   #','# $ $  #','#  @   #','#  .   #','########'],
+['#########','#       #','# .$.   #','#  @#$  #','#   .   #','#########'],
+['#########','#  #    #','# .$ #  #','#  @  $.#','#  .    #','#########'],
+['##########','#        #','# . $$  .#','#  @     #','# .      #','##########']];
+let lv=0,g,p,box,goal,steps,hist,over;
+function load(){
+  const rows=LV[lv];g=rows.map(r=>r.split(''));box=[];goal=[];hist=[];steps=0;over=false;
+  g.forEach((r,y)=>r.forEach((c,x)=>{
+    if(c==='$'||c==='*')box.push({x,y});
+    if(c==='.'||c==='*'||c==='+')goal.push({x,y});
+    if(c==='@'||c==='+'){p={x,y};g[y][x]=' '}
+    if(c==='$')g[y][x]=' ';if(c==='.')g[y][x]=' ';
+  }));
+  $('lv').textContent=lv+1;$('steps').textContent=0;$('msg').textContent='把所有箱子推到金色目标点';draw();
+}
+function draw(){
+  board.style.gridTemplateColumns=`repeat(${g[0].length},1fr)`;board.innerHTML='';
+  for(let y=0;y<g.length;y++)for(let x=0;x<g[y].length;x++){
+    const d=document.createElement('div');d.className='c'+(g[y][x]==='#'?' wall':'');
+    const isGoal=goal.some(q=>q.x===x&&q.y===y),bi=box.findIndex(b=>b.x===x&&b.y===y);
+    if(isGoal)d.classList.add(bi>=0?'done':'goal');
+    if(bi>=0)d.textContent='📦';
+    if(p.x===x&&p.y===y)d.textContent='🙂';
+    board.appendChild(d);
+  }
+}
+function move(dx,dy){
+  if(over)return;const X=p.x+dx,Y=p.y+dy;
+  if(g[Y]?.[X]==='#')return;
+  const bi=box.findIndex(b=>b.x===X&&b.y===Y);
+  if(bi>=0){
+    const BX=X+dx,BY=Y+dy;
+    if(g[BY]?.[BX]==='#'||box.some(b=>b.x===BX&&b.y===BY))return;
+    box[bi]={x:BX,y:BY};
+  }
+  hist.push({p:{...p},box:box.map(b=>({...b}))});
+  p={x:X,y:Y};steps++;$('steps').textContent=steps;draw();
+  if(box.every(b=>goal.some(q=>q.x===b.x&&q.y===b.y))){
+    over=true;$('msg').innerHTML=lv<LV.length-1?'🎉 <b>通关！点击关卡号继续下一关</b>':'🎉 <b>全部 6 关完成！</b>';
+    if(lv<LV.length-1)setTimeout(()=>{lv++;load()},1200);
+  }
+}
+function undo(){if(!hist.length||over)return;const h=hist.pop();p=h.p;box=h.box;steps--;$('steps').textContent=steps;draw()}
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'){e.preventDefault();move(0,-1)}
+  if(k==='arrowdown'||k==='s'){e.preventDefault();move(0,1)}
+  if(k==='arrowleft'||k==='a'){e.preventDefault();move(-1,0)}
+  if(k==='arrowright'||k==='d'){e.preventDefault();move(1,0)}
+  if(k==='z')undo();if(k==='r')load();
+});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d;move(d==='left'?-1:d==='right'?1:0,d==='up'?-1:d==='down'?1:0)});
+$('undo').onclick=undo;$('reset').onclick=load;$('lv').onclick=()=>{lv=(lv+1)%LV.length;load()};
+load();
+})();
+</script>
+</body>
+</html>

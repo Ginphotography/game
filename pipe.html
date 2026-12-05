@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>管道工 · Pipe Mania</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}#grid{grid-template-columns:repeat(6,1fr);gap:3px}
+.tile{position:relative;background:rgba(255,255,255,.04);font-size:0}
+.tile svg{width:100%;height:100%}
+.tile.flow{background:rgba(79,227,255,.22)}
+.tile.src{background:rgba(89,224,168,.3)}.tile.dst{background:rgba(255,209,102,.3)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔧 管道工</h1><div class="s"><span>旋转 <b id="turns">0</b></span><button id="reset">新局</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">点击管道旋转，把水从左上方引到右下角</div>
+  <div class="tip">蓝绿色是已通水的管道 · <b>所有管道必须连成一条通路</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),N=6;
+const DIRS=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
+let cells,turns,over,flow;
+function rnd(n){return (Math.random()*n)|0}
+function rotBits(b,r){for(let i=0;i<r;i++)b=((b<<1)&15)|(b>>3);return b}
+function gen(){
+  // 随机 DFS 路径
+  const seen=Array.from({length:N},()=>Array(N).fill(false));
+  const path=[[0,0]];seen[0][0]=true;
+  function dfs(x,y){
+    if(x===N-1&&y===N-1)return true;
+    const op=DIRS.map((d,i)=>[d,i]).filter(([d])=>{const Y=y+d[1],X=x+d[0];return Y>=0&&Y<N&&X>=0&&X<N&&!seen[Y][X]}).sort(()=>Math.random()-.5);
+    for(const [d] of op){const X=x+d[0],Y=y+d[1];seen[Y][X]=true;path.push([X,Y]);if(dfs(X,Y))return true;path.pop()}
+    return false;
+  }
+  dfs(0,0);
+  cells=Array.from({length:N},()=>Array(N).fill(null));
+  path.forEach(([x,y],i)=>{
+    let b=0;
+    if(i>0){const px=path[i-1][0],py=path[i-1][1];DIRS.forEach(d=>{if(x+d[0]===px&&y+d[1]===py)b|=d[2]})}
+    if(i<path.length-1){const nx=path[i+1][0],ny=path[i+1][1];DIRS.forEach(d=>{if(x+d[0]===nx&&y+d[1]===ny)b|=d[2]})}
+    cells[y][x]={b,r:rnd(4)};
+  });
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!cells[y][x])cells[y][x]={b:[5,3,7,9,6,12][rnd(6)],r:rnd(4)};
+  turns=0;over=false;flow=new Set();$('turns').textContent=0;$('msg').textContent='点击管道旋转，把水从左上方引到右下角';draw();
+}
+function computeFlow(){
+  const seen=new Set(['0,0']),q=[[0,0]];
+  while(q.length){
+    const [x,y]=q.shift(),b=rotBits(cells[y][x].b,cells[y][x].r);
+    for(const [dx,dy,bit] of DIRS){
+      if(!(b&bit))continue;const X=x+dx,Y=y+dy,k=X+','+Y;
+      if(X<0||X>=N||Y<0||Y>=N||seen.has(k))continue;
+      if(rotBits(cells[Y][X].b,cells[Y][X].r)&(bit<<2&15|bit>>2)){seen.add(k);q.push([X,Y])}
+    }
+  }
+  flow=seen;
+  if(seen.has((N-1)+','+(N-1))){over=true;$('msg').innerHTML='🎉 <b>通水成功！旋转了 '+turns+' 次</b>'}
+  draw();
+}
+function svg(b){
+  const p='';let s='<svg viewBox="0 0 40 40">';
+  const seg=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#4fe3ff" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  if(b&1)s+=seg(20,20,20,0);if(b&2)s+=seg(20,20,40,20);if(b&4)s+=seg(20,20,20,40);if(b&8)s+=seg(20,20,0,20);
+  return s+'<circle cx="20" cy="20" r="5" fill="#4fe3ff"/></svg>';
+}
+function draw(){
+  grid.innerHTML='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const c=cells[y][x],d=document.createElement('div');
+    d.className='tile'+(flow.has(x+','+y)?' flow':'')+(x===0&&y===0?' src':'')+(x===N-1&&y===N-1?' dst':'');
+    d.dataset.x=x;d.dataset.y=y;d.innerHTML=svg(rotBits(c.b,c.r));grid.appendChild(d);
+  }
+}
+grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||over)return;const x=+t.dataset.x,y=+t.dataset.y;cells[y][x].r=(cells[y][x].r+1)%4;turns++;$('turns').textContent=turns;computeFlow()});
+$('reset').onclick=gen;gen();
+})();
+</script>
+</body>
+</html>

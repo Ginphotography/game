@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>反应速度测试 · Reaction</title>
+<link rel="stylesheet" href="game-base.css">
+<style>
+.w{width:min(100%,440px)}
+#area{aspect-ratio:1.5;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  background:linear-gradient(145deg,#1a2a34,#101a22);border:2px solid var(--line);transition:background .15s,border-color .15s;text-align:center;padding:16px}
+#area.wait{background:linear-gradient(145deg,#5a2338,#381524);border-color:#ff729f}
+#area.go{background:linear-gradient(145deg,#3fd99f,#1a9d70);border-color:#8bffd2}
+#area.done{background:linear-gradient(145deg,#3a4f66,#203042);border-color:var(--cyan)}
+#big{font-size:clamp(30px,9vw,52px);font-weight:900;letter-spacing:-1px}
+#sub{font-size:12px;opacity:.75}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:10px 4px}
+.stats b{display:block;font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
+.stats span{font-size:10px;color:var(--muted)}
+.rounds{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:28px}
+.rounds span{font-size:11px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rounds span.best{border-color:var(--gold);color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>⚡ 反应速度</h1><button id="reset">重新开始</button></div>
+  <div id="area"><div id="big">点击开始</div><div id="sub">共 5 轮，取平均值</div></div>
+  <div class="stats"><div><b id="avg">—</b><span>平均 ms</span></div><div><b id="best">—</b><span>最佳 ms</span></div><div><b id="round">0/5</b><span>进度</span></div></div>
+  <div class="rounds" id="rounds"></div>
+  <div class="tip">变<b>绿色</b>的瞬间立刻点击 · 提前点击会被判罚 <b>+300ms</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),area=$('area'),big=$('big'),sub=$('sub');
+let state='idle',times=[],t0,timer,bestRun=null;
+try{bestRun=Number(localStorage.getItem('reactBest'))||null}catch(e){}
+if(bestRun)$('best').textContent=bestRun;
+function reset(){
+  state='idle';times=[];clearTimeout(timer);
+  area.className='';big.textContent='点击开始';sub.textContent='共 5 轮，取平均值';
+  $('avg').textContent='—';$('round').textContent='0/5';$('rounds').innerHTML='';
+  if(bestRun)$('best').textContent=bestRun;
+}
+function wait(){
+  state='wait';area.className='wait';big.textContent='等待…';sub.textContent='变绿时立刻点击！';
+  timer=setTimeout(()=>{state='go';area.className='go';big.textContent='点！';sub.textContent='现在！';t0=performance.now()},900+Math.random()*2600);
+}
+function click(){
+  if(state==='idle'||state==='done'){wait();return}
+  if(state==='wait'){
+    clearTimeout(timer);state='wait';area.className='wait';big.textContent='太急了!';sub.textContent='+300ms 罚时 · 点击重试';
+    times.push(300+Math.round(Math.random()*80));return;
+  }
+  if(state==='go'){
+    const ms=Math.round(performance.now()-t0);times.push(ms);state='done';
+    area.className='done';big.textContent=ms+' ms';sub.textContent=ms<180?'⚡ 闪电反应':ms<260?'👍 很不错':ms<350?'🙂 正常水平':'🐢 再练练';
+    const avg=Math.round(times.reduce((a,c)=>a+c,0)/times.length);
+    $('avg').textContent=avg;$('round').textContent=times.length+'/5';
+    const curBest=Math.min(...times);
+    if(bestRun===null||curBest<bestRun){bestRun=curBest;$('best').textContent=bestRun;try{localStorage.setItem('reactBest',String(bestRun))}catch(e){}}
+    const sp=document.createElement('span');sp.textContent=ms+'ms';if(ms===curBest)sp.className='best';$('rounds').appendChild(sp);
+    if(times.length>=5){
+      setTimeout(()=>{state='idle';area.className='';big.textContent='测试完成';sub.textContent='平均 '+avg+'ms · 点击再来一次'},900);
+    }
+  }
+}
+area.addEventListener('click',click);
+$('reset').onclick=reset;
+})();
+</script>
+</body>
+</html>

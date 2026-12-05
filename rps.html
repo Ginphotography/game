@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>石头剪刀布 · RPS</title>
+<link rel="stylesheet" href="game-base.css">
+<style>
+.w{width:min(100%,440px)}
+.score{display:flex;justify-content:center;gap:18px;margin-bottom:4px}
+.score div{text-align:center;font-size:11px;color:var(--muted);min-width:64px}
+.score b{display:block;font-size:28px;color:var(--green);font-variant-numeric:tabular-nums}
+.arena{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:8px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:20px 12px;text-align:center}
+.face{font-size:clamp(46px,12vw,70px);line-height:1.2;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));transition:transform .2s}
+.face.pop{animation:pp .45s}
+@keyframes pp{50%{transform:scale(1.28) rotate(10deg)}}
+.lbl{font-size:10px;color:var(--muted);letter-spacing:.12em;margin-top:6px}
+.vs{font-size:13px;font-weight:900;color:var(--muted)}
+#result{text-align:center;font-size:15px;font-weight:900;min-height:26px;margin:12px 0}
+#result.win{color:var(--green)}#result.lose{color:var(--pink)}#result.tie{color:var(--gold)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choices button{font-size:12px;padding:14px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;border-radius:14px}
+.choices button span{font-size:clamp(28px,9vw,42px)}
+.hist{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-height:26px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>✊ 石头剪刀布</h1><button id="reset">清空战绩</button></div>
+  <div class="score"><div>你<b id="w">0</b></div><div>平局<b id="d">0</b></div><div>AI<b id="l">0</b></div></div>
+  <div class="arena">
+    <div><div class="face" id="me">❓</div><div class="lbl">你</div></div>
+    <div class="vs">VS</div>
+    <div><div class="face" id="ai">❓</div><div class="lbl">AI</div></div>
+  </div>
+  <div id="result">选一个出招吧</div>
+  <div class="choices">
+    <button data-v="0"><span>✊</span>石头</button>
+    <button data-v="1"><span>✌️</span>剪刀</button>
+    <button data-v="2"><span>🖐️</span>布</button>
+  </div>
+  <div class="hist" id="hist"></div>
+  <div class="tip">石头克剪刀 · 剪刀克布 · 布克石头 · <b>看看谁能连胜</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const E=['✊','✌️','🖐️'],N=['石头','剪刀','布'];
+let w=0,d=0,l=0,streak=0,best=0,busy=false;
+function upd(){$('w').textContent=w;$('d').textContent=d;$('l').textContent=l}
+function play(v){
+  if(busy)return;busy=true;
+  let a;do{a=(Math.random()*3)|0}while(a===v&&Math.random()<.55);
+  $('me').textContent='❓';$('ai').textContent='❓';
+  $('result').textContent='出招中…';$('result').className='';
+  let n=0;const t=setInterval(()=>{$('me').textContent=E[(n++)%3];$('ai').textContent=E[(n*2+1)%3]},70);
+  setTimeout(()=>{
+    clearInterval(t);$('me').textContent=E[v];$('ai').textContent=E[a];
+    $('me').classList.remove('pop');$('ai').classList.remove('pop');void $('me').offsetWidth;
+    $('me').classList.add('pop');$('ai').classList.add('pop');
+    let r;
+    if(v===a){r='tie';d++;streak=0;$('result').textContent='🤝 平局，再来！'}
+    else if((v+1)%3===a){r='win';w++;streak++;best=Math.max(best,streak);$('result').textContent=`🎉 你赢了！${N[v]} 克 ${N[a]} · 连胜 ${streak}`}
+    else{r='lose';l++;streak=0;$('result').textContent=`😵 你输了，${N[a]} 克 ${N[v]}`}
+    $('result').className=r;
+    const s=document.createElement('span');s.textContent=r==='win'?'✅':r==='lose'?'❌':'➖';$('hist').appendChild(s);
+    if($('hist').children.length>30)$('hist').firstChild.remove();
+    upd();busy=false;
+  },620);
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>play(+b.dataset.v));
+$('reset').onclick=()=>{w=d=l=streak=0;best=0;upd();$('hist').innerHTML='';$('result').textContent='战绩已清空';$('result').className='';$('me').textContent='❓';$('ai').textContent='❓'};
+upd();
+})();
+</script>
+</body>
+</html>

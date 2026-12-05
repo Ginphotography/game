@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>篮球投篮 · Basketball</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(92vw,68vh,440px);aspect-ratio:3/4}canvas{width:100%;height:100%}
+.slider{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);justify-content:center}
+input[type=range]{width:150px;accent-color:var(--green)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🏀 篮球投篮</h1><div class="s"><span>命中 <b id="score">0</b>/10</span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="420" height="560"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">篮球投篮</h2><p id="ovp">调整角度和力度，点击投球</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="slider"><span>角度</span><input type="range" id="ang" min="25" max="80" value="55"><span id="angv">55°</span></div>
+  <div class="slider"><span>力度</span><input type="range" id="pow" min="40" max="100" value="72"><span id="powv">72</span></div>
+  <div class="tip">球框会左右移动 · <b>连续命中</b>有加分</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let ball,hoop,score,shots,streak,run,over,tick,wait;
+function reset(){
+  ball=null;hoop={x:W/2,y:150};score=0;shots=0;streak=0;run=false;over=false;tick=0;wait=0;
+  $('score').textContent=0;$('ang').value=55;$('pow').value=72;$('angv').textContent='55°';$('powv').textContent='72';
+  $('ovt').textContent='篮球投篮';$('ovp').textContent='调整角度和力度，点击投球';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function shoot(){
+  if(!run||over||ball)return;
+  const a=+$('ang').value*Math.PI/180,p=+$('pow').value;
+  ball={x:W/2,y:H-40,vx:Math.cos(a)*-p*2.25,vy:-Math.sin(a)*p*2.25,r:13};shots++;wait=0;
+}
+function step(){
+  tick++;if(!run||over){draw();return}
+  hoop.x=W/2+Math.sin(tick*.018)*95;
+  if(ball){
+    ball.vy+=.19;ball.x+=ball.vx;ball.y+=ball.vy;
+    const prevY=ball.y-ball.vy;
+    if(ball.vy>0&&prevY<=hoop.y+6&&ball.y>=hoop.y+6&&Math.abs(ball.x-hoop.x)<34){
+      score+=1+Math.min(3,streak);streak++;$('score').textContent=score;ball=null;wait=45;
+    }else if(ball.y>H+20){streak=0;ball=null;wait=35}
+  }else if(wait>0){
+    wait--;
+    if(wait===0&&shots>=10){over=true;run=false;$('ovt').textContent='投篮结束';$('ovp').textContent='命中 '+score+' 球';$('again').textContent='再来';$('ov').classList.add('show')}
+  }
+  draw();
+}
+function draw(){
+  g.fillStyle='#c98a4b';g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<W;i+=48)g.fillRect(i,0,2,H);
+  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;
+  g.beginPath();g.moveTo(40,H-20);g.lineTo(40,H-190);g.lineTo(W-40,H-190);g.lineTo(W-40,H-20);g.stroke();
+  g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(W/2,H-115,52,0,Math.PI);g.stroke();
+  g.strokeStyle='#e5484d';g.lineWidth=5;g.beginPath();g.moveTo(hoop.x-45,hoop.y);g.lineTo(hoop.x+45,hoop.y);g.stroke();
+  g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(hoop.x-30,hoop.y+4);g.lineTo(hoop.x-30,hoop.y+40);g.moveTo(hoop.x+30,hoop.y+4);g.lineTo(hoop.x+30,hoop.y+40);g.moveTo(hoop.x-30,hoop.y+40);g.lineTo(hoop.x+30,hoop.y+40);g.stroke();
+  if(ball){g.fillStyle='#e46f2f';g.shadowColor='#e46f2f';g.shadowBlur=10;g.beginPath();g.arc(ball.x,ball.y,ball.r,0,Math.PI*2);g.fill();g.shadowBlur=0;
+    g.strokeStyle='#3b2415';g.lineWidth=1.5;g.beginPath();g.moveTo(ball.x-ball.r,ball.y);g.lineTo(ball.x+ball.r,ball.y);g.stroke()}
+  else{g.fillStyle='#e46f2f';g.beginPath();g.arc(W/2,H-42,13,0,Math.PI*2);g.fill()}
+  g.fillStyle='rgba(255,255,255,.75)';g.font='bold 12px system-ui';g.fillText('SHOT '+(shots+1)+'/10 · STREAK '+streak,14,24);
+}
+$('ang').oninput=e=>$('angv').textContent=e.target.value+'°';
+$('pow').oninput=e=>$('powv').textContent=e.target.value;
+cv.addEventListener('click',()=>{if(!run)start();else shoot()});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

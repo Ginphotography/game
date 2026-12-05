@@ -80,6 +80,11 @@
   .thumb-2048{background:radial-gradient(circle at 30% 20%,#284b70,#121d31 70%);}
   .thumb-claw{background:radial-gradient(circle at 30% 20%,#3b2b55,#1b1730 72%);}
   .thumb-pool{background:radial-gradient(circle at 30% 20%,#17624e,#092b26 72%);}
+  .thumb-action{background:radial-gradient(circle at 30% 20%,#1a4c42,#0a2521 72%);}
+  .thumb-board{background:radial-gradient(circle at 30% 20%,#3d2a52,#1c1530 72%);}
+  .thumb-sport{background:radial-gradient(circle at 30% 20%,#1e3c5e,#101f33 72%);}
+  .thumb-casual{background:radial-gradient(circle at 30% 20%,#4a2b46,#26162a 72%);}
+  .thumb svg text{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;}
   .thumb svg{position:relative;z-index:1;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35));}
   .recent{position:absolute;top:12px;right:12px;z-index:2;padding:4px 9px;border-radius:7px;
     font-size:10px;font-weight:800;letter-spacing:.04em;color:#241500;background:var(--gold);display:none;}
@@ -132,7 +137,7 @@
   <section class="hero">
     <div class="hero-copy">
       <h2>今天想玩点什么？</h2>
-      <p>收纳了三款即开即玩的小游戏。挑一个喜欢的直接开始，也可以按类型筛选，或者交给运气随机决定。</p>
+      <p>收纳了 77 款即开即玩的小游戏。挑一个喜欢的直接开始，也可以按类型筛选，或者交给运气随机决定。</p>
     </div>
     <div class="hero-stats">
       <div><strong id="statGames">03</strong><span>款游戏</span></div>
@@ -145,9 +150,11 @@
       <button class="chip active" data-filter="all">全部游戏</button>
       <button class="chip" data-filter="puzzle">数字益智</button>
       <button class="chip" data-filter="casual">休闲养成</button>
+      <button class="chip" data-filter="action">动作街机</button>
+      <button class="chip" data-filter="board">棋牌对战</button>
       <button class="chip" data-filter="sport">体育竞技</button>
     </div>
-    <span class="count" id="countText">显示 3 款游戏</span>
+    <span class="count" id="countText">显示 77 款游戏</span>
   </div>
 
   <main class="grid" id="gameGrid">
@@ -238,6 +245,870 @@
         <button class="play gold" data-file="billiards.html" data-title="台球 · 8球对决">开始游戏
           <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="snake.html" data-title="贪吃蛇 · Neon">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="14" y="14" width="92" height="92" rx="18" fill="#122f2c" stroke="#59e0a8" stroke-opacity=".38"/>
+        <text x="60" y="79" font-size="56" text-anchor="middle">🐍</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>贪吃蛇 · Neon</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">经典贪吃蛇的霓虹版本。键盘或滑动控制方向，吃食物变长，撞墙或咬到自己即结束。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">键盘 / 触屏</span><span class="tag">最高分</span></div>
+        <button class="play gold" data-file="snake.html" data-title="贪吃蛇 · Neon">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="puzzle" data-file="tetris.html" data-title="俄罗斯方块 · Neon">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="12" width="88" height="96" rx="14" fill="#16243a" stroke="#5b9bcf" stroke-opacity=".4"/>
+        <g fill="#4fe3ff"><rect x="28" y="76" width="18" height="18" rx="3"/><rect x="46" y="76" width="18" height="18" rx="3"/><rect x="64" y="76" width="18" height="18" rx="3"/></g>
+        <g fill="#a98cff"><rect x="64" y="40" width="18" height="18" rx="3"/><rect x="64" y="58" width="18" height="18" rx="3"/></g>
+        <rect x="46" y="22" width="18" height="18" rx="3" fill="#ffd166"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>俄罗斯方块 · Neon</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">七种方块自由旋转，支持硬降与幽灵落点。消行加速，还有下一块预览与手机虚拟按键。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">策略</span><span class="tag">键盘 / 触屏</span></div>
+        <button class="play" data-file="tetris.html" data-title="俄罗斯方块 · Neon">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="puzzle" data-file="minesweeper.html" data-title="扫雷 · Minesweeper">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="14" fill="#16243a" stroke="#5b9bcf" stroke-opacity=".4"/>
+        <g fill="#2e4768"><rect x="26" y="26" width="20" height="20" rx="4"/><rect x="50" y="26" width="20" height="20" rx="4"/><rect x="74" y="26" width="20" height="20" rx="4"/>
+        <rect x="26" y="50" width="20" height="20" rx="4"/><rect x="74" y="50" width="20" height="20" rx="4"/><rect x="26" y="74" width="20" height="20" rx="4"/>
+        <rect x="50" y="74" width="20" height="20" rx="4"/><rect x="74" y="74" width="20" height="20" rx="4"/></g>
+        <circle cx="60" cy="60" r="12" fill="#ff729f"/><text x="60" y="65" font-size="13" text-anchor="middle" fill="#fff" font-weight="800">3</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>扫雷 · Minesweeper</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">三档难度，第一次点击必定安全。左键翻开、右键插旗，手机长按也能插旗，带计时器。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">推理</span><span class="tag">三档难度</span></div>
+        <button class="play" data-file="minesweeper.html" data-title="扫雷 · Minesweeper">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="board" data-file="tic-tac-toe.html" data-title="井字棋 · Tic Tac Toe">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="18" y="18" width="84" height="84" rx="12" fill="#2b1f42" stroke="#a98cff" stroke-opacity=".4"/>
+        <g stroke="#a98cff" stroke-opacity=".45" stroke-width="3"><path d="M46 22v76M74 22v76M22 46h76M22 74h76"/></g>
+        <text x="32" y="60" font-size="26" fill="#4fe3ff" text-anchor="middle" font-weight="900">X</text>
+        <text x="60" y="60" font-size="26" fill="#ff729f" text-anchor="middle" font-weight="900">O</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>井字棋 · Tic Tac Toe</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">你执 X 先手，AI 执 O。极大极小算法完整搜索，理论上你无法战胜它，能平局就是胜利。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">博弈</span><span class="tag">计分</span></div>
+        <button class="play ghost" data-file="tic-tac-toe.html" data-title="井字棋 · Tic Tac Toe">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="action" data-file="breakout.html" data-title="打砖块 · Breakout">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="18" y="14" width="84" height="92" rx="12" fill="#122f2c" stroke="#59e0a8" stroke-opacity=".35"/>
+        <g><rect x="26" y="26" width="18" height="9" rx="2" fill="#4fe3ff"/><rect x="48" y="26" width="18" height="9" rx="2" fill="#59e0a8"/><rect x="70" y="26" width="18" height="9" rx="2" fill="#ffd166"/></g>
+        <circle cx="62" cy="60" r="6" fill="#fff"/><rect x="42" y="90" width="36" height="7" rx="4" fill="#8bffd2"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>打砖块 · Breakout</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">移动挡板反弹小球，击碎全部砖块进入下一关。球速随关卡提升，还有三条生命和 Boss 关卡。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">手眼协调</span><span class="tag">多关卡</span></div>
+        <button class="play gold" data-file="breakout.html" data-title="打砖块 · Breakout">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="sport" data-file="pong.html" data-title="Pong · 双人乒乓">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="12" y="24" width="96" height="72" rx="12" fill="#13283e" stroke="#4fe3ff" stroke-opacity=".35"/>
+        <path d="M60 26v68" stroke="rgba(255,255,255,.28)" stroke-dasharray="5 6" stroke-width="2"/>
+        <rect x="20" y="44" width="7" height="32" rx="3" fill="#59e0a8"/><rect x="93" y="52" width="7" height="32" rx="3" fill="#ff729f"/>
+        <circle cx="60" cy="60" r="6" fill="#fff"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>Pong · 双人乒乓</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">复古乒乓对战 AI。鼠标或手指控制球拍上下移动，转速会随击球点变化，先得 11 分获胜。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">反应</span><span class="tag">鼠标 / 触屏</span></div>
+        <button class="play gold" data-file="pong.html" data-title="Pong · 双人乒乓">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="casual" data-file="memory.html" data-title="记忆翻牌 · Memory">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="22" y="20" width="44" height="60" rx="8" fill="#3b2f5c" stroke="#c1a5f5" stroke-opacity=".5" transform="rotate(-9 44 50)"/>
+        <rect x="54" y="38" width="44" height="60" rx="8" fill="#533f7c" stroke="#d8c9ff" stroke-opacity=".6" transform="rotate(8 76 68)"/>
+        <text x="76" y="80" font-size="30" text-anchor="middle">🐼</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>记忆翻牌 · Memory</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">4×4 共 8 对图案，记住位置翻出相同的一对。步数越少越厉害，配错会自动翻回。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">记忆力</span><span class="tag">翻牌动画</span></div>
+        <button class="play ghost" data-file="memory.html" data-title="记忆翻牌 · Memory">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="board" data-file="gomoku.html" data-title="五子棋 · Gomoku">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="14" y="14" width="92" height="92" rx="10" fill="#e8c88f"/>
+        <g stroke="rgba(70,45,20,.5)" stroke-width="1"><path d="M30 18v84M46 18v84M62 18v84M78 18v84M94 18v84M18 30h84M18 46h84M18 62h84M18 78h84M18 94h84"/></g>
+        <g fill="#15191d"><circle cx="46" cy="46" r="8"/><circle cx="62" cy="62" r="8"/><circle cx="78" cy="78" r="8"/></g>
+        <g fill="#fff"><circle cx="62" cy="46" r="8"/><circle cx="78" cy="62" r="8"/></g></svg></div>
+      <div class="card-body"><div class="card-top"><h3>五子棋 · Gomoku</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">15×15 棋盘，你执黑棋先手。AI 用棋型评分兼顾进攻与防守，会堵你的活三与冲四。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">策略</span><span class="tag">15×15</span></div>
+        <button class="play ghost" data-file="gomoku.html" data-title="五子棋 · Gomoku">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="puzzle" data-file="guess-number.html" data-title="猜数字 · Guess Number">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="20" y="20" width="80" height="80" rx="16" fill="#16243a" stroke="#5b9bcf" stroke-opacity=".4"/>
+        <text x="60" y="74" font-size="46" text-anchor="middle" fill="#67e8ff" font-weight="900">42</text>
+        <path d="M34 92h52" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>猜数字 · Guess Number</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">1~100 之间藏了一个数字，你只有 7 次机会。每次都会提示大小，越少猜中越厉害。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">逻辑</span><span class="tag">最少次数纪录</span></div>
+        <button class="play" data-file="guess-number.html" data-title="猜数字 · Guess Number">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="action" data-file="shooter.html" data-title="飞机大战 · Space Shooter">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="24" y="12" width="72" height="96" rx="14" fill="#122f2c" stroke="#59e0a8" stroke-opacity=".35"/>
+        <g fill="#ff5c7c"><path d="M40 38l7 10-7 10"/><path d="M80 38l-7 10 7 10"/></g>
+        <path d="M60 88l-13 18 13-8 13 8z" fill="#8bffd2"/>
+        <g stroke="#ffd166" stroke-width="3"><path d="M54 70V50M66 70V44"/></g></svg></div>
+      <div class="card-body"><div class="card-top"><h3>飞机大战 · Space Shooter</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">驾驶战机自动开火，击落敌机与 Boss。敌人越来越密集，还有粒子爆炸和波次系统。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">射击</span><span class="tag">鼠标 / 键盘</span></div>
+        <button class="play gold" data-file="shooter.html" data-title="飞机大战 · Space Shooter">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="puzzle" data-file="match3.html" data-title="宝石三消 · Match 3">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="14" y="14" width="92" height="92" rx="14" fill="#16243a" stroke="#5b9bcf" stroke-opacity=".4"/>
+        <circle cx="38" cy="38" r="11" fill="#ff729f"/><circle cx="60" cy="38" r="11" fill="#ffd166"/><circle cx="82" cy="38" r="11" fill="#59e0a8"/>
+        <circle cx="38" cy="60" r="11" fill="#4fe3ff"/><circle cx="60" cy="60" r="11" fill="#a98cff"/><circle cx="82" cy="60" r="11" fill="#ff729f"/>
+        <circle cx="38" cy="82" r="11" fill="#59e0a8"/><circle cx="60" cy="82" r="11" fill="#ffd166"/><circle cx="82" cy="82" r="11" fill="#4fe3ff"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>宝石三消 · Match 3</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">8×8 棋盘，交换相邻宝石让三个同色连成一线。连锁消除会加分，30 步内尽量拿高分。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">消除</span><span class="tag">连锁加分</span></div>
+        <button class="play" data-file="match3.html" data-title="宝石三消 · Match 3">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="puzzle" data-file="sudoku.html" data-title="数独 · Sudoku">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="6" fill="#16243a" stroke="#67e8ff" stroke-opacity=".5"/>
+        <g stroke="rgba(255,255,255,.16)"><path d="M45 16v88M74 16v88M16 45h88M16 74h88"/></g>
+        <g fill="#67e8ff" font-size="15" font-weight="800" text-anchor="middle"><text x="30" y="38">5</text><text x="88" y="38">3</text><text x="59" y="67">7</text><text x="30" y="96">9</text></g></svg></div>
+      <div class="card-body"><div class="card-top"><h3>数独 · Sudoku</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">每局随机生成合法题目，三档难度可选。带数字键盘、错误检查、提示与计时，手机也能玩。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">逻辑</span><span class="tag">三档难度</span></div>
+        <button class="play" data-file="sudoku.html" data-title="数独 · Sudoku">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="action" data-file="platformer.html" data-title="平台跳跃 · Platformer">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="12" y="16" width="96" height="88" rx="12" fill="#122f2c" stroke="#59e0a8" stroke-opacity=".32"/>
+        <g fill="#1c3a36"><rect x="12" y="92" width="42" height="12"/><rect x="64" y="72" width="44" height="28"/><rect x="28" y="50" width="34" height="28"/></g>
+        <g stroke="#59e0a8" stroke-width="3"><path d="M12 92h42M64 72h44M28 50h34"/></g>
+        <rect x="44" y="34" width="16" height="16" rx="3" fill="#4fe3ff"/><circle cx="94" cy="62" r="5" fill="#ffd166"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>平台跳跃 · Platformer</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">横向卷轴闯关，支持二段跳。踩着平台一路向前收集金币，掉进裂缝就要重来。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">跳跃</span><span class="tag">虚拟按键</span></div>
+        <button class="play gold" data-file="platformer.html" data-title="平台跳跃 · Platformer">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="sport" data-file="racing.html" data-title="极速赛车 · Racing">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="30" y="12" width="60" height="96" fill="#3b4149" clip-path="polygon(38% 0,62% 0,100% 100%,0 100%)"/>
+        <path d="M60 18v84" stroke="#fff" stroke-opacity=".6" stroke-dasharray="6 8" stroke-width="3"/>
+        <path d="M60 92l-14 22h28z" fill="#59e0a8"/><path d="M47 90h26l4 12H43z" fill="#8bffd2"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>极速赛车 · Racing</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">伪 3D 公路竞速，方向盘随弯道漂移。躲避迎面而来的车辆，撞三次就游戏结束。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">驾驶</span><span class="tag">键盘 / 触屏</span></div>
+        <button class="play gold" data-file="racing.html" data-title="极速赛车 · Racing">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="casual" data-file="rps.html" data-title="石头剪刀布 · RPS">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="42" cy="52" r="26" fill="#3b2f5c" stroke="#c1a5f5" stroke-opacity=".5"/><text x="42" y="63" font-size="32" text-anchor="middle">✊</text>
+        <circle cx="78" cy="68" r="26" fill="#533f7c" stroke="#d8c9ff" stroke-opacity=".5"/><text x="78" y="79" font-size="32" text-anchor="middle">✌️</text>
+        <text x="60" y="26" font-size="13" fill="#ffd166" text-anchor="middle" font-weight="900">VS</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>石头剪刀布 · RPS</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">经典猜拳对战 AI，带出招动画、连胜统计和战绩记录。看看你能连赢几局。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">运气</span><span class="tag">连胜纪录</span></div>
+        <button class="play ghost" data-file="rps.html" data-title="石头剪刀布 · RPS">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="casual" data-file="reaction.html" data-title="反应速度测试 · Reaction">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="18" y="32" width="84" height="56" rx="14" fill="#1d3242" stroke="#4fe3ff" stroke-opacity=".4"/>
+        <text x="60" y="70" font-size="30" text-anchor="middle" fill="#ffd166" font-weight="900">⚡</text>
+        <path d="M28 24l-6-8M92 24l6-8" stroke="#ff729f" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>反应速度测试 · Reaction</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">等待方块变绿的瞬间点击，共 5 轮取平均值。抢跑会被罚时，还能纪录你的最佳成绩。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">反应力</span><span class="tag">毫秒计时</span></div>
+        <button class="play ghost" data-file="reaction.html" data-title="反应速度测试 · Reaction">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="action" data-file="flappy.html" data-title="Flappy Bird · 飞翔小鸟">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="12" y="12" width="96" height="96" rx="14" fill="#79c7e8" opacity=".28"/>
+        <rect x="26" y="18" width="22" height="44" fill="#4fbf7b"/><rect x="26" y="80" width="22" height="22" fill="#4fbf7b"/>
+        <rect x="72" y="12" width="22" height="54" fill="#4fbf7b"/><rect x="72" y="86" width="22" height="16" fill="#4fbf7b"/>
+        <circle cx="58" cy="66" r="13" fill="#ffd166"/><circle cx="63" cy="63" r="4" fill="#fff"/><circle cx="65" cy="63" r="2" fill="#222"/>
+        <path d="M46 68l-10 4 10 4z" fill="#ff9d5c"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>Flappy Bird · 飞翔小鸟</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">轻点让小鸟扇动翅膀，穿过随机高低的水管。一次失误就得重来，最高分会自动保存。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">上手难</span><span class="tag">点击 / 空格</span></div>
+        <button class="play gold" data-file="flappy.html" data-title="Flappy Bird · 飞翔小鸟">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="puzzle" data-file="maze.html" data-title="迷宫探险 · Maze">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="8" fill="#16243a" stroke="#67e8ff" stroke-opacity=".4"/>
+        <g stroke="#4fe3ff" stroke-opacity=".55" stroke-width="3" fill="none"><path d="M28 28h64v18H46v20h34v26H28"/></g>
+        <circle cx="30" cy="30" r="6" fill="#4fe3ff"/><circle cx="90" cy="90" r="7" fill="#ffd166"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>迷宫探险 · Maze</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">每局随机生成迷宫，方向键控制小球找到右下角出口。通关后迷宫会变得更大更难。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">探索</span><span class="tag">无限关卡</span></div>
+        <button class="play" data-file="maze.html" data-title="迷宫探险 · Maze">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="action" data-file="pacman.html" data-title="贪吃豆 · Pac-Man">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="12" y="10" width="96" height="100" rx="10" fill="#0b1630"/>
+        <g stroke="#1b3fa8" stroke-width="4" fill="none"><path d="M20 22h80v76H20zM40 22v22M80 22v22M20 48h24M76 48h24M50 48v24M70 48v24M20 84h24M76 84h24"/></g>
+        <path d="M56 62L70 54v16z" fill="#ffd166"/><circle cx="78" cy="62" r="7" fill="#ff729f"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>贪吃豆 · Pac-Man</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">吃光迷宫里的豆子，避开四只追击的幽灵。吃到能量豆后可以反过来追着幽灵吃。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">经典街机</span><span class="tag">虚拟按键</span></div>
+        <button class="play gold" data-file="pacman.html" data-title="贪吃豆 · Pac-Man">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+
+    <article class="card" data-cat="casual" data-file="bubble-shooter.html" data-title="泡泡龙 · Bubble Shooter">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="14" y="12" width="92" height="96" rx="12" fill="#2a1c36" stroke="#d8c9ff" stroke-opacity=".3"/>
+        <g><circle cx="34" cy="34" r="11" fill="#ff729f"/><circle cx="56" cy="34" r="11" fill="#ffd166"/><circle cx="78" cy="34" r="11" fill="#59e0a8"/>
+        <circle cx="45" cy="53" r="11" fill="#4fe3ff"/><circle cx="67" cy="53" r="11" fill="#a98cff"/><circle cx="89" cy="53" r="11" fill="#ff729f"/></g>
+        <circle cx="60" cy="96" r="12" fill="#59e0a8"/></svg></div>
+      <div class="card-body"><div class="card-top"><h3>泡泡龙 · Bubble Shooter</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">瞄准发射彩色泡泡，三个同色相连即可消除，失去支撑的泡泡会一起掉落。清台即获胜。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">消除</span><span class="tag">鼠标 / 触屏</span></div>
+        <button class="play ghost" data-file="bubble-shooter.html" data-title="泡泡龙 · Bubble Shooter">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="linkgame.html" data-title="连连看 · Link Game">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔗</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>连连看 · Link Game</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">8×8 棋盘配对相同图案，路径不能超过两次转弯，还能绕到棋盘外侧。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">推理</span><span class="tag">限时</span></div>
+        <button class="play" data-file="linkgame.html" data-title="连连看 · Link Game">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="sokoban.html" data-title="推箱子 · Sokoban">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">📦</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>推箱子 · Sokoban</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">6 个关卡，把木箱全部推到金色目标点。支持撤销、重置和键盘操作。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">关卡</span><span class="tag">可撤销</span></div>
+        <button class="play" data-file="sokoban.html" data-title="推箱子 · Sokoban">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="klotski.html" data-title="华容道 · Klotski">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🧩</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>华容道 · Klotski</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">经典滑块棋盘，移动大小棋子，把红色大块从底部中央送出去。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">滑块</span><span class="tag">历史名题</span></div>
+        <button class="play" data-file="klotski.html" data-title="华容道 · Klotski">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="hanoi.html" data-title="汉诺塔 · Tower of Hanoi">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🗼</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>汉诺塔 · Tower of Hanoi</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">3~8 个盘子可选，点击柱子搬运。大盘不能压小盘，步数越少越好。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">递归</span><span class="tag">最少步数</span></div>
+        <button class="play" data-file="hanoi.html" data-title="汉诺塔 · Tower of Hanoi">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="pipe.html" data-title="管道工 · Pipe Mania">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔧</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>管道工 · Pipe Mania</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">旋转 6×6 管道，把水从左上角引到右下角，已通水的管道会高亮。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">通路</span><span class="tag">6×6</span></div>
+        <button class="play" data-file="pipe.html" data-title="管道工 · Pipe Mania">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="jigsaw.html" data-title="图片拼图 · Jigsaw">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🖼️</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>图片拼图 · Jigsaw</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">点击两块交换位置还原图案，支持 3×3 / 4×4 / 5×5 三档难度。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">观察</span><span class="tag">三档难度</span></div>
+        <button class="play" data-file="jigsaw.html" data-title="图片拼图 · Jigsaw">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="spot-diff.html" data-title="找不同 · Spot the Diff">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔍</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>找不同 · Spot the Diff</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">左右两幅图找不同，共 10 回合，格子越来越密，累计用时更考验眼力。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">眼力</span><span class="tag">10 回合</span></div>
+        <button class="play" data-file="spot-diff.html" data-title="找不同 · Spot the Diff">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="laser.html" data-title="激光反射 · Laser">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔦</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>激光反射 · Laser</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">旋转镜子改变光路，让激光绕过墙壁照到金色目标，共 6 关。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">光路</span><span class="tag">6 关</span></div>
+        <button class="play" data-file="laser.html" data-title="激光反射 · Laser">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="queens.html" data-title="八皇后 · Eight Queens">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">♛</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>八皇后 · Eight Queens</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">在 8×8 棋盘放 8 个皇后，互不同行同列同斜线，冲突会实时标红。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">经典</span><span class="tag">可提示</span></div>
+        <button class="play" data-file="queens.html" data-title="八皇后 · Eight Queens">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="knight.html" data-title="骑士巡游 · Knight's Tour">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">♞</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>骑士巡游 · Knight's Tour</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">马走日字不重复地走遍 64 格，按可走位置数排序给出智能提示。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">棋类</span><span class="tag">64 格</span></div>
+        <button class="play" data-file="knight.html" data-title="骑士巡游 · Knight\'s Tour">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="nonogram.html" data-title="数织 · Nonogram">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🧶</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>数织 · Nonogram</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">根据行列数字提示填格，解开 5×5 隐藏图案，支持右键标记空格。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">逻辑</span><span class="tag">画图</span></div>
+        <button class="play" data-file="nonogram.html" data-title="数织 · Nonogram">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="game24.html" data-title="24 点 · Make 24">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎯</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>24 点 · Make 24</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">随机抽出四个可用数字，用加减乘除和括号拼出 24，验证有解才出题。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">心算</span><span class="tag">连对</span></div>
+        <button class="play" data-file="game24.html" data-title="24 点 · Make 24">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="simon.html" data-title="记忆序列 · Simon">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔔</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>记忆序列 · Simon</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">记住灯光闪烁顺序再重复，每过一关多一步且速度加快。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">记忆力</span><span class="tag">递增</span></div>
+        <button class="play" data-file="simon.html" data-title="记忆序列 · Simon">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="domino.html" data-title="多米诺 · Domino">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎲</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>多米诺 · Domino</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">10 张手牌依次接龙，两端点数要匹配链尾，可翻面调整骨牌方向。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">配对</span><span class="tag">翻面</span></div>
+        <button class="play" data-file="domino.html" data-title="多米诺 · Domino">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="wordsearch.html" data-title="单词搜索 · Word Search">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔤</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>单词搜索 · Word Search</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">10×10 字母表中找出 8 个隐藏单词，横竖斜正反向都有可能。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">英文</span><span class="tag">找词</span></div>
+        <button class="play" data-file="wordsearch.html" data-title="单词搜索 · Word Search">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="idiom.html" data-title="看图猜成语 · Idiom Quiz">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🀄</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>看图猜成语 · Idiom Quiz</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">根据 emoji 图案猜成语，四选一，共 10 题，答错即时公布答案。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">语文</span><span class="tag">10 题</span></div>
+        <button class="play" data-file="idiom.html" data-title="看图猜成语 · Idiom Quiz">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="connect4.html" data-title="四子棋 · Connect Four">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔴</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>四子棋 · Connect Four</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">6×7 棋盘轮流落子，先连成四子获胜。AI 会堵三连并优先中心列。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">策略</span><span class="tag">6×7</span></div>
+        <button class="play ghost" data-file="connect4.html" data-title="四子棋 · Connect Four">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="reversi.html" data-title="黑白棋 · Reversi">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">⚫</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>黑白棋 · Reversi</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">8×8 经典黑白棋，夹住对方棋子即可翻转，AI 带角落权重评分。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">博弈</span><span class="tag">8×8</span></div>
+        <button class="play ghost" data-file="reversi.html" data-title="黑白棋 · Reversi">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="checkers.html" data-title="国际跳棋 · Checkers">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">♟️</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>国际跳棋 · Checkers</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">斜走与跳吃，强制吃子，到达底线升王。你执绿棋向上进攻。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">棋类</span><span class="tag">升王</span></div>
+        <button class="play ghost" data-file="checkers.html" data-title="国际跳棋 · Checkers">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="battleship.html" data-title="战舰 · Battleship">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🚢</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>战舰 · Battleship</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">先布置 3 艘战舰，再与电脑轮流开火，命中与落空都会标记。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">推理</span><span class="tag">8×8</span></div>
+        <button class="play ghost" data-file="battleship.html" data-title="战舰 · Battleship">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="blackjack.html" data-title="21 点 · Blackjack">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🃏</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>21 点 · Blackjack</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">要牌、停牌、加倍三种选择，庄家补到 17 点，A 可算 1 或 11。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">牌类</span><span class="tag">筹码</span></div>
+        <button class="play ghost" data-file="blackjack.html" data-title="21 点 · Blackjack">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="yahtzee.html" data-title="快艇骰子 · Yahtzee">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎲</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>快艇骰子 · Yahtzee</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">5 颗骰子每回合掷 3 次，可保留重掷，在 13 个计分栏中选一项填入。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">骰子</span><span class="tag">13 回合</span></div>
+        <button class="play ghost" data-file="yahtzee.html" data-title="快艇骰子 · Yahtzee">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="poker.html" data-title="炸金花 · Three Card Poker">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🃏</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>炸金花 · Three Card Poker</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">三张牌比大小，看牌后下注翻倍，可选跟注、加注或放弃。</p>
+        <div class="tags"><span class="tag">人机对战</span><span class="tag">牌类</span><span class="tag">下注</span></div>
+        <button class="play ghost" data-file="poker.html" data-title="炸金花 · Three Card Poker">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="solitaire.html" data-title="金字塔纸牌 · Pyramid">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔺</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>金字塔纸牌 · Pyramid</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">配对点数之和为 13 的两张牌移除，K 可单独收走，清空金字塔获胜。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">纸牌</span><span class="tag">金字塔</span></div>
+        <button class="play ghost" data-file="solitaire.html" data-title="金字塔纸牌 · Pyramid">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="board" data-file="war.html" data-title="扑克比大小 · War">
+      <div class="thumb thumb-board"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🃏</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>扑克比大小 · War</h3><span class="cat">棋牌对战</span></div>
+        <p class="card-desc">双方各持 26 张，逐回合翻牌比大小，点数大的收走两张，先拿满获胜。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">纸牌</span><span class="tag">自动</span></div>
+        <button class="play ghost" data-file="war.html" data-title="扑克比大小 · War">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="whackamole.html" data-title="打地鼠 · Whack a Mole">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔨</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>打地鼠 · Whack a Mole</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">3×3 地鼠洞随机冒头，金色地鼠三倍分，漏掉五只提前结束。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">反应</span><span class="tag">30 秒</span></div>
+        <button class="play gold" data-file="whackamole.html" data-title="打地鼠 · Whack a Mole">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="tank.html" data-title="坦克大战 · Tank Battle">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎖️</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>坦克大战 · Tank Battle</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">驾驶坦克躲避敌方炮火，击毁 15 辆敌车，地图上有可掩体的砖墙。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">射击</span><span class="tag">3 条命</span></div>
+        <button class="play gold" data-file="tank.html" data-title="坦克大战 · Tank Battle">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="goldminer.html" data-title="黄金矿工 · Gold Miner">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">💰</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>黄金矿工 · Gold Miner</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">摆动抓钩抓取金块、钻石和石头，60 秒内攒够 650 分。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">时机</span><span class="tag">60 秒</span></div>
+        <button class="play gold" data-file="goldminer.html" data-title="黄金矿工 · Gold Miner">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="zuma.html" data-title="祖玛 · Zuma">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔮</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>祖玛 · Zuma</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">发射同色球插入球链，三个及以上相连消除，别让球链滚进洞口。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">消除</span><span class="tag">连击</span></div>
+        <button class="play gold" data-file="zuma.html" data-title="祖玛 · Zuma">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="pinball.html" data-title="弹球机 · Pinball">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🕹️</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>弹球机 · Pinball</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">左右挡板弹起小球撞击五个弹力柱得分，三颗球用完结束。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">物理</span><span class="tag">三球</span></div>
+        <button class="play gold" data-file="pinball.html" data-title="弹球机 · Pinball">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="ski.html" data-title="高山滑雪 · Ski">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">⛷️</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>高山滑雪 · Ski</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">高速下滑闪避树木和岩石，撞三次结束，速度随距离不断提升。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">闪避</span><span class="tag">无尽</span></div>
+        <button class="play gold" data-file="ski.html" data-title="高山滑雪 · Ski">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="dodge.html" data-title="躲避球 · Dodge">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">☄️</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>躲避球 · Dodge</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">左右移动躲避落下的彩球，撑过 60 秒，被砸三次结束。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">闪避</span><span class="tag">60 秒</span></div>
+        <button class="play gold" data-file="dodge.html" data-title="躲避球 · Dodge">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="jump.html" data-title="跳一跳 · Jump Jump">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🦘</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>跳一跳 · Jump Jump</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">按住蓄力松开起跳，落在方块中心可得高分，掉下去就结束。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">节奏</span><span class="tag">蓄力</span></div>
+        <button class="play gold" data-file="jump.html" data-title="跳一跳 · Jump Jump">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="pianotiles.html" data-title="钢琴块 · Piano Tiles">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎹</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>钢琴块 · Piano Tiles</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">按顺序点击下落的黑块，点到白格或漏掉即结束，速度会越来越快。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">手速</span><span class="tag">连击</span></div>
+        <button class="play gold" data-file="pianotiles.html" data-title="钢琴块 · Piano Tiles">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="shooting.html" data-title="打靶射击 · Shooting Range">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔫</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>打靶射击 · Shooting Range</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">30 秒内点击出现的靶子，红心 10 分，小靶额外加分，点空扣时间。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">瞄准</span><span class="tag">30 秒</span></div>
+        <button class="play gold" data-file="shooting.html" data-title="打靶射击 · Shooting Range">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="marble.html" data-title="平衡球 · Marble Maze">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔮</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>平衡球 · Marble Maze</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">给小球施加推力穿过 10×10 迷宫，注意惯性要提前刹车。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">物理</span><span class="tag">迷宫</span></div>
+        <button class="play gold" data-file="marble.html" data-title="平衡球 · Marble Maze">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="towerdefense.html" data-title="塔防 · Tower Defense">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🗼</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>塔防 · Tower Defense</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">沿路布置炮塔自动攻击敌人，守住 10 点生命，波次越高敌人越强。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">策略</span><span class="tag">波次</span></div>
+        <button class="play gold" data-file="towerdefense.html" data-title="塔防 · Tower Defense">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="casual" data-file="typing.html" data-title="打字游戏 · Typing Rush">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">⌨️</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>打字游戏 · Typing Rush</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">输入下落的英文单词并按回车消除，漏掉三个或输错三次结束。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">打字</span><span class="tag">英文</span></div>
+        <button class="play ghost" data-file="typing.html" data-title="打字游戏 · Typing Rush">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="casual" data-file="fishing.html" data-title="钓鱼 · Fishing">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎣</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>钓鱼 · Fishing</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">蓄力抛竿，浮标下沉的瞬间收线，早了晚了鱼都会跑掉。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">时机</span><span class="tag">休闲</span></div>
+        <button class="play ghost" data-file="fishing.html" data-title="钓鱼 · Fishing">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="casual" data-file="farm.html" data-title="开心农场 · Farm">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🌾</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>开心农场 · Farm</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">4×4 农田种植三种作物，浇水加速生长，成熟后收获换金币。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">经营</span><span class="tag">种植</span></div>
+        <button class="play ghost" data-file="farm.html" data-title="开心农场 · Farm">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="casual" data-file="life.html" data-title="生命游戏 · Game of Life">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🧬</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>生命游戏 · Game of Life</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">康威生命游戏沙盒，画细胞、随机生成、单步演算或自动播放。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">元胞</span><span class="tag">沙盒</span></div>
+        <button class="play ghost" data-file="life.html" data-title="生命游戏 · Game of Life">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="casual" data-file="colormix.html" data-title="调色大师 · Color Mix">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎨</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>调色大师 · Color Mix</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">调节 RGB 滑块匹配目标颜色，十轮累计相似度得分。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">色彩</span><span class="tag">10 轮</span></div>
+        <button class="play ghost" data-file="colormix.html" data-title="调色大师 · Color Mix">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="casual" data-file="balloons.html" data-title="气球爆破 · Balloons">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎈</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>气球爆破 · Balloons</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">戳破不断上升的气球，连续戳破有连击加成，金色气球五倍分。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">点击</span><span class="tag">连击</span></div>
+        <button class="play ghost" data-file="balloons.html" data-title="气球爆破 · Balloons">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="sport" data-file="darts.html" data-title="飞镖 · Darts">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎯</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>飞镖 · Darts</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">九支飞镖投掷环形靶，靶心 50 分，可调节风向观察偏移。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">瞄准</span><span class="tag">风向</span></div>
+        <button class="play gold" data-file="darts.html" data-title="飞镖 · Darts">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="sport" data-file="archery.html" data-title="射箭 · Archery">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🏹</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>射箭 · Archery</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">调整角度和风力，射击左右移动的目标，十箭累计环数。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">弹道</span><span class="tag">10 箭</span></div>
+        <button class="play gold" data-file="archery.html" data-title="射箭 · Archery">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="sport" data-file="running.html" data-title="百米赛跑 · Running">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🏃</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>百米赛跑 · Running</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">快速交替点击左右按钮加速，连续按错会减速，先到 100 米获胜。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">手速</span><span class="tag">100 米</span></div>
+        <button class="play gold" data-file="running.html" data-title="百米赛跑 · Running">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="dungeon.html" data-title="地牢探险 · Dungeon">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🗝️</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>地牢探险 · Dungeon</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">9×9 地牢随机生成，收集 8 个宝藏并避开怪物，走回起点完成探险。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">探险</span><span class="tag">随机地图</span></div>
+        <button class="play gold" data-file="dungeon.html" data-title="地牢探险 · Dungeon">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="puzzle" data-file="numberlink.html" data-title="数字连线 · Numberlink">
+      <div class="thumb thumb-2048"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🔢</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>数字连线 · Numberlink</h3><span class="cat">数字益智</span></div>
+        <p class="card-desc">给四组数字涂色连线，让相同数字连通，路径不能交叉也不能共用格子。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">连线</span><span class="tag">7×7</span></div>
+        <button class="play" data-file="numberlink.html" data-title="数字连线 · Numberlink">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="casual" data-file="wheel.html" data-title="幸运转盘 · Lucky Wheel">
+      <div class="thumb thumb-casual"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎡</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>幸运转盘 · Lucky Wheel</h3><span class="cat">休闲养成</span></div>
+        <p class="card-desc">花 10 金币转动转盘，八个扇区有不同奖励与惩罚，看看运气如何。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">运气</span><span class="tag">奖励</span></div>
+        <button class="play ghost" data-file="wheel.html" data-title="幸运转盘 · Lucky Wheel">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="action" data-file="catchfruit.html" data-title="接水果 · Catch Fruit">
+      <div class="thumb thumb-action"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🍎</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>接水果 · Catch Fruit</h3><span class="cat">动作街机</span></div>
+        <p class="card-desc">左右移动篮子接住下落的水果，接到炸弹或漏掉水果都会扣生命。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">反应</span><span class="tag">无尽</span></div>
+        <button class="play gold" data-file="catchfruit.html" data-title="接水果 · Catch Fruit">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="sport" data-file="basketball.html" data-title="篮球投篮 · Basketball">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🏀</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>篮球投篮 · Basketball</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">调整角度和力度投篮，球框会左右移动，连续命中有额外加分。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">瞄准</span><span class="tag">10 球</span></div>
+        <button class="play gold" data-file="basketball.html" data-title="篮球投篮 · Basketball">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="sport" data-file="bowling.html" data-title="保龄球 · Bowling">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">🎳</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>保龄球 · Bowling</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">左右瞄准投球，球带旋转，10 局累计击倒的球瓶得分。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">物理</span><span class="tag">10 局</span></div>
+        <button class="play gold" data-file="bowling.html" data-title="保龄球 · Bowling">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="sport" data-file="golf.html" data-title="迷你高尔夫 · Mini Golf">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">⛳</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>迷你高尔夫 · Mini Golf</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">拖拽蓄力击球，避开障碍墙，三洞累计杆数越少越好。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">力度</span><span class="tag">3 洞</span></div>
+        <button class="play gold" data-file="golf.html" data-title="迷你高尔夫 · Mini Golf">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </article>
+    <article class="card" data-cat="sport" data-file="penalty.html" data-title="点球大战 · Penalty">
+      <div class="thumb thumb-sport"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="16" y="16" width="88" height="88" rx="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.22)"/>
+        <text x="60" y="80" font-size="52" text-anchor="middle">⚽</text></svg></div>
+      <div class="card-body"><div class="card-top"><h3>点球大战 · Penalty</h3><span class="cat">体育竞技</span></div>
+        <p class="card-desc">选择球门区域射门，门将随机扑救，五轮后比总分。</p>
+        <div class="tags"><span class="tag">单人</span><span class="tag">运气</span><span class="tag">5 轮</span></div>
+        <button class="play gold" data-file="penalty.html" data-title="点球大战 · Penalty">开始游戏
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
     </article>
   </main>

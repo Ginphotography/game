@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>汉诺塔 · Tower of Hanoi</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,520px)}
+#board{height:min(58vh,380px);display:flex;align-items:flex-end;justify-content:space-around;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:12px 8px 0;position:relative}
+.tower{width:30%;height:100%;position:relative;border-bottom:8px solid #8a6a3f;cursor:pointer}
+.rod{position:absolute;bottom:8px;left:50%;width:8px;height:92%;transform:translateX(-50%);background:linear-gradient(90deg,#7a5a32,#b08a52)}
+.disk{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);height:26px;border-radius:13px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#07150f;cursor:pointer;transition:bottom .2s,left .2s;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.tower.pick{background:rgba(89,224,168,.12);border-radius:10px}
+.min{text-align:center;font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🗼 汉诺塔</h1><div class="s"><span>盘子 <b id="n">4</b></span><span>步数 <b id="steps">0</b></span><button id="less">−</button><button id="more">+</button><button id="reset">重置</button></div></div>
+  <div id="board"></div>
+  <div class="min" id="min">最少步数 15 · 点击柱子选中，再点目标柱放置</div>
+  <div class="tip">大盘不能压在小盘上 · <b>移动全部盘子到最右柱</b>即获胜</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),board=$('board');
+let n=4,towers,pick,steps,over;
+const COL=['#ff729f','#ff9d5c','#ffd166','#59e0a8','#4fe3ff','#a98cff','#f5f5f5','#8bffd2'];
+function reset(){
+  towers=[[],[],[]];for(let i=n-1;i>=0;i--)towers[0].push(i);
+  pick=null;steps=0;over=false;$('steps').textContent=0;$('n').textContent=n;
+  $('min').textContent='最少步数 '+(2**n-1)+' · 点击柱子选中，再点目标柱放置';draw();
+}
+function draw(){
+  board.innerHTML='';
+  towers.forEach((t,ti)=>{
+    const el=document.createElement('div');el.className='tower'+(pick===ti?' pick':'');el.dataset.t=ti;
+    const rod=document.createElement('div');rod.className='rod';el.appendChild(rod);
+    t.forEach((d,idx)=>{
+      const w=32+d*8,dk=document.createElement('div');dk.className='disk';
+      dk.style.width=w+'%';dk.style.bottom=(8+idx*26)+'px';dk.style.background=COL[d];dk.textContent=d+1;el.appendChild(dk);
+    });
+    const lb=document.createElement('div');lb.style.cssText='position:absolute;bottom:-22px;width:100%;text-align:center;font-size:11px;color:var(--muted)';
+    lb.textContent=['A','B','C'][ti];el.appendChild(lb);
+    board.appendChild(el);
+  });
+}
+function click(ti){
+  if(over)return;
+  if(pick===null){if(!towers[ti].length)return;pick=ti;draw();return}
+  if(pick===ti){pick=null;draw();return}
+  const src=towers[pick],dst=towers[ti],d=src[src.length-1];
+  if(dst.length&&dst[dst.length-1]<d){$('min').textContent='❌ 大盘不能压在小盘上';return}
+  dst.push(src.pop());steps++;$('steps').textContent=steps;pick=null;draw();
+  if(towers[2].length===n){over=true;$('min').innerHTML='🎉 <b>完成！用了 '+steps+' 步，最少 '+(2**n-1)+' 步</b>'}
+}
+board.addEventListener('click',e=>{const t=e.target.closest('.tower');if(t)click(+t.dataset.t)});
+$('reset').onclick=reset;
+$('less').onclick=()=>{n=Math.max(3,n-1);reset()};$('more').onclick=()=>{n=Math.min(8,n+1);reset()};
+reset();
+})();
+</script>
+</body>
+</html>

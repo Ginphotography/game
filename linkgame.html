@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>连连看 · Link Game</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,440px)}#grid{grid-template-columns:repeat(8,1fr)}
+.tile{font-size:clamp(16px,4.8vw,26px)}.tile.sel{box-shadow:0 0 0 2px var(--green)}</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔗 连连看</h1><div class="s"><span>剩余 <b id="left">0</b></span><span>用时 <b id="time">0</b>s</span><button id="reset">新局</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">点击两个相同图案，连线不能超过两次转弯</div>
+  <div class="tip">路径可以绕到棋盘外侧 · <b>限时 180 秒</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),N=8,M=N+2;
+const ICONS=['🍎','🍊','🍋','🍉','🍇','🍓','🍒','🥝','🍑','🍍','🥥','🥑','🍆','🌽','🥕','🍄'];
+let a,sel,left,secs,timer,over,busy;
+function shuffle(v){for(let i=v.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[v[i],v[j]]=[v[j],v[i]]}return v}
+function reset(){
+  a=Array.from({length:M},()=>Array(M).fill(''));
+  const v=shuffle([...ICONS,...ICONS,...ICONS,...ICONS]).slice(0,N*N/2);
+  const p=shuffle([...v,...v]);let k=0;
+  for(let y=1;y<=N;y++)for(let x=1;x<=N;x++)a[y][x]=p[k++];
+  sel=null;left=N*N;over=false;busy=false;secs=0;clearInterval(timer);timer=setInterval(()=>{secs++;$('time').textContent=secs;if(secs>=180)lose()},1000);
+  $('time').textContent=0;$('msg').textContent='点击两个相同图案，连线不能超过两次转弯';render();
+}
+function render(){
+  grid.innerHTML='';
+  for(let y=1;y<=N;y++)for(let x=1;x<=N;x++){
+    const d=document.createElement('div');d.className='tile'+(sel&&sel.x===x&&sel.y===y?' sel':'')+(a[y][x]?'':' off');
+    d.dataset.x=x;d.dataset.y=y;d.textContent=a[y][x];grid.appendChild(d);
+  }
+  $('left').textContent=left;
+}
+function canLink(p,q){
+  const best=Array.from({length:M},()=>Array.from({length:M},()=>[9,9,9]));
+  const st=[[p.x,p.y,0,0]];best[p.y][p.x][0]=0;
+  while(st.length){
+    const [x,y,d,t]=st.shift();
+    if(x===q.x&&y===q.y)return true;
+    for(const nd of [1,2]){
+      const nt=t+(d&&d!==nd?1:0);if(nt>2)continue;
+      for(const [dx,dy] of (nd===1?[[1,0],[-1,0]]:[[0,1],[0,-1]])){
+        let X=x+dx,Y=y+dy;
+        while(X>=0&&X<M&&Y>=0&&Y<M&&(!a[Y][X]||(X===q.x&&Y===q.y))){
+          if(nt<best[Y][X][nd]){best[Y][X][nd]=nt;st.push([X,Y,nd,nt])}
+          if(X===q.x&&Y===q.y)return true;X+=dx;Y+=dy;
+        }
+      }
+    }
+  }
+  return false;
+}
+function click(x,y){
+  if(over||busy||!a[y][x])return;
+  const p={x,y};
+  if(!sel){sel=p;render();return}
+  if(sel.x===x&&sel.y===y){sel=null;render();return}
+  if(a[sel.y][sel.x]!==a[y][x]){sel=p;render();return}
+  if(!canLink(sel,p)){sel=p;$('msg').textContent='这两块连不上，换一个试试';render();return}
+  a[sel.y][sel.x]='';a[y][x]='';sel=null;left-=2;render();
+  if(left===0){over=true;clearInterval(timer);$('msg').innerHTML='🎉 <b>全部消除！用时 '+secs+' 秒</b>'}
+}
+grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)click(+t.dataset.x,+t.dataset.y)});
+$('reset').onclick=reset;
+function lose(){over=true;clearInterval(timer);$('msg').innerHTML='⏰ <b>时间到！还剩 '+left+' 块</b>'}
+reset();
+})();
+</script>
+</body>
+</html>

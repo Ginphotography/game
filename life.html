@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>生命游戏 · Game of Life</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,560px)}
+#cv{width:100%;image-rendering:pixelated;background:#0d1620}
+.stats{display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--muted)}
+.stats b{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🧬 生命游戏</h1><div class="s"><button id="play">开始</button><button id="step">单步</button><button id="rand">随机</button><button id="clear">清空</button></div></div>
+  <canvas id="cv" width="400" height="250"></canvas>
+  <div class="stats"><span>世代 <b id="gen">0</b></span><span>存活 <b id="alive">0</b></span><span>速度 <b id="speed">8</b> 代/秒</span></div>
+  <div class="tip">点击格子画细胞 · 规则：活细胞邻居 2~3 个存活，死细胞恰好 3 个邻居时诞生</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const W=50,H=32,S=8;
+let a,b,gen,run,timer;
+function reset(){a=Array.from({length:H},()=>Array(W).fill(0));b=a.map(r=>r.slice());gen=0;stop();draw()}
+function stop(){run=false;clearInterval(timer);$('play').textContent='开始'}
+function draw(){
+  g.fillStyle='#0d1620';g.fillRect(0,0,cv.width,cv.height);
+  let alive=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[y][x]){alive++;
+    g.fillStyle='#59e0a8';g.fillRect(x*S,y*S,S-1,S-1)}
+  $('gen').textContent=gen;$('alive').textContent=alive;
+}
+function tick(){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const Y=y+dy,X=x+dx;if((dy||dx)&&Y>=0&&Y<H&&X>=0&&X<W)n+=a[Y][X];
+    }
+    b[y][x]=a[y][x]?(n===2||n===3?1:0):(n===3?1:0);
+  }
+  [a,b]=[b,a];gen++;draw();
+}
+function paint(e){
+  const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*(cv.width/r.width)/S),y=Math.floor((e.clientY-r.top)*(cv.height/r.height)/S);
+  if(x>=0&&x<W&&y>=0&&y<H){a[y][x]=a[y][x]?0:1;draw()}
+}
+let down=false;
+cv.addEventListener('mousedown',e=>{down=true;paint(e)});cv.addEventListener('mousemove',e=>{if(down)paint(e)});window.addEventListener('mouseup',()=>down=false);
+cv.addEventListener('touchstart',e=>{e.preventDefault();paint(e.touches[0])},{passive:false});
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'暂停':'开始';clearInterval(timer);if(run)timer=setInterval(tick,125)};
+$('step').onclick=()=>{stop();tick()};
+$('rand').onclick=()=>{a=Array.from({length:H},()=>Array.from({length:W},()=>Math.random()<.28?1:0));gen=0;draw()};
+$('clear').onclick=reset;reset();
+// 预置一个滑翔机
+a[3][4]=a[4][5]=a[5][3]=a[5][4]=a[5][5]=1;draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>跳一跳 · Jump Jump</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.stage .rel{width:min(94vw,66vh,480px);aspect-ratio:1}canvas{width:100%;height:100%}
+.pwr{height:12px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;flex:none}
+.pwr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#59e0a8,#ffd166,#ff729f);transition:width .04s}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🦘 跳一跳</h1><div class="s"><span>得分 <b id="score">0</b></span><button id="reset">重开</button></div></div>
+  <div class="stage"><div class="rel">
+    <canvas id="cv" width="480" height="480"></canvas>
+    <div class="overlay" id="ov"><h2 id="ovt">跳一跳</h2><p id="ovp">按住空格 / 画面蓄力，松手起跳</p><button class="primary" id="again">开始</button></div>
+  </div></div>
+  <div class="pwr"><i id="bar"></i></div>
+  <div class="tip">落在方块<b>中心</b>可获得高分 · 掉下去就结束</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let blocks,cur,jump,charge,charging,score,run,over,cam,dir;
+function reset(){
+  blocks=[{x:120,w:70,c:'#59e0a8'}];generate();cur=0;cam=0;charge=0;charging=false;jump=null;score=0;run=false;over=false;
+  $('score').textContent=0;$('bar').style.width='0%';
+  $('ovt').textContent='跳一跳';$('ovp').textContent='按住空格 / 画面蓄力，松手起跳';$('again').textContent='开始';$('ov').classList.add('show');draw();
+}
+function generate(){while(blocks.length<18){const p=blocks[blocks.length-1],w=48+Math.random()*36;blocks.push({x:p.x+90+Math.random()*130,w,c:['#59e0a8','#4fe3ff','#ffd166','#ff729f','#a98cff'][(Math.random()*5)|0]})}}
+function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function begin(){if(!run){start();return}if(!jump&&!charging){charging=true;charge=0}}
+function release(){
+  if(!charging)return;charging=false;
+  const p=charge;jump={t:0,p,from:blocks[cur].x};$('bar').style.width='0%';
+}
+function step(){
+  if(charging){charge=Math.min(1,charge+.012);$('bar').style.width=(charge*100)+'%'}
+  if(!run||over){draw();return}
+  if(jump){
+    jump.t+=.028;
+    if(jump.t>=1){
+      const b=blocks[cur],next=blocks[cur+1],target=b.x+jump.p*230;
+      const dx=Math.abs(target-next.x);
+      if(dx<=next.w/2){
+        cur++;const acc=1-dx/(next.w/2);score+=1+Math.round(acc*4);$('score').textContent=score;
+        $('ovp').textContent=acc>.7?'完美落点 +5':acc>.35?'不错 +3':'勉强站住 +1';
+        cam+=(next.x-b.x)*.5;generate();
+      }else{over=true;run=false;$('ovt').textContent='掉下去了';$('ovp').textContent='得分 '+score;$('again').textContent='再来';$('ov').classList.add('show')}
+      jump=null;
+    }
+  }
+  draw();
+}
+function draw(){
+  g.fillStyle='#f2f4f7';g.fillRect(0,0,W,H);
+  const px=blocks[cur].x-cam;
+  const off=jump?Math.sin(jump.t*Math.PI)*110:0;
+  const x=blocks[cur].x-cam+(jump?jump.p*230*jump.t:0),y=310-off;
+  blocks.forEach((b,i)=>{
+    if(i<cur-2||i>cur+5)return;
+    const bx=b.x-cam;
+    g.fillStyle=b.c;g.fillRect(bx-b.w/2,320,b.w,70);
+    g.fillStyle='rgba(0,0,0,.15)';g.fillRect(bx-b.w/2,380,b.w,8);
+    if(i===cur+1){g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(bx,330,5,0,Math.PI*2);g.fill()}
+  });
+  g.fillStyle='#1d3242';g.beginPath();g.ellipse(x,y+28,20,8,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#2b4a70';g.beginPath();g.roundRect(x-13,y-16,26,42,10);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(x-5,y-2,3,0,Math.PI*2);g.arc(x+5,y-2,3,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(0,0,0,.35)';g.font='bold 13px system-ui';g.fillText(String(score),x-6,y-26);
+  g.fillStyle='rgba(29,50,66,.5)';g.font='bold 11px system-ui';g.fillText('下一块距离 '+Math.round(blocks[cur+1].x-blocks[cur].x)+' px',12,22);
+}
+window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();begin()}});
+window.addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();release()}});
+cv.addEventListener('mousedown',begin);cv.addEventListener('mouseup',release);
+cv.addEventListener('touchstart',e=>{e.preventDefault();begin()},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();release()},{passive:false});
+$('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
+})();
+</script>
+</body>
+</html>

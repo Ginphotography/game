@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>猜数字 · Guess Number</title>
+<link rel="stylesheet" href="game-base.css">
+<style>
+.w{width:min(100%,420px)}
+.panel{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+.big{font-size:clamp(52px,15vw,80px);font-weight:900;letter-spacing:-4px;color:var(--green);text-shadow:0 0 34px rgba(89,224,168,.35);line-height:1.1;font-variant-numeric:tabular-nums}
+.sub{font-size:11px;color:var(--muted);letter-spacing:.16em;margin-top:4px}
+.form{display:flex;gap:8px;margin-top:18px}
+input{flex:1;min-width:0;font:inherit;font-size:22px;font-weight:900;text-align:center;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:11px;outline:none}
+input:focus{border-color:var(--green)}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.form button{padding:0 20px;font-size:14px}
+.hint{margin-top:16px;min-height:44px;font-size:13px;line-height:1.6;color:var(--muted)}
+.hint b{color:var(--gold)}
+.hist{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:12px;min-height:26px}
+.hist span{font-size:11px;padding:4px 8px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hist span.hi{color:var(--pink)}.hist span.lo{color:var(--cyan)}.hist span.ok{color:var(--green);background:rgba(89,224,168,.16)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14)}
+.dot.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🔢 猜数字</h1><div class="s"><span>最高纪录 <b id="best">-</b></span><button id="reset">新一局</button></div></div>
+  <div class="panel">
+    <div class="big" id="target">?</div>
+    <div class="sub">藏在 1 ~ 100 之间</div>
+    <form class="form" id="form">
+      <input id="inp" type="number" min="1" max="100" placeholder="输入数字" autocomplete="off">
+      <button class="primary" type="submit">猜!</button>
+    </form>
+    <div class="hint" id="hint">你有 <b>7</b> 次机会，开始吧</div>
+    <div class="dots" id="dots"></div>
+    <div class="hist" id="hist"></div>
+  </div>
+  <div class="tip">数字越大奖励越低 · <b>7 次内猜中</b>才算胜利</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let ans,tries,used,hist,over;
+let best=null;try{best=Number(localStorage.getItem('guessBest'))||null}catch(e){}
+$('best').textContent=best?best+' 次':'—';
+function reset(){
+  ans=1+((Math.random()*100)|0);tries=7;used=0;hist=[];over=false;
+  $('target').textContent='?';$('inp').value='';$('inp').focus();
+  $('hint').innerHTML='你有 <b>7</b> 次机会，开始吧';
+  $('hist').innerHTML='';renderDots();
+}
+function renderDots(){$('dots').innerHTML=Array.from({length:7},(_,i)=>'<span class="dot'+(i<used?' on':'')+'"></span>').join('')}
+function guess(v){
+  if(over||!v||v<1||v>100)return;
+  used++;hist.push(v);renderDots();
+  const tag=document.createElement('span');
+  let msg;
+  if(v===ans){tag.className='ok';tag.textContent=v+' ✓';msg='🎉 <b>猜中了！</b>答案是 '+ans+'，用了 '+used+' 次';win()}
+  else if(v<ans){tag.className='lo';tag.textContent=v+' ↑';msg='太小了，再<b>大</b>一点 · 还剩 '+(tries-used)+' 次'}
+  else{tag.className='hi';tag.textContent=v+' ↓';msg='太大了，再<b>小</b>一点 · 还剩 '+(tries-used)+' 次'}
+  $('hist').appendChild(tag);
+  if(!over&&used>=tries){msg='💔 机会用完了，答案是 <b>'+ans+'</b>';lose()}
+  $('hint').innerHTML=msg;
+  $('inp').value='';$('inp').focus();
+}
+function win(){
+  over=true;$('target').textContent=ans;
+  if(best===null||used<best){best=used;$('best').textContent=best+' 次';try{localStorage.setItem('guessBest',String(best))}catch(e){}}
+}
+function lose(){over=true;$('target').textContent=ans}
+$('form').addEventListener('submit',e=>{e.preventDefault();guess(Number($('inp').value))});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

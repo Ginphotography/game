@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>点球大战 · Penalty</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,440px)}
+.goal{position:relative;aspect-ratio:16/10;border:5px solid #e8f0f5;border-radius:8px 8px 0 0;background:repeating-linear-gradient(90deg,#2f5c3a 0 40px,#2b5437 40px 80px);overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.z{border:1px solid rgba(255,255,255,.22);cursor:pointer;display:grid;place-items:center;font-size:clamp(22px,7vw,36px);transition:background .15s}
+.z:hover{background:rgba(255,255,255,.18)}
+.z.pick{background:rgba(255,209,102,.4)}.z.save{background:rgba(79,227,255,.5)}.z.goal{background:rgba(89,224,168,.55)}
+.ball{font-size:clamp(18px,5vw,28px)}
+.keeper{font-size:clamp(20px,6vw,32px);transition:transform .35s}
+.score{display:flex;justify-content:center;gap:30px;font-size:12px;color:var(--muted);text-align:center}
+.score b{display:block;font-size:26px;color:var(--green)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>⚽ 点球大战</h1><button id="reset">新局</button></div>
+  <div class="score"><div>你<b id="me">0</b></div><div>轮次<b id="round">1</b>/5</div><div>电脑<b id="ai">0</b></div></div>
+  <div class="goal" id="goal"></div>
+  <div class="msg" id="msg">点击球门的一个区域射门，门将会随机扑救</div>
+  <div class="tip">射向门将没扑的方向即可得分 · <b>5 轮后比总分</b></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),goal=$('goal');
+let me,ai,round,locked,over,keeper;
+function reset(){
+  me=0;ai=0;round=1;locked=false;over=false;keeper=4;
+  $('me').textContent=0;$('ai').textContent=0;$('round').textContent=1;$('msg').textContent='点击球门的一个区域射门，门将会随机扑救';draw();
+}
+function draw(){
+  goal.innerHTML='';
+  for(let i=0;i<9;i++){
+    const d=document.createElement('div');d.className='z';d.dataset.i=i;
+    d.textContent=i===keeper?'🧎':'';
+    if(i===keeper&&i>=3)d.innerHTML='<span class="keeper">🧎</span>';
+    goal.appendChild(d);
+  }
+}
+function shoot(i){
+  if(locked||over)return;locked=true;
+  keeper=(Math.random()*9)|0;
+  const success=i!==keeper;
+  const zones=[...goal.children];zones[i].classList.add('goal');zones[i].innerHTML='<span class="ball">⚽</span>';
+  if(success){me++;$('me').textContent=me;$('msg').innerHTML='🎉 <b>进球！</b>'}
+  else{zones[keeper].classList.add('save');zones[keeper].innerHTML='<span class="keeper">🧎</span>';$('msg').innerHTML='🧤 <b>被扑出了！</b>'}
+  setTimeout(()=>{
+    // AI 射门
+    const aiSuccess=Math.random()<.7;
+    if(aiSuccess){ai++;$('ai').textContent=ai}
+    $('msg').innerHTML+=' 电脑'+(aiSuccess?'进球':'射失');
+    if(round>=5){over=true;locked=true;$('msg').innerHTML='🏁 <b>终场 '+me+' : '+ai+' · '+(me>ai?'你赢了！':me<ai?'你输了':'平局')+'</b>'}
+    else{round++;$('round').textContent=round;locked=false;keeper=4;draw();$('msg').textContent='第 '+round+' 轮，点击射门'}
+  },900);
+}
+goal.addEventListener('click',e=>{const z=e.target.closest('.z');if(z)shoot(+z.dataset.i)});
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>开心农场 · Farm</title>
+<link rel="stylesheet" href="game-base.css">
+<style>.w{width:min(100%,420px)}
+#grid{grid-template-columns:repeat(4,1fr);gap:7px;aspect-ratio:1}
+.plot{font-size:clamp(22px,7vw,38px);background:linear-gradient(160deg,#6b4a2c,#4a3420);display:grid;place-items:center;position:relative;cursor:pointer}
+.plot.wet{background:linear-gradient(160deg,#5a3d24,#3a2a1a)}
+.plot .bar{position:absolute;bottom:3px;left:5px;right:5px;height:4px;background:rgba(0,0,0,.4);border-radius:2px;overflow:hidden}
+.plot .bar i{display:block;height:100%;background:var(--green)}
+.seed{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.seed button{padding:8px 12px;font-size:14px}
+.seed button.sel{border-color:var(--green);background:rgba(89,224,168,.2)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><h1>🌾 开心农场</h1><div class="s"><span>金币 <b id="coin">50</b></span><button id="water">浇水</button><button id="reset">重开</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="seed" id="seed"></div>
+  <div class="msg" id="msg">选种子点空地种植，成熟后点击收获</div>
+  <div class="tip">浇水让作物成长<b>快一倍</b>，收获后点击空地可再种</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),grid=$('grid'),seed=$('seed');
+const CROPS=[{n:'🌱',cost:5,sell:12,time:6000},{n:'🌻',cost:12,sell:30,time:12000},{n:'🍎',cost:25,sell:65,time:20000}];
+let plots,crop,coin,waterMode,timer;
+function reset(){plots=Array(16).fill(null);crop=0;coin=50;waterMode=false;clearInterval(timer);$('coin').textContent=50;
+  $('msg').textContent='选种子点空地种植，成熟后点击收获';renderSeed();draw();
+  timer=setInterval(()=>{let changed=false;plots.forEach((p,i)=>{if(p&&p.t<p.time){p.t+=500;changed=true}});if(changed)draw()},500)}
+function renderSeed(){
+  seed.innerHTML='';CROPS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.n+' '+c.cost;b.className=i===crop?'sel':'';b.onclick=()=>{crop=i;waterMode=false;renderSeed()};seed.appendChild(b)});
+  const w=document.createElement('button');w.textContent='💧 浇水';w.className=waterMode?'sel':'';w.onclick=()=>{waterMode=!waterMode;crop=-1;renderSeed()};seed.appendChild(w);
+}
+function draw(){
+  grid.innerHTML='';
+  plots.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='plot'+(p&&p.wet?' wet':'');d.dataset.i=i;
+    if(!p)d.textContent='·';
+    else if(p.t>=p.time)d.textContent=p.crop.n;
+    else{const stages=['·','🌱','🌿','🌳'];d.textContent=stages[Math.min(3,Math.floor(p.t/p.time*4))];
+      const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i style="width:'+Math.min(100,p.t/p.time*100)+'%"></i>';d.appendChild(bar)}
+    grid.appendChild(d);
+  });
+  $('coin').textContent=coin;
+}
+grid.addEventListener('click',e=>{
+  const d=e.target.closest('.plot');if(!d)return;const i=+d.dataset.i,p=plots[i];
+  if(p){
+    if(p.t>=p.time){coin+=p.crop.sell;plots[i]=null;$('msg').innerHTML='💰 <b>收获 +'+p.crop.sell+'</b>'}
+    else if(p.wet&&!waterMode){$('msg').textContent='已经浇过水了'}
+    else{$('msg').textContent='还没成熟，再等等'}
+    if(waterMode){p.wet=true;p.time*=.5;waterMode=false;renderSeed();$('msg').textContent='💧 浇水成功，生长加速！'}
+    draw();return;
+  }
+  if(waterMode){$('msg').textContent='空地不需要浇水';return}
+  const c=CROPS[crop];if(coin<c.cost){$('msg').textContent='金币不够';return}
+  coin-=c.cost;plots[i]={crop:c,t:0,time:c.time,wet:false};$('msg').textContent='种下 '+c.n+'，花费 '+c.cost+' 金币';draw();
+});
+$('water').onclick=()=>{waterMode=!waterMode;crop=-1;renderSeed()};
+$('reset').onclick=reset;reset();
+})();
+</script>
+</body>
+</html>
