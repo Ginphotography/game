@@ -25,8 +25,8 @@
 const $=id=>document.getElementById(id),grid=$('grid'),N=8;
 const W=[[120,-20,20,5,5,20,-20,120],[-20,-40,-5,-5,-5,-5,-40,-20],[20,-5,15,3,3,15,-5,20],[5,-5,3,3,3,3,-5,5],[5,-5,3,3,3,3,-5,5],[20,-5,15,3,3,15,-5,20],[-20,-40,-5,-5,-5,-5,-40,-20],[120,-20,20,5,5,20,-20,120]];
 const D=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
-let g,turn,over,last;
-function reset(){g=Array.from({length:N},()=>Array(N).fill(0));g[3][3]=2;g[4][4]=2;g[3][4]=1;g[4][3]=1;turn=1;over=false;last=null;$('msg').textContent='点击可落子位置，夹住对方的棋子即可翻转';draw()}
+let g,turn,over,last,aiTimer;
+function reset(){clearTimeout(aiTimer);g=Array.from({length:N},()=>Array(N).fill(0));g[3][3]=2;g[4][4]=2;g[3][4]=1;g[4][3]=1;turn=1;over=false;last=null;$('msg').textContent='点击可落子位置，夹住对方的棋子即可翻转';draw()}
 function flips(y,x,p){
   if(g[y][x])return [];
   const out=[];
@@ -44,10 +44,10 @@ function place(y,x,p){
   const v1=valid(1),v2=valid(2);
   if(!v1.length&&!v2.length){finish();return}
   turn=3-p;
-  if(!valid(turn).length){turn=p;$('msg').textContent='对方无子可下，你继续走'}
+  if(!valid(turn).length){turn=p;$('msg').textContent=turn===1?'对方无子可下，你继续走':'你无子可下，AI 继续'}
   else $('msg').textContent=turn===1?'轮到你了':'AI 思考中…';
   draw();
-  if(turn===2)setTimeout(()=>{const v=valid(2);if(v.length){let best=v[0],bs=-1e9;
+  if(turn===2)aiTimer=setTimeout(()=>{if(over||turn!==2)return;const v=valid(2);if(v.length){let best=v[0],bs=-1e9;
     v.forEach(([Y,X])=>{const f2=flips(Y,X,2);let s=f2.length*2;
       f2.forEach(([FY,FX])=>s+=W[FY][FX]);s+=W[Y][X]*.5;
       if(s>bs){bs=s;best=[Y,X]}});place(best[0],best[1],2)}},300);

@@ -35,8 +35,8 @@ const CATS=[['1点',d=>d.filter(v=>v===1).length*1],['2点',d=>d.filter(v=>v===2
 function sum(d){return d.reduce((a,b)=>a+b,0)}
 function uniq(d,n){return [...new Set(d)].some(v=>d.filter(x=>x===v).length>=n)}
 function count(d){return [...new Set(d)].map(v=>d.filter(x=>x===v).length)}
-let d=[1,1,1,1,1],hold=[],left=3,used=[],round=1,total=0;
-function reset(){d=[1,1,1,1,1];hold=[false,false,false,false,false];left=3;used=Array(CATS.length).fill(false);round=1;total=0;$('msg').textContent='点击骰子可保留，每回合最多掷 3 次';draw()}
+let d=[1,1,1,1,1],hold=[],left=3,used=[],round=1,total=0,endTimer;
+function reset(){clearTimeout(endTimer);d=[1,1,1,1,1];hold=[false,false,false,false,false];left=3;used=Array(CATS.length).fill(false);round=1;total=0;$('msg').textContent='点击骰子可保留，每回合最多掷 3 次';draw()}
 function draw(){
   dice.innerHTML='';d.forEach((v,i)=>{const e=document.createElement('div');e.className='d'+(hold[i]?' hold':'');e.textContent=v;e.dataset.i=i;dice.appendChild(e)});
   cats.innerHTML='';CATS.forEach(([n,fn],i)=>{const e=document.createElement('div');e.className='cat'+(used[i]?' used':'');e.innerHTML='<span>'+n+'</span><b>'+(used[i]?used[i]:'—')+'</b>';e.dataset.i=i;cats.appendChild(e)});
@@ -52,7 +52,7 @@ function score(i){
   if(used[i]||left===3){$('msg').textContent='请先掷骰子';return}
   const v=CATS[i][1](d);used[i]=v;total+=v;round++;left=3;hold=[false,false,false,false,false];
   $('msg').textContent=v?'获得 '+v+' 分':'本项得 0 分';
-  if(round>13){$('msg').innerHTML='🎉 <b>游戏结束！总分 '+total+'</b>';setTimeout(reset,1800)}
+  if(round>13){$('msg').innerHTML='🎉 <b>游戏结束！总分 '+total+'</b>';endTimer=setTimeout(reset,1800)}
   draw();
 }
 dice.addEventListener('click',e=>{const t=e.target.closest('.d');if(!t||!left)return;const i=+t.dataset.i;hold[i]=!hold[i];draw()});

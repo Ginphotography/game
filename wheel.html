@@ -27,7 +27,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
 const SEG=[{n:'+50',c:'#ff729f',v:50},{n:'−20',c:'#4fe3ff',v:-20},{n:'+10',c:'#59e0a8',v:10},{n:'+100',c:'#ffd166',v:100},{n:'0',c:'#a98cff',v:0},{n:'−10',c:'#ff9d5c',v:-10},{n:'+20',c:'#5b8cff',v:20},{n:'+5',c:'#8bffd2',v:5}];
-let ang=0,spinning=false,coin=100,n=0;
+let ang=0,spinning=false,coin=100,n=0,rafId=0,spinId=0;
 function draw(){
   const c=cv.width/2,r=cv.width/2-14;g.clearRect(0,0,cv.width,cv.height);
   SEG.forEach((s,i)=>{
@@ -45,22 +45,23 @@ function spin(){
   coin-=10;$('coin').textContent=coin;n++;$('n').textContent=n;spinning=true;
   const turns=5+Math.random()*4,idx=(Math.random()*SEG.length)|0;
   // 指针在正上方 = -PI/2，第 i 扇区中心角 = i*PI/4+ang
-  const target=-Math.PI/2-(idx*Math.PI/4+Math.PI/8)-turns*Math.PI*2;
-  const from=ang,to=target;let t=0;const dur=2600;
+  const target=-(idx*Math.PI/4+Math.PI/8)-turns*Math.PI*2;
+  const from=ang,to=target;let t=0;const dur=2600;const sid=++spinId;
   function frame(ts){
+    if(sid!==spinId)return;
     if(!t)t=ts;const p=Math.min(1,(ts-t)/dur);
     const e=1-Math.pow(1-p,3);ang=from+(to-from)*e;draw();
-    if(p<1)requestAnimationFrame(frame);
+    if(p<1)rafId=requestAnimationFrame(frame);
     else{
       spinning=false;const s=SEG[idx];coin+=s.v;$('coin').textContent=coin;
       $('prize').textContent=(s.v>0?'🎉 +':'💸 ')+s.v+' 金币';
       const sp=document.createElement('span');sp.textContent=(s.v>0?'+':'')+s.v;sp.style.color=s.c;$('log').appendChild(sp);
     }
   }
-  requestAnimationFrame(frame);
+  rafId=requestAnimationFrame(frame);
 }
 $('spin').onclick=spin;
-$('reset').onclick=()=>{coin=100;n=0;spinning=false;$('coin').textContent=100;$('n').textContent=0;$('log').innerHTML='';$('prize').textContent='点击按钮转动转盘';draw()};
+$('reset').onclick=()=>{spinId++;cancelAnimationFrame(rafId);coin=100;n=0;spinning=false;$('coin').textContent=100;$('n').textContent=0;$('log').innerHTML='';$('prize').textContent='点击按钮转动转盘';draw()};
 draw();
 })();
 </script>

@@ -26,7 +26,7 @@ function init(){
   $('score').textContent=0;$('life').textContent=3;
   $('ovt').textContent='准备出击';$('ovp').textContent='移动战机，自动开火';$('again').textContent='开始游戏';$('ov').classList.add('show');draw();
 }
-function start(){if(over)init();run=true;$('ov').classList.remove('show')}
+function start(){paused=false;if(over)init();run=true;$('ov').classList.remove('show')}
 function boom(x,y,c,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:1,c})}
 function spawnFoe(){
   const t=Math.random(),x=24+Math.random()*(W-48);

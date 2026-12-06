@@ -26,7 +26,11 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),grid=$('grid'),N=8;
 const GEMS=['🔴','🟠','🟡','🟢','🔵','🟣'];
-let b,sel,score,moves,busy,over;
+let b,sel,score,moves,busy,over,timers=[],gen=0;
+function later(fn,ms){
+  const g=gen,id=setTimeout(()=>{timers=timers.filter(t=>t!==id);if(g!==gen)return;fn()},ms);
+  timers.push(id);
+}
 function rnd(){return (Math.random()*GEMS.length)|0}
 function fill(){
   b=Array.from({length:N},()=>Array(N).fill(0));
@@ -57,11 +61,11 @@ function trySwap(a,c){
   swap(a,c);const m=matches();
   if(!m.size){swap(a,c);sel=null;render();return}
   sel=null;moves--;$('moves').textContent=moves;busy=true;render();
-  setTimeout(()=>resolve(m),180);
+  later(()=>resolve(m),180);
 }
 function resolve(m){
   m.forEach(k=>{const[y,x]=k.split(',').map(Number);const e=grid.children[y*N+x];if(e)e.classList.add('pop')});
-  setTimeout(()=>{
+  later(()=>{
     m.forEach(k=>{const[y,x]=k.split(',').map(Number);b[y][x]=-1});
     for(let x=0;x<N;x++){
       let write=N-1;
@@ -71,12 +75,12 @@ function resolve(m){
     score+=m.size*10;$('score').textContent=score;render();
     [...grid.children].forEach(e=>e.classList.add('new'));
     const next=matches();
-    if(next.size)setTimeout(()=>resolve(next),200);
+    if(next.size)later(()=>resolve(next),200);
     else{busy=false;checkEnd()}
   },180);
 }
-function checkEnd(){if(moves<=0){over=true;setTimeout(()=>alert('步数用完！最终得分 '+score),120)}}
-function reset(){fill();sel=null;score=0;moves=30;busy=false;over=false;$('score').textContent=0;$('moves').textContent=30;render()}
+function checkEnd(){if(moves<=0){over=true;later(()=>alert('步数用完！最终得分 '+score),120)}}
+function reset(){gen++;timers.forEach(clearTimeout);timers=[];fill();sel=null;score=0;moves=30;busy=false;over=false;$('score').textContent=0;$('moves').textContent=30;render()}
 grid.addEventListener('click',e=>{
   const c=e.target.closest('.g');if(!c)return;
   const p={y:+c.dataset.y,x:+c.dataset.x};

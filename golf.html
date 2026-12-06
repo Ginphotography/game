@@ -23,13 +23,13 @@ const LEVELS=[
  {sx:200,sy:520,hx:200,hy:110,walls:[[160,340,80,16],[100,230,16,120],[280,240,16,120]]},
  {sx:80,sy:520,hx:320,hy:100,walls:[[180,380,160,16],[120,260,16,140],[280,200,16,140]]},
  {sx:320,sy:520,hx:80,hy:100,walls:[[200,420,140,16],[90,320,140,16],[230,250,16,140],[150,150,140,16]]}];
-let lv,ball,strokes,total,aim,drag,run,over,moving,holed;
+let lv,ball,strokes,total,aim,drag,run,over,moving,holed,nextTimer,gen=0;
 function load(){
   const L=LEVELS[lv];ball={x:L.sx,y:L.sy,vx:0,vy:0,r:8};strokes=0;aim=null;drag=false;moving=false;over=false;holed=false;
   $('hole').textContent=lv+1;$('strokes').textContent=0;
   $('ovt').textContent='第 '+(lv+1)+' 洞';$('ovp').textContent='从球的位置拖向反方向蓄力，松手击球';$('again').textContent='开始';$('ov').classList.add('show');draw();
 }
-function reset(){lv=0;total=0;load()}
+function reset(){clearTimeout(nextTimer);gen++;lv=0;total=0;load()}
 function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
 function hit(){
   if(holed)return;
@@ -37,7 +37,7 @@ function hit(){
   if(Math.hypot(dx,dy)<20){holed=true;ball.vx=ball.vy=0;
     total+=strokes;
     if(lv>=2){over=true;run=false;$('ovt').textContent='🎉 完成！';$('ovp').textContent='三洞总杆数 '+total;$('again').textContent='再来';$('ov').classList.add('show')}
-    else{setTimeout(()=>{lv++;load()},500)}
+    else{const myGen=gen;nextTimer=setTimeout(()=>{if(myGen!==gen)return;lv++;load()},500)}
     return;
   }
 }
@@ -75,15 +75,15 @@ cv.addEventListener('mousedown',e=>{if(!run){start();return}const p=pt(e);if(Mat
 cv.addEventListener('mousemove',e=>{if(drag)aim=pt(e)});
 cv.addEventListener('mouseup',()=>{
   if(!drag)return;drag=false;if(!aim)return;
-  const dx=ball.x-aim.x,dy=ball.y-aim.y,p=Math.min(90,Math.hypot(dx,dy));
-  if(p<5)return;ball.vx=dx/p*p*.14;ball.vy=dy/p*p*.14;strokes++;$('strokes').textContent=strokes;
+  const dx=ball.x-aim.x,dy=ball.y-aim.y,p=Math.min(90,Math.hypot(dx,dy)),h=Math.hypot(dx,dy)||1;
+  if(p<5)return;ball.vx=dx/h*p*.14;ball.vy=dy/h*p*.14;strokes++;$('strokes').textContent=strokes;
 });
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(!run){start();return}const p=pt(e.touches[0]);if(Math.hypot(p.x-ball.x,p.y-ball.y)<50){drag=true;aim=p}},{passive:false});
 cv.addEventListener('touchmove',e=>{if(drag){e.preventDefault();aim=pt(e.touches[0])}},{passive:false});
 cv.addEventListener('touchend',()=>{
   if(!drag)return;drag=false;if(!aim)return;
-  const dx=ball.x-aim.x,dy=ball.y-aim.y,p=Math.min(90,Math.hypot(dx,dy));
-  if(p<5)return;ball.vx=dx/p*p*.14;ball.vy=dy/p*p*.14;strokes++;$('strokes').textContent=strokes;
+  const dx=ball.x-aim.x,dy=ball.y-aim.y,p=Math.min(90,Math.hypot(dx,dy)),h=Math.hypot(dx,dy)||1;
+  if(p<5)return;ball.vx=dx/h*p*.14;ball.vy=dy/h*p*.14;strokes++;$('strokes').textContent=strokes;
 },{passive:true});
 $('again').onclick=start;$('reset').onclick=reset;setInterval(step,16);reset();
 })();

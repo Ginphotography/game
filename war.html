@@ -29,10 +29,10 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const S=['♠','♥','♦','♣'];
-let a,b,round,war,auto,timer,over;
-function nd(){return S.flatMap(s=>Array.from({length:13},(_,i)=>({s,v:i+2,n:i===0?'A':i===11?'J':i===12?'Q':i===13?'K':i+1}))).sort(()=>Math.random()-.5)}
+let a,b,round,war,auto,timer,over,pot;
+function nd(){return S.flatMap(s=>Array.from({length:13},(_,i)=>({s,v:i+2,n:i<9?String(i+2):['J','Q','K','A'][i-9]}))).sort(()=>Math.random()-.5)}
 function reset(){
-  const d=nd();a=d.slice(0,26);b=d.slice(26);round=0;war=0;over=false;clearInterval(timer);auto=false;$('auto').textContent='自动进行';
+  const d=nd();a=d.slice(0,26);b=d.slice(26);round=0;war=0;pot=[];over=false;clearInterval(timer);auto=false;$('auto').textContent='自动进行';
   $('round').textContent=0;$('mc').textContent='🂠';$('mc').className='card back';$('ac').textContent='🂠';$('ac').className='card back';
   $('vs').textContent='点击翻牌开始';$('msg').textContent='点数大的收走两张牌 · A 最大 · 平局则继续比（战争）';draw();
 }
@@ -42,15 +42,14 @@ function step(){
   if(over)return;
   if(a.length<1||b.length<1){over=true;clearInterval(timer);$('vs').textContent=a.length?'🎉 你赢了！':b.length?'🤖 电脑赢了！':'平局';return}
   const x=a.shift(),y=b.shift();round++;show($('mc'),x);show($('ac'),y);
-  if(x.v>y.v){a.push(x,y);war=0;$('vs').textContent=x.n+' 胜 '+y.n+' · 你收牌';$('msg').textContent='你赢了这一回合'}
-  else if(x.v<y.v){b.push(x,y);war=0;$('vs').textContent=y.n+' 胜 '+x.n+' · 电脑收牌';$('msg').textContent='电脑赢了这一回合'}
+  if(x.v>y.v){a.push(...pot,x,y);pot=[];war=0;$('vs').textContent=x.n+' 胜 '+y.n+' · 你收牌';$('msg').textContent='你赢了这一回合'}
+  else if(x.v<y.v){b.push(...pot,x,y);pot=[];war=0;$('vs').textContent=y.n+' 胜 '+x.n+' · 电脑收牌';$('msg').textContent='电脑赢了这一回合'}
   else{
     war++;
     const n=Math.min(3,a.length,b.length);
-    for(let i=0;i<n;i++){a.push(a.shift());b.push(b.shift())}
-    // 保留对比牌，放到底部
-    a.push(x);b.push(y);
-    $('vs').textContent='🤝 平局！战争 '+war;$('msg').textContent='双方各扣 3 张牌，继续比大小';
+    for(let i=0;i<n;i++)pot.push(a.shift(),b.shift());
+    pot.push(x,y);
+    $('vs').textContent='🤝 平局！战争 '+war;$('msg').textContent='双方各扣 '+n+' 张牌，继续比大小';
   }
   if(a.length>=52){over=true;clearInterval(timer);$('vs').textContent='🎉 你赢下了整副牌！'}
   else if(b.length>=52){over=true;clearInterval(timer);$('vs').textContent='🤖 电脑赢下了整副牌！'}

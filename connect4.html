@@ -24,8 +24,8 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),board=$('board'),C=7,R=6;
-let g,turn,over;
-function reset(){g=Array.from({length:R},()=>Array(C).fill(0));turn=1;over=false;$('msg').textContent='点击列投放棋子，先连成 4 个获胜';draw()}
+let g,turn,over,aiTimer,gen=0;
+function reset(){clearTimeout(aiTimer);gen++;g=Array.from({length:R},()=>Array(C).fill(0));turn=1;over=false;$('msg').textContent='点击列投放棋子，先连成 4 个获胜';draw()}
 function draw(){
   board.innerHTML='';
   for(let x=0;x<C;x++){
@@ -50,8 +50,8 @@ function winAt(){
 function drop(x,p){for(let y=R-1;y>=0;y--)if(!g[y][x]){g[y][x]=p;return y}return -1}
 function ai(){
   // 1. 自己能赢就赢 2. 堵玩家 3.  heuristics
-  for(let x=0;x<C;x++){const y=drop(x,2);if(y>=0&&winAt()===2){g[y][x]=0;return x}g[y][x]=0}
-  for(let x=0;x<C;x++){const y=drop(x,1);if(y>=0&&winAt()===1){g[y][x]=0;return x}g[y][x]=0}
+  for(let x=0;x<C;x++){const y=drop(x,2);if(y<0)continue;if(winAt()===2){g[y][x]=0;return x}g[y][x]=0}
+  for(let x=0;x<C;x++){const y=drop(x,1);if(y<0)continue;if(winAt()===1){g[y][x]=0;return x}g[y][x]=0}
   let best=-1,bs=-1;
   for(let x=0;x<C;x++){
     const y=drop(x,2);if(y<0)continue;let s=0;
@@ -69,7 +69,7 @@ function play(x,p){
   if(w){over=true;$('msg').innerHTML=w===1?'🎉 <b>你赢了！</b>':'🤖 <b>AI 获胜</b>';return}
   if(g[0].every(Boolean)){over=true;$('msg').textContent='平局';return}
   turn=p===1?2:1;
-  if(turn===2){$('msg').textContent='AI 思考中…';setTimeout(()=>{const ax=ai();if(ax>=0)play(ax,2)},280)}
+  if(turn===2){$('msg').textContent='AI 思考中…';const myGen=gen;aiTimer=setTimeout(()=>{if(myGen!==gen||over||turn!==2)return;const ax=ai();if(ax>=0)play(ax,2)},280)}
   else $('msg').textContent='轮到你了';
 }
 board.addEventListener('click',e=>{const c=e.target.closest('.col');if(c&&turn===1)play(+c.dataset.x,1)});

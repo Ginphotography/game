@@ -28,13 +28,13 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),grid=$('grid'),seed=$('seed');
 const CROPS=[{n:'🌱',cost:5,sell:12,time:6000},{n:'🌻',cost:12,sell:30,time:12000},{n:'🍎',cost:25,sell:65,time:20000}];
-let plots,crop,coin,waterMode,timer;
-function reset(){plots=Array(16).fill(null);crop=0;coin=50;waterMode=false;clearInterval(timer);$('coin').textContent=50;
+let plots,crop,coin,waterMode,timer,selCrop;
+function reset(){plots=Array(16).fill(null);crop=0;selCrop=0;coin=50;waterMode=false;clearInterval(timer);$('coin').textContent=50;
   $('msg').textContent='选种子点空地种植，成熟后点击收获';renderSeed();draw();
   timer=setInterval(()=>{let changed=false;plots.forEach((p,i)=>{if(p&&p.t<p.time){p.t+=500;changed=true}});if(changed)draw()},500)}
 function renderSeed(){
-  seed.innerHTML='';CROPS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.n+' '+c.cost;b.className=i===crop?'sel':'';b.onclick=()=>{crop=i;waterMode=false;renderSeed()};seed.appendChild(b)});
-  const w=document.createElement('button');w.textContent='💧 浇水';w.className=waterMode?'sel':'';w.onclick=()=>{waterMode=!waterMode;crop=-1;renderSeed()};seed.appendChild(w);
+  seed.innerHTML='';CROPS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.n+' '+c.cost;b.className=i===crop?'sel':'';b.onclick=()=>{crop=i;selCrop=i;waterMode=false;renderSeed()};seed.appendChild(b)});
+  const w=document.createElement('button');w.textContent='💧 浇水';w.className=waterMode?'sel':'';w.onclick=()=>{if(waterMode){waterMode=false;crop=selCrop}else{selCrop=crop;waterMode=true;crop=-1}renderSeed()};seed.appendChild(w);
 }
 function draw(){
   grid.innerHTML='';
@@ -52,16 +52,16 @@ grid.addEventListener('click',e=>{
   const d=e.target.closest('.plot');if(!d)return;const i=+d.dataset.i,p=plots[i];
   if(p){
     if(p.t>=p.time){coin+=p.crop.sell;plots[i]=null;$('msg').innerHTML='💰 <b>收获 +'+p.crop.sell+'</b>'}
-    else if(p.wet&&!waterMode){$('msg').textContent='已经浇过水了'}
+    else if(p.wet){$('msg').textContent='已经浇过水了'}
     else{$('msg').textContent='还没成熟，再等等'}
-    if(waterMode){p.wet=true;p.time*=.5;waterMode=false;renderSeed();$('msg').textContent='💧 浇水成功，生长加速！'}
+    if(waterMode&&!p.wet&&p.t<p.time){p.wet=true;p.time*=.5;waterMode=false;renderSeed();$('msg').textContent='💧 浇水成功，生长加速！'}
     draw();return;
   }
   if(waterMode){$('msg').textContent='空地不需要浇水';return}
   const c=CROPS[crop];if(coin<c.cost){$('msg').textContent='金币不够';return}
   coin-=c.cost;plots[i]={crop:c,t:0,time:c.time,wet:false};$('msg').textContent='种下 '+c.n+'，花费 '+c.cost+' 金币';draw();
 });
-$('water').onclick=()=>{waterMode=!waterMode;crop=-1;renderSeed()};
+$('water').onclick=()=>{if(waterMode){waterMode=false;crop=selCrop}else{selCrop=crop;waterMode=true;crop=-1}renderSeed()};
 $('reset').onclick=reset;reset();
 })();
 </script>

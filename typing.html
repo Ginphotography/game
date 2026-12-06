@@ -53,7 +53,7 @@ $('inp').addEventListener('keydown',e=>{
   if(!run)start();
   const v=inp.value.trim().toLowerCase();if(!v)return;
   const i=words.findIndex(w=>w.t===v);
-  if(i>=0){words[i].el.classList.add('done');setTimeout(()=>words[i].el.remove(),150);words.splice(i,1);score+=10;$('score').textContent=score;inp.value='';$('msg').textContent='✓ 正确！'}
+  if(i>=0){const el=words[i].el;el.classList.add('done');setTimeout(()=>el.remove(),150);words.splice(i,1);score+=10;$('score').textContent=score;inp.value='';$('msg').textContent='✓ 正确！'}
   else{miss++;$('miss').textContent=miss;inp.value='';$('msg').textContent='✗ 没有这个单词';
     if(miss>=3){over=true;run=false;$('msg').innerHTML='💥 <b>游戏结束，得分 '+score+'</b>';inp.disabled=true}}
 });

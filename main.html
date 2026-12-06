@@ -196,7 +196,7 @@
   var overText = document.getElementById("overText");
   var keepBtn = document.getElementById("keepBtn");
 
-  var grid, score, best, idSeq, tileEls, undoStack, busy, gameOver, reached2048, keepPlaying;
+  var grid, score, best, idSeq, tileEls, undoStack, busy, gameOver, reached2048, keepPlaying, moveTimer, gen = 0;
 
   try { best = parseInt(localStorage.getItem("neon2048-best"), 10) || 0; }
   catch (e) { best = 0; }
@@ -284,6 +284,9 @@
   }
 
   function restore(snap) {
+    gen++;
+    clearTimeout(moveTimer);
+    moveTimer = null;
     tilesBox.innerHTML = "";
     tileEls = {};
     grid = [];
@@ -301,6 +304,9 @@
   }
 
   function newGame() {
+    gen++;
+    clearTimeout(moveTimer);
+    moveTimer = null;
     tilesBox.innerHTML = "";
     tileEls = {};
     grid = [];
@@ -337,7 +343,7 @@
   }
 
   function move(dir) {
-    if (busy || gameOver) return;
+    if (busy || gameOver || overlay.classList.contains("show")) return;
     var groups = [];
     var removals = [];
     var newGrid = [];
@@ -389,7 +395,9 @@
         if (grid[rr][cc]) place(grid[rr][cc], false);
     for (var d = 0; d < removals.length; d++) place(removals[d], false);
 
-    setTimeout(function(){
+    var myGen = gen;
+    moveTimer = setTimeout(function(){
+      if (myGen !== gen) return;
       for (var q = 0; q < removals.length; q++) {
         var el = tileEls[removals[q].id];
         if (el) el.remove();
@@ -406,6 +414,7 @@
       updateScore();
       spawn();
       busy = false;
+      moveTimer = null;
 
       if (!reached2048) {
         for (var a = 0; a < SIZE; a++)

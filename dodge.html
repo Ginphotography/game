@@ -23,12 +23,12 @@ let p,obs,hits,secs,run,over,tick,keys={},inv;
 function reset(){p={x:W/2,y:H-60,r:14};obs=[];hits=0;secs=0;run=false;over=false;tick=0;inv=0;keys={};
   $('time').textContent=0;$('hit').textContent=0;
   $('ovt').textContent='躲避球';$('ovp').textContent='左右移动，别被落下的球砸到';$('again').textContent='开始';$('ov').classList.add('show');draw()}
-function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
+function start(){if(over)reset();run=true;tick=0;secs=0;$('time').textContent=0;$('ov').classList.remove('show')}
 function step(){
   tick++;if(!run||over){draw();return}
   if(keys.left)p.x-=5;if(keys.right)p.x+=5;p.x=Math.max(16,Math.min(W-16,p.x));
   if(inv>0)inv--;
-  if(tick%Math.max(9,26-secs*.2)===0)obs.push({x:18+Math.random()*(W-36),y:-24,r:8+Math.random()*13,v:3+secs*.035,c:['#ff729f','#ffd166','#4fe3ff','#a98cff'][(Math.random()*4)|0]});
+  if(tick%Math.max(9,Math.round(26-secs*.2))===0)obs.push({x:18+Math.random()*(W-36),y:-24,r:8+Math.random()*13,v:3+secs*.035,c:['#ff729f','#ffd166','#4fe3ff','#a98cff'][(Math.random()*4)|0]});
   obs.forEach(o=>{
     o.y+=o.v;
     if(inv<=0&&Math.hypot(o.x-p.x,o.y-p.y)<o.r+p.r-3){

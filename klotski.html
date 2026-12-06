@@ -38,19 +38,19 @@ const INIT=[
  {t:'sp',x:3,y:3,w:1,h:1,n:'兵'}];
 let ps,sel,steps,over;
 function reset(){ps=INIT.map(p=>({...p}));sel=null;steps=0;over=false;$('steps').textContent=0;$('msg').textContent='选中棋子后按方向键移动，把红色大块移到底部中央';draw()}
-function occupied(x,y,skip){return ps.some(p=>p!==skip&&x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h)}
-function canMove(p,dx,dy){
+function occupied(x,y,skip,skip2){return ps.some(p=>p!==skip&&p!==skip2&&x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h)}
+function canMove(p,dx,dy,skip2){
   const X=p.x+dx,Y=p.y+dy;
   if(X<0||Y<0||X+p.w>4||Y+p.h>5)return false;
-  for(let y=Y;y<Y+p.h;y++)for(let x=X;x<X+p.w;x++)if(occupied(x,y,p))return false;
+  for(let y=Y;y<Y+p.h;y++)for(let x=X;x<X+p.w;x++)if(occupied(x,y,p,skip2))return false;
   return true;
 }
+function checkWin(){const big=ps.find(p=>p.t==='bigp');if(!over&&big&&big.x===1&&big.y===3){over=true;$('msg').innerHTML='🎉 <b>关羽出来了！步数 '+steps+'</b>'}}
 function move(dx,dy){
   if(over)return;
   if(sel===null){sel=ps.findIndex(p=>p.t==='bigp');draw();return}
   const p=ps[sel];if(!p||!canMove(p,dx,dy))return;
-  p.x+=dx;p.y+=dy;steps++;$('steps').textContent=steps;draw();
-  if(p.t==='bigp'&&p.x===1&&p.y===3){over=true;$('msg').innerHTML='🎉 <b>关羽出来了！步数 '+steps+'</b>'}
+  p.x+=dx;p.y+=dy;steps++;$('steps').textContent=steps;checkWin();draw();
 }
 function draw(){
   board.innerHTML='';
@@ -61,16 +61,30 @@ function draw(){
   });
 }
 board.addEventListener('click',e=>{
-  const d=e.target.closest('.p');if(!d)return;
+  const d=e.target.closest('.p');
+  if(!d){ // 点击空格：选中棋子后按方向单步移动
+    if(sel===null||over)return;
+    const r=board.getBoundingClientRect(),p=ps[sel];
+    const cx=Math.floor((e.clientX-r.left)/r.width*4),cy=Math.floor((e.clientY-r.top)/r.height*5);
+    const dx=cx>=p.x+p.w?1:cx<p.x?-1:0,dy=cy>=p.y+p.h?1:cy<p.y?-1:0;
+    if(dx&&!dy)move(dx,0);else if(dy&&!dx)move(0,dy);
+    return;
+  }
   const i=+d.dataset.i;
   if(sel===i){sel=null;draw();return}
   if(sel!==null){
     const a=ps[sel],b=ps[i];
     const dx=b.x>a.x+a.w-1?1:b.x+b.w-1<a.x?-1:0;
     const dy=b.y>a.y+a.h-1?1:b.y+b.h-1<a.y?-1:0;
-    if(dx&&dy===0){for(let k=0;k<4;k++){if(canMove(a,dx,0)){a.x+=dx;steps++}else break}}
-    else if(dy&&dx===0){for(let k=0;k<5;k++){if(canMove(a,0,dy)){a.y+=dy;steps++}else break}}
-    $('steps').textContent=steps;sel=null;draw();return;
+    if(dx&&dy===0){
+      const lim=dx>0?b.x-(a.x+a.w):a.x-(b.x+b.w);
+      for(let k=0;k<lim;k++){if(canMove(a,dx,0,b)){a.x+=dx;steps++}else break}
+    }
+    else if(dy&&dx===0){
+      const lim=dy>0?b.y-(a.y+a.h):a.y-(b.y+b.h);
+      for(let k=0;k<lim;k++){if(canMove(a,0,dy,b)){a.y+=dy;steps++}else break}
+    }
+    $('steps').textContent=steps;sel=null;checkWin();draw();return;
   }
   sel=i;draw();
 });

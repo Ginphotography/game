@@ -27,9 +27,10 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),mine=$('mine'),foe=$('foe'),N=8;
-let my,en,ships,toPlace,horiz,phase,turn,hits,myHits,over;
+let my,en,ships,toPlace,horiz,phase,turn,hits,myHits,over,aiTid;
 function empty(){return Array.from({length:N},()=>Array(N).fill(0))}
 function reset(){
+  clearTimeout(aiTid);aiTid=null;
   my=empty();en=empty();ships=[];toPlace=[3,2,2];horiz=true;phase='place';turn=1;hits=0;myHits=0;over=false;
   $('phase').textContent='布置阶段';$('rot').textContent='横向';$('msg').textContent='点击我方格子放置 3 艘战舰（长度 3、2、2）';
   // AI 随机布置
@@ -64,7 +65,7 @@ function place(y,x){
 }
 function checkWin(){
   if(hits>=ships.reduce((a,s)=>a+s.length,0)){over=true;turn=0;$('msg').innerHTML='🎉 <b>你击沉了全部敌舰！</b>';return true}
-  if(myHits>=6){over=true;turn=0;$('msg').innerHTML='🤖 <b>我方舰队全灭</b>';return true}
+  if(myHits>=my.flat().filter(v=>v===1||v===2).length){over=true;turn=0;$('msg').innerHTML='🤖 <b>我方舰队全灭</b>';return true}
   return false;
 }
 function fire(y,x){
@@ -73,9 +74,10 @@ function fire(y,x){
   if(en[y][x]===1){en[y][x]=2;hits++;$('msg').textContent='💥 命中！'}
   else{en[y][x]=3;$('msg').textContent='扑空了…'}
   if(checkWin()){draw();return}
-  turn=2;draw();setTimeout(aiFire,420);
+  turn=2;draw();aiTid=setTimeout(aiFire,420);
 }
 function aiFire(){
+  aiTid=null;if(phase!=='battle'||over||turn!==2)return;
   let y,x;do{y=(Math.random()*N)|0;x=(Math.random()*N)|0}while(my[y][x]>=2);
   if(my[y][x]===1){my[y][x]=2;myHits++;$('msg').textContent='🤖 敌方命中了我方！'}
   else{my[y][x]=3;$('msg').textContent='敌方打空了，轮到你'}

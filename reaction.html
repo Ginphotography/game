@@ -34,24 +34,25 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),area=$('area'),big=$('big'),sub=$('sub');
-let state='idle',times=[],t0,timer,bestRun=null;
+let state='idle',times=[],t0,timer,doneTimer,bestRun=null;
 try{bestRun=Number(localStorage.getItem('reactBest'))||null}catch(e){}
 if(bestRun)$('best').textContent=bestRun;
 function reset(){
-  state='idle';times=[];clearTimeout(timer);
+  state='idle';times=[];clearTimeout(timer);clearTimeout(doneTimer);
   area.className='';big.textContent='点击开始';sub.textContent='共 5 轮，取平均值';
   $('avg').textContent='—';$('round').textContent='0/5';$('rounds').innerHTML='';
   if(bestRun)$('best').textContent=bestRun;
 }
 function wait(){
+  clearTimeout(timer);clearTimeout(doneTimer);
   state='wait';area.className='wait';big.textContent='等待…';sub.textContent='变绿时立刻点击！';
-  timer=setTimeout(()=>{state='go';area.className='go';big.textContent='点！';sub.textContent='现在！';t0=performance.now()},900+Math.random()*2600);
+  timer=setTimeout(()=>{if(state!=='wait')return;state='go';area.className='go';big.textContent='点！';sub.textContent='现在！';t0=performance.now()},900+Math.random()*2600);
 }
 function click(){
   if(state==='idle'||state==='done'){wait();return}
   if(state==='wait'){
-    clearTimeout(timer);state='wait';area.className='wait';big.textContent='太急了!';sub.textContent='+300ms 罚时 · 点击重试';
-    times.push(300+Math.round(Math.random()*80));return;
+    clearTimeout(timer);times.push(300+Math.round(Math.random()*80));
+    $('round').textContent=times.length+'/5';wait();big.textContent='太急了!';sub.textContent='+300ms 罚时 · 变绿时点击';return;
   }
   if(state==='go'){
     const ms=Math.round(performance.now()-t0);times.push(ms);state='done';
@@ -62,7 +63,7 @@ function click(){
     if(bestRun===null||curBest<bestRun){bestRun=curBest;$('best').textContent=bestRun;try{localStorage.setItem('reactBest',String(bestRun))}catch(e){}}
     const sp=document.createElement('span');sp.textContent=ms+'ms';if(ms===curBest)sp.className='best';$('rounds').appendChild(sp);
     if(times.length>=5){
-      setTimeout(()=>{state='idle';area.className='';big.textContent='测试完成';sub.textContent='平均 '+avg+'ms · 点击再来一次'},900);
+      doneTimer=setTimeout(()=>{if(state!=='done')return;state='idle';area.className='';big.textContent='测试完成';sub.textContent='平均 '+avg+'ms · 点击再来一次'},900);
     }
   }
 }

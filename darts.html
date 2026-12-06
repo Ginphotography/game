@@ -32,14 +32,14 @@ function reset(){
 function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
 function throwDart(){
   if(!run||over||dart||left<=0)return;
-  const dx=aim.x-W/2,dy=aim.y-H/2,d=Math.hypot(dx,dy)||1;
-  dart={x:W/2,y:H-10,vx:dx/d*11+wind*.14,vy:dy/d*11,t:0};left--;$('left').textContent=left;
+  const dx=aim.x-W/2,dy=aim.y-(H-10),d=Math.hypot(dx,dy)||1;
+  dart={x:W/2,y:H-10,vx:dx/d*11+wind*.14,vy:dy/d*11,t:0,ty:aim.y};left--;$('left').textContent=left;
 }
 function step(){
   if(!run||over){draw();return}
   if(dart){
     dart.x+=dart.vx;dart.y+=dart.vy;dart.t++;
-    if(dart.t>60||Math.hypot(dart.x-W/2,dart.y-H/2)>190){
+    if(dart.t>60||dart.y<=dart.ty||Math.hypot(dart.x-W/2,dart.y-H/2)>190){
       const d=Math.hypot(dart.x-W/2,dart.y-H/2);
       let s=0;if(d<18)s=50;else if(d<45)s=25;else if(d<75)s=15;else if(d<110)s=10;else if(d<150)s=5;else if(d<190)s=2;
       score+=s;$('score').textContent=score;darts.push({x:dart.x,y:dart.y,s});dart=null;

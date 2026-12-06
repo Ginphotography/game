@@ -24,8 +24,8 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),A=$('a'),B=$('b');
 const EMO=['🍎','🍊','🍋','🍉','🍇','🍓','🍒','🥝','🍑','🍍','🥥','🥑','🍆','🌽','🥕','🍄','🌻','🌈','⭐','🌙'];
-let N=6,base,diff,round,secs,timer,over,busy;
-function reset(){round=1;secs=0;over=false;clearInterval(timer);timer=setInterval(()=>{secs++;$('time').textContent=secs},1000);$('time').textContent=0;next()}
+let N=6,base,diff,round,secs,timer,over,busy,nextTimer,missTimers=[],gen=0;
+function reset(){round=1;secs=0;over=false;clearInterval(timer);clearTimeout(nextTimer);missTimers.forEach(clearTimeout);missTimers=[];gen++;timer=setInterval(()=>{secs++;$('time').textContent=secs},1000);$('time').textContent=0;next()}
 function next(){
   busy=false;N=round<=4?6:round<=7?7:8;$('round').textContent=round;
   base=Array.from({length:N*N},()=>EMO[(Math.random()*EMO.length)|0]);
@@ -37,13 +37,13 @@ function render(){[A,B].forEach((el,k)=>{
   (k?diff:base).forEach((v,i)=>{const d=document.createElement('div');d.className='tile';d.dataset.i=i;d.textContent=v;el.appendChild(d)});
 })}
 function click(i){
-  if(over||busy)return;
+  if(over||busy)return;const g=gen;
   if(base[i]!==diff[i]){
     busy=true;A.children[i].classList.add('hit');B.children[i].classList.add('hit');
     $('msg').innerHTML='✅ <b>找到了！</b>';
     if(round>=10){over=true;clearInterval(timer);$('msg').innerHTML='🎉 <b>全部完成！总用时 '+secs+' 秒</b>';return}
-    setTimeout(()=>{round++;next()},700);
-  }else{A.children[i].classList.add('miss');B.children[i].classList.add('miss');setTimeout(()=>{A.children[i].classList.remove('miss');B.children[i].classList.remove('miss')},350)}
+    nextTimer=setTimeout(()=>{if(g!==gen)return;round++;next()},700);
+  }else{A.children[i].classList.add('miss');B.children[i].classList.add('miss');missTimers.push(setTimeout(()=>{A.children[i].classList.remove('miss');B.children[i].classList.remove('miss')},350))}
 }
 [A,B].forEach(el=>el.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)click(+t.dataset.i)}));
 $('reset').onclick=reset;reset();

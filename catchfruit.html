@@ -26,15 +26,16 @@ function reset(){
   $('ovt').textContent='接水果';$('ovp').textContent='左右移动篮子，接水果别接炸弹';$('again').textContent='开始';$('ov').classList.add('show');draw();
 }
 function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
-function hurt(){life--;$('life').textContent=life;if(life<=0){over=true;run=false;$('ovt').textContent='游戏结束';$('ovp').textContent='得分 '+score;$('again').textContent='再来';$('ov').classList.add('show')}}
+function hurt(){if(over)return;life--;$('life').textContent=life;if(life<=0){over=true;run=false;$('ovt').textContent='游戏结束';$('ovp').textContent='得分 '+score;$('again').textContent='再来';$('ov').classList.add('show')}}
 function step(){
   tick++;if(!run||over){draw();return}
   if(keys.left)basket.x-=5;if(keys.right)basket.x+=5;basket.x=Math.max(basket.w/2,Math.min(W-basket.w/2,basket.x));
-  if(tick%Math.max(12,30-score*.04)===0){
+  const gap=Math.max(12,Math.round(30-score*.04));if(tick%gap===0){
     const bomb=Math.random()<.18;
     items.push({x:20+Math.random()*(W-40),y:-25,r:15,v:2.3+tick*.0015,bomb,ico:bomb?'💣':['🍎','🍊','🍌','🍇','🍓'][(Math.random()*5)|0]});
   }
   items=items.filter(it=>{
+    if(over)return false;
     it.y+=it.v;
     if(it.y>H-46&&it.y<H-20&&Math.abs(it.x-basket.x)<basket.w/2+it.r){
       if(it.bomb)hurt();else{score+=10;$('score').textContent=score}

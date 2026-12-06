@@ -29,8 +29,8 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const S=['♠','♥','♦','♣'];
-let deck,mh,ah,chip=100,pot,seen,round,over;
-function nd(){return S.flatMap(s=>Array.from({length:13},(_,i)=>({s,v:i+2,n:i===0?'A':i===11?'J':i===12?'Q':i===13?'K':i+1}))).sort(()=>Math.random()-.5)}
+let deck,mh,ah,chip=100,pot,seen,round,over,endTimer,raiseTimer;
+function nd(){return S.flatMap(s=>Array.from({length:13},(_,i)=>({s,v:i===0?14:i+1,n:i===0?'A':i===10?'J':i===11?'Q':i===12?'K':i+1}))).sort(()=>Math.random()-.5)}
 function rank(h){
   const v=h.map(c=>c.v).sort((a,b)=>a-b),uniq=new Set(v).size,flush=h.every(c=>c.s===h[0].s),seq=(v[2]-v[1]===1&&v[1]-v[0]===1)||(v.join()==='2,3,14');
   let t,sort;
@@ -50,15 +50,16 @@ function draw(){
   $('chip').textContent=chip;
 }
 function start(){
+  clearTimeout(endTimer);clearTimeout(raiseTimer);
   if(chip<10){chip=100;$('msg').textContent='筹码不足，已重置为 100'}
   deck=nd();mh=[deck.pop(),deck.pop(),deck.pop()];ah=[deck.pop(),deck.pop(),deck.pop()];
   pot=20;chip-=10;seen=false;round=0;over=false;
   $('msg').textContent='底注 10 · 你已下注 10，选择是否看牌';draw();
 }
 function end(text,win,mult){
-  over=true;$('msg').innerHTML=text;seen=true;draw();
+  if(over)return;over=true;$('msg').innerHTML=text;seen=true;draw();
   if(win)chip+=pot*mult;
-  setTimeout(start,1800);
+  endTimer=setTimeout(start,1800);
 }
 function pay(n){pot+=n;chip-=n}
 $('see').onclick=()=>{if(over||seen)return;seen=true;draw();$('msg').textContent='你的牌是 '+label(mh)+'，现在下注翻倍'};
@@ -70,7 +71,7 @@ $('call').onclick=()=>{
   else end('🤝 <b>平局，退回下注</b>',false,0);
 };
 $('raise').onclick=()=>{if(over)return;pay(seen?40:20);$('msg').textContent='加注成功！当前底池 '+pot+' · 对手选择跟注…';
-  setTimeout(()=>{const c=cmp(mh,ah);if(c>0)end('🎉 <b>加注获胜！赢得 '+pot+'</b>',true,1);else end('😵 <b>加注失败，'+label(mh)+' vs '+label(ah)+'</b>',false,0)},700)};
+  raiseTimer=setTimeout(()=>{if(over)return;const c=cmp(mh,ah);if(c>0)end('🎉 <b>加注获胜！赢得 '+pot+'</b>',true,1);else end('😵 <b>加注失败，'+label(mh)+' vs '+label(ah)+'</b>',false,0)},700)};
 $('fold').onclick=()=>{if(over)return;end('🏳️ <b>你放弃了本局，损失 10</b>',false,0)};
 $('reset').onclick=()=>{chip=100;start()};
 start();

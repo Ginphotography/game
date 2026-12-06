@@ -3,101 +3,174 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>五子棋 · Gomoku</title>
+<title>五子棋</title>
 <link rel="stylesheet" href="game-base.css">
-<style>.stage .rel{width:min(94vw,72vh,480px);aspect-ratio:1}canvas{width:100%;height:100%;background:#e8c88f;border-radius:10px}</style>
+<style>
+  .stage .rel{width:min(94vw,72vh,480px);aspect-ratio:1}
+  canvas{width:100%;height:100%;background:#f2efe6;border-radius:4px}
+</style>
 </head>
 <body>
 <div class="w">
-  <div class="h"><h1>⚫ 五子棋</h1><div class="s"><span>你 <b>黑棋</b></span><span id="msg">轮到你落子</span><button id="reset">重开</button></div></div>
+  <div class="h">
+    <h1>五子棋</h1>
+    <div class="s"><span id="msg">你执黑先走</span><button id="reset">重开</button></div>
+  </div>
   <div class="stage"><div class="rel">
     <canvas id="cv" width="450" height="450"></canvas>
     <div class="overlay" id="ov"><h2 id="ovt"></h2><p id="ovp"></p><button class="primary" id="again">再来一局</button></div>
   </div></div>
-  <div class="tip">点击交叉点落子 · 先连成<b>五子</b>者获胜 · AI 会进攻也会防守</div>
+  <div class="tip">点交叉点落子。先连成五子的一方获胜。</div>
 </div>
 <script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
-const N=15,P=cv.width/(N+1);
-let b,turn,over;
-function reset(){b=Array.from({length:N},()=>Array(N).fill(0));turn=1;over=false;$('msg').textContent='轮到你落子';$('ov').classList.remove('show');draw()}
-function inside(y,x){return y>=0&&y<N&&x>=0&&x<N}
-function draw(){
-  g.fillStyle='#e8c88f';g.fillRect(0,0,cv.width,cv.height);
-  g.strokeStyle='rgba(70,45,20,.62)';g.lineWidth=1;
-  for(let i=0;i<N;i++){
-    g.beginPath();g.moveTo(P,P+i*P);g.lineTo(P+(N-1)*P,P+i*P);g.stroke();
-    g.beginPath();g.moveTo(P+i*P,P);g.lineTo(P+i*P,P+(N-1)*P);g.stroke();
-  }
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(b[y][x]){
-    const px=P+x*P,py=P+y*P,r=P*.42;
-    g.beginPath();g.arc(px,py,r,0,Math.PI*2);
-    g.fillStyle=b[y][x]===1?'#15191d':'#fafafa';g.fill();
-    g.strokeStyle=b[y][x]===1?'rgba(0,0,0,.5)':'rgba(0,0,0,.22)';g.stroke();
-    g.beginPath();g.arc(px-r*.3,py-r*.3,r*.3,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.15)';g.fill();
-  }
-  if(last){g.strokeStyle='#ff729f';g.lineWidth=2;g.beginPath();g.arc(P+last.x*P,P+last.y*P,P*.5,0,Math.PI*2);g.stroke()}
-}
-let last=null;
-function winAt(y,x,who){
-  const dirs=[[0,1],[1,0],[1,1],[1,-1]];
-  for(const [dy,dx] of dirs){
-    let n=1;
-    for(let k=1;k<5;k++){const Y=y+dy*k,X=x+dx*k;if(inside(Y,X)&&b[Y][X]===who)n++;else break}
-    for(let k=1;k<5;k++){const Y=y-dy*k,X=x-dx*k;if(inside(Y,X)&&b[Y][X]===who)n++;else break}
-    if(n>=5)return true;
-  }
-  return false;
-}
-function scoreAt(y,x,who){
-  const dirs=[[0,1],[1,0],[1,1],[1,-1]];let total=0;
-  for(const [dy,dx] of dirs){
-    let n=0,open=0;
-    for(let k=1;k<=4;k++){const Y=y+dy*k,X=x+dx*k;if(inside(Y,X)&&b[Y][X]===who)n++;else{if(inside(Y,X)&&!b[Y][X])open++;break}}
-    for(let k=1;k<=4;k++){const Y=y-dy*k,X=x-dx*k;if(inside(Y,X)&&b[Y][X]===who)n++;else{if(inside(Y,X)&&!b[Y][X])open++;break}}
-    if(n>=4)total+=100000;else if(n===3)total+=open?8000:400;else if(n===2)total+=open?600:60;else total+=12;
-  }
-  return total;
-}
-function aiMove(){
-  let best=-1,bs=-1;
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    if(b[y][x])continue;
-    const near=(y>0&&b[y-1][x])||(y<N-1&&b[y+1][x])||(x>0&&b[y][x-1])||(x<N-1&&b[y][x+1])||
-      (y>0&&x>0&&b[y-1][x-1])||(y<N-1&&x<N-1&&b[y+1][x+1])||(y>0&&x<N-1&&b[y-1][x+1])||(y<N-1&&x>0&&b[y+1][x-1]);
-    if(!near)continue;
-    const s=scoreAt(y,x,2)*1.05+scoreAt(y,x,1);
-    if(s>bs){bs=s;best=y*N+x}
-  }
-  if(best<0)best=7*N+7;
-  return{y:(best/N)|0,x:best%N};
-}
-function end(who){over=true;clearTimeout(aiTimer);$('ovt').textContent=who===1?'🎉 你赢了！':'🤖 AI 获胜';$('ovp').textContent='五子连珠 · 再来一局？';$('ov').classList.add('show')}
-let aiTimer=null;
-function play(y,x,who){
-  if(over||b[y][x])return;
-  b[y][x]=who;last={y,x};draw();
-  if(winAt(y,x,who))return end(who);
-  if(who===1){
-    turn=2;$('msg').textContent='AI 思考中…';
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  var cv=$('cv'), g=cv.getContext('2d');
+  var N=15, P=cv.width/(N+1);
+  var board, turn, gameOver, last, aiTimer;
+
+  function reset(){
     clearTimeout(aiTimer);
-    aiTimer=setTimeout(()=>{
-      const m=aiMove();b[m.y][m.x]=2;last=m;draw();
-      if(winAt(m.y,m.x,2))return end(2);
-      turn=1;$('msg').textContent='轮到你落子';
-    },260);
-  }else{turn=1;$('msg').textContent='轮到你落子'}
-}
-cv.addEventListener('click',e=>{
-  if(over||turn!==1)return;
-  const r=cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*(cv.width/r.width)-P)/1,y=Math.round((e.clientY-r.top)*(cv.height/r.height)-P)/1;
-  const cx=x/P|0,cy=y/P|0;
-  if(Math.abs(x-cx*P)>P*.45||Math.abs(y-cy*P)>P*.45)return;
-  play(cy,cx,1);
-});
-$('reset').onclick=reset;$('again').onclick=reset;
-reset();
+    board=[];
+    for(var y=0;y<N;y++){board.push([]);for(var x=0;x<N;x++)board[y].push(0)}
+    turn=1; gameOver=false; last=null;
+    $('msg').textContent='你执黑先走';
+    $('ov').classList.remove('show');
+    draw();
+  }
+
+  function inside(y,x){return y>=0&&y<N&&x>=0&&x<N}
+
+  function draw(){
+    g.fillStyle='#f2efe6'; g.fillRect(0,0,cv.width,cv.height);
+    g.strokeStyle='#9c9584'; g.lineWidth=1;
+    for(var i=0;i<N;i++){
+      g.beginPath(); g.moveTo(P,P+i*P); g.lineTo(P+(N-1)*P,P+i*P); g.stroke();
+      g.beginPath(); g.moveTo(P+i*P,P); g.lineTo(P+i*P,P+(N-1)*P); g.stroke();
+    }
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+      if(!board[y][x])continue;
+      var px=P+x*P, py=P+y*P, r=P*.42;
+      g.beginPath(); g.arc(px,py,r,0,Math.PI*2);
+      g.fillStyle=board[y][x]===1?'#1d1d1b':'#fafaf8';
+      g.fill();
+      g.strokeStyle='#55514a'; g.lineWidth=1; g.stroke();
+    }
+    if(last){
+      g.strokeStyle='#2f6b4f'; g.lineWidth=2;
+      g.beginPath(); g.arc(P+last.x*P,P+last.y*P,P*.53,0,Math.PI*2); g.stroke();
+    }
+  }
+
+  function winAt(y,x,who){
+    var dirs=[[0,1],[1,0],[1,1],[1,-1]];
+    for(var d=0;d<dirs.length;d++){
+      var dy=dirs[d][0], dx=dirs[d][1], n=1, k, Y, X;
+      for(k=1;k<5;k++){
+        Y=y+dy*k; X=x+dx*k;
+        if(inside(Y,X)&&board[Y][X]===who)n++; else break;
+      }
+      for(k=1;k<5;k++){
+        Y=y-dy*k; X=x-dx*k;
+        if(inside(Y,X)&&board[Y][X]===who)n++; else break;
+      }
+      if(n>=5)return true;
+    }
+    return false;
+  }
+
+  function scoreAt(y,x,who){
+    var dirs=[[0,1],[1,0],[1,1],[1,-1]], total=0;
+    for(var d=0;d<dirs.length;d++){
+      var dy=dirs[d][0], dx=dirs[d][1], n=0, open=0, k, Y, X;
+      for(k=1;k<=4;k++){
+        Y=y+dy*k; X=x+dx*k;
+        if(inside(Y,X)&&board[Y][X]===who)n++;
+        else{if(inside(Y,X)&&!board[Y][X])open++; break}
+      }
+      for(k=1;k<=4;k++){
+        Y=y-dy*k; X=x-dx*k;
+        if(inside(Y,X)&&board[Y][X]===who)n++;
+        else{if(inside(Y,X)&&!board[Y][X])open++; break}
+      }
+      if(n>=4)total+=100000;
+      else if(n===3)total+=(open?8000:400);
+      else if(n===2)total+=(open?600:60);
+      else total+=12;
+    }
+    return total;
+  }
+
+  function aiMove(){
+    var best=-1, bs=-1, empty=0;
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+      if(board[y][x])continue;
+      empty++;
+      var near=false;
+      for(var dy=-1;dy<=1&&!near;dy++)for(var dx=-1;dx<=1;dx++){
+        if(!dx&&!dy)continue;
+        var Y=y+dy,X=x+dx;
+        if(inside(Y,X)&&board[Y][X]){near=true;break}
+      }
+      if(!near)continue;
+      var s=scoreAt(y,x,2)*1.05+scoreAt(y,x,1);
+      if(s>bs){bs=s;best=y*N+x}
+    }
+    if(best<0){
+      if(!empty)return null;
+      for(var i=0;i<N*N;i++)if(!board[(i/N)|0][i%N]){best=i;break}
+    }
+    return {y:(best/N)|0, x:best%N};
+  }
+
+  function finish(what){
+    gameOver=true; clearTimeout(aiTimer);
+    $('ovt').textContent=what==='win'?'你赢了':what==='lose'?'AI 赢了':'平局';
+    $('ovp').textContent=what==='draw'?'棋盘满了':'再来一局？';
+    $('ov').classList.add('show');
+  }
+
+  function place(y,x,who){
+    if(gameOver||!inside(y,x)||board[y][x])return;
+    board[y][x]=who; last={y:y,x:x}; draw();
+    if(winAt(y,x,who)){finish(who===1?'win':'lose');return}
+    var full=true;
+    for(var i=0;i<N*N;i++)if(!board[(i/N)|0][i%N]){full=false;break}
+    if(full){finish('draw');return}
+    if(who===1){
+      turn=2; $('msg').textContent='AI 思考中…';
+      clearTimeout(aiTimer);
+      aiTimer=setTimeout(function(){
+        if(gameOver)return;
+        var m=aiMove();
+        if(!m){finish('draw');return}
+        board[m.y][m.x]=2; last=m; draw();
+        if(winAt(m.y,m.x,2)){finish('lose');return}
+        var f=true;
+        for(var j=0;j<N*N;j++)if(!board[(j/N)|0][j%N]){f=false;break}
+        if(f){finish('draw');return}
+        turn=1; $('msg').textContent='轮到你了';
+      },240);
+    }else{
+      turn=1; $('msg').textContent='轮到你了';
+    }
+  }
+
+  cv.addEventListener('click',function(e){
+    if(gameOver||turn!==1)return;
+    var r=cv.getBoundingClientRect();
+    var px=(e.clientX-r.left)*(cv.width/r.width);
+    var py=(e.clientY-r.top)*(cv.height/r.height);
+    var x=Math.round((px-P)/P), y=Math.round((py-P)/P);
+    if(x<0||x>=N||y<0||y>=N)return;
+    if(Math.abs(px-(P+x*P))>P*.45||Math.abs(py-(P+y*P))>P*.45)return;
+    place(y,x,1);
+  });
+
+  $('reset').onclick=reset;
+  $('again').onclick=reset;
+  reset();
 })();
 </script>
 </body>

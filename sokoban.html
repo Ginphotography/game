@@ -32,9 +32,9 @@ const LV=[
 ['#########','#       #','# .$.   #','#  @#$  #','#   .   #','#########'],
 ['#########','#  #    #','# .$ #  #','#  @  $.#','#  .    #','#########'],
 ['##########','#        #','# . $$  .#','#  @     #','# .      #','##########']];
-let lv=0,g,p,box,goal,steps,hist,over;
+let lv=0,g,p,box,goal,steps,hist,over,nextTimer,gen=0;
 function load(){
-  const rows=LV[lv];g=rows.map(r=>r.split(''));box=[];goal=[];hist=[];steps=0;over=false;
+  clearTimeout(nextTimer);gen++;const rows=LV[lv];g=rows.map(r=>r.split(''));box=[];goal=[];hist=[];steps=0;over=false;
   g.forEach((r,y)=>r.forEach((c,x)=>{
     if(c==='$'||c==='*')box.push({x,y});
     if(c==='.'||c==='*'||c==='+')goal.push({x,y});
@@ -67,7 +67,7 @@ function move(dx,dy){
   p={x:X,y:Y};steps++;$('steps').textContent=steps;draw();
   if(box.every(b=>goal.some(q=>q.x===b.x&&q.y===b.y))){
     over=true;$('msg').innerHTML=lv<LV.length-1?'🎉 <b>通关！点击关卡号继续下一关</b>':'🎉 <b>全部 6 关完成！</b>';
-    if(lv<LV.length-1)setTimeout(()=>{lv++;load()},1200);
+    if(lv<LV.length-1){const g=gen;nextTimer=setTimeout(()=>{if(g!==gen)return;lv++;load()},1200)}
   }
 }
 function undo(){if(!hist.length||over)return;const h=hist.pop();p=h.p;box=h.box;steps--;$('steps').textContent=steps;draw()}

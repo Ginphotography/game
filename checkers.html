@@ -34,14 +34,14 @@ function legal(pc){
   const dirs=pc.k?[-1,1]:[pc.p===1?-1:1],out=[];
   for(const dy of dirs)for(const dx of [-1,1]){
     const X=pc.x+dx,Y=pc.y+dy,m=at(X,Y);
-    if(!m){if(!at(pc.x+2*dx,pc.y+2*dy)&&X>=0&&X<N&&Y>=0&&Y<N&&!at(pc.x+2*dx,pc.y+2*dy))out.push({x:X,y:Y,eat:null});continue}
+    if(!m){if(X>=0&&X<N&&Y>=0&&Y<N)out.push({x:X,y:Y,eat:null});continue}
     if(m.p===pc.p)continue;
     const BX=pc.x+2*dx,BY=pc.y+2*dy;
     if(BX>=0&&BX<N&&BY>=0&&BY<N&&!at(BX,BY))out.push({x:BX,y:BY,eat:m});
   }
   const cap=out.filter(m=>m.eat);return cap.length?cap:out;
 }
-function allMoves(p){const r=[];pcs.forEach(pc=>{if(pc.p!==p)return;legal(pc).forEach(m=>r.push({pc,m}))});return r}
+function allMoves(p){const r=[];pcs.forEach(pc=>{if(pc.p!==p)return;legal(pc).forEach(m=>r.push({pc,m}))});const cap=r.filter(v=>v.m.eat);return cap.length?cap:r}
 function apply(pc,m){
   if(m.eat)pcs=pcs.filter(q=>q!==m.eat);
   pc.x=m.x;pc.y=m.y;
@@ -68,7 +68,7 @@ function click(x,y){
     if(m){apply(sel,m);turn=2;sel=null;moves=[];step();draw();return}
   }
   const pc=at(x,y);
-  if(pc&&pc.p===1){sel=pc;moves=legal(pc);draw()}
+  if(pc&&pc.p===1){const ms=allMoves(1).filter(v=>v.pc===pc).map(v=>v.m);if(ms.length){sel=pc;moves=ms}else{sel=null;moves=[]}draw()}
   else{sel=null;moves=[];draw()}
 }
 function draw(){

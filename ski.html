@@ -21,8 +21,8 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
-let x,hits,dist,obs,run,over,keys={},tick;
-function reset(){x=W/2;hits=0;dist=0;obs=[];run=false;over=false;tick=0;keys={};$('dist').textContent=0;$('hit').textContent=0;
+let x,hits,dist,obs,run,over,keys={},tick,lastSpawn;
+function reset(){x=W/2;hits=0;dist=0;obs=[];run=false;over=false;tick=0;lastSpawn=0;keys={};$('dist').textContent=0;$('hit').textContent=0;
   $('ovt').textContent='准备滑雪';$('ovp').textContent='左右闪避树木和岩石';$('again').textContent='开始';$('ov').classList.add('show');draw()}
 function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
 function step(){
@@ -38,7 +38,7 @@ function step(){
     }
   });
   obs=obs.filter(o=>o.y<H+50);
-  if(tick%(Math.max(14,34-dist*.02))===0)obs.push({x:24+Math.random()*(W-48),y:-40,r:14+Math.random()*10,t:Math.random()<.7?'🌲':'🪨',hit:false});
+  if(tick-lastSpawn>=Math.max(14,34-dist*.02)){obs.push({x:24+Math.random()*(W-48),y:-40,r:14+Math.random()*10,t:Math.random()<.7?'🌲':'🪨',hit:false});lastSpawn=tick}
   draw();
 }
 function draw(){

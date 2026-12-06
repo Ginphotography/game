@@ -21,7 +21,7 @@
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
 let hook,objs,score,time,timer,run,over,caught,phase,ang,dir;
 function reset(){
-  ang=Math.PI/2;dir=1;hook={len:0,max:0,state:'swing'};caught=null;score=0;time=60;run=false;over=false;
+  clearInterval(timer);ang=Math.PI/2;dir=1;hook={len:0,max:0,state:'swing'};caught=null;score=0;time=60;run=false;over=false;
   objs=[];
   for(let i=0;i<9;i++){
     const t=Math.random(),x=30+Math.random()*(W-60),y=170+Math.random()*270;

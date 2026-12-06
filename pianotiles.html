@@ -30,19 +30,18 @@ function reset(){
 }
 function add(){
   let c=(Math.random()*4)|0;if(c===lastCol)c=(c+1+((Math.random()*3)|0))%4;lastCol=c;
-  tiles.push({col:c,y:-100,hit:false,miss:false});
+  tiles.push({col:c,y:tiles.length?tiles[tiles.length-1].y-100:-100,hit:false,miss:false});
 }
 function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
 function step(){
   tick++;if(!run||over){draw();return}
   speed=2.4+score*.035;
   tiles.forEach(t=>t.y+=speed);
-  while(tiles.length&&tiles[0].y>100){tiles.shift();add()}
-  const first=tiles.find(t=>!t.hit&&!t.miss);
-  if(first&&first.y>H){over=true;run=false;gameOver('漏掉了一个黑块');return}
+  while(tiles.length&&tiles[0].y>100){const t=tiles.shift();if(!t.hit&&!t.miss){gameOver('漏掉了一个黑块');draw();return}add()}
   draw();
 }
 function gameOver(reason){
+  over=true;run=false;
   if(score>best){best=score;$('best').textContent=best;try{localStorage.setItem('pianoBest',String(best))}catch(e){}}
   $('ovt').textContent='游戏结束';$('ovp').textContent=reason+' · 得分 '+score;$('again').textContent='再来';$('ov').classList.add('show');
 }

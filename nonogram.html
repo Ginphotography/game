@@ -24,9 +24,10 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),board=$('board'),N=5;
-let target,cur,marks,lv=1,over;
+let target,cur,marks,lv=1,over,resetTimer;
 function clueLine(a){const r=[];let n=0;for(const v of [...a,false]){if(v)n++;else if(n){r.push(n);n=0}}return r.length?r:[0]}
 function reset(){
+  clearTimeout(resetTimer);
   target=Array.from({length:N},()=>Array.from({length:N},()=>Math.random()<.5));
   if(target.flat().filter(Boolean).length<8)target[2][2]=true;
   cur=Array.from({length:N},()=>Array(N).fill(0));marks=Array.from({length:N},()=>Array(N).fill(false));over=false;
@@ -52,13 +53,14 @@ function click(x,y,right){
 board.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)click(+t.dataset.x,+t.dataset.y,false)});
 board.addEventListener('contextmenu',e=>{const t=e.target.closest('.tile');if(t){e.preventDefault();click(+t.dataset.x,+t.dataset.y,true)}});
 $('check').onclick=()=>{
+  if(over)return;
   let bad=0,miss=0;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
     const t=e2=>({x,y});
     if(cur[y][x]===1&&!target[y][x]){bad++;board.children[(y+1)*(N+1)+1+x].classList.add('wrong')}
     if(cur[y][x]!==1&&target[y][x])miss++;
   }
-  if(!bad&&!miss){over=true;lv++;$('msg').innerHTML='🎉 <b>解开啦！下一关已生成</b>';setTimeout(reset,900)}
+  if(!bad&&!miss){over=true;lv++;$('msg').innerHTML='🎉 <b>解开啦！下一关已生成</b>';clearTimeout(resetTimer);resetTimer=setTimeout(reset,900)}
   else $('msg').innerHTML='❌ 多填 <b>'+bad+'</b> 格，少填 <b>'+miss+'</b> 格';
 };
 $('reset').onclick=reset;reset();

@@ -19,14 +19,15 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
-let pins,ball,frame,score,total,run,over,aim,roll;
+let pins,ball,frame,score,total,run,over,aim,roll,rolls,finishTid;
 function reset(){
+  clearTimeout(finishTid);finishTid=null;
   frame=1;total=0;score=0;run=false;over=false;aim=W/2;roll=null;setup();$('pins').textContent=10;$('frame').textContent=1;
   $('ovt').textContent='保龄球';$('ovp').textContent='鼠标左右移动瞄准，点击投球';$('again').textContent='开始';$('ov').classList.add('show');draw();
 }
 function setup(){
   pins=[];const rows=[1,2,3,4];rows.forEach((n,r)=>{for(let i=0;i<n;i++)pins.push({x:W/2+(i-n/2+.5)*38,y:110+r*34,vx:0,vy:0,down:false})});
-  ball=null;score=0;$('pins').textContent=10;
+  ball=null;score=0;rolls=0;$('pins').textContent=10;
 }
 function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
 function throwBall(){
@@ -41,15 +42,16 @@ function step(){
       if(p.down)return;const dx=p.x-ball.x,dy=p.y-ball.y,d=Math.hypot(dx,dy);
       if(d<40){p.down=true;p.vx=dx*.12+ball.vx*.6;p.vy=dy*.12-1}
     });
-    if(ball.y<40){ball=null;setTimeout(finishRoll,500)}
+    if(ball.y<40){ball=null;finishTid=setTimeout(finishRoll,500)}
   }
   pins.forEach(p=>{if(p.down){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.vx*=.96}});
   draw();
 }
 function finishRoll(){
-  const n=pins.filter(p=>p.down).length;score+=n;
+  finishTid=null;if(!run||over||!roll)return;
+  rolls++;const n=pins.filter(p=>p.down).length;score+=n;
   const left=pins.filter(p=>!p.down);
-  if(left.length===0||frame>=10){
+  if(left.length===0||rolls>=2){
     total+=Math.max(0,10-left.length);
     if(frame>=10){over=true;run=false;$('ovt').textContent='🎉 全部完成';$('ovp').textContent='总分 '+total;$('again').textContent='再来';$('ov').classList.add('show');draw();return}
     frame++;$('frame').textContent=frame;setup();

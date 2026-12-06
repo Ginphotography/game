@@ -27,7 +27,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),nums=$('nums'),keys=$('keys');
-let vals,expr,used,streak=0;
+let vals,expr,used,streak=0,stack=[],nextTimer;
 function solve(v){
   const eps=1e-6;
   function go(a){
@@ -41,7 +41,7 @@ function solve(v){
   }
   return go(v);
 }
-function next(){do{vals=Array.from({length:4},()=>1+((Math.random()*13)|0))}while(!solve(vals));expr='';used=[false,false,false,false];$('streak').textContent=streak;draw()}
+function next(){clearTimeout(nextTimer);do{vals=Array.from({length:4},()=>1+((Math.random()*13)|0))}while(!solve(vals));expr='';used=[false,false,false,false];stack=[];$('streak').textContent=streak;draw()}
 function draw(){
   nums.innerHTML='';vals.forEach((v,i)=>{const d=document.createElement('div');d.className='num'+(used[i]?' used':'');d.textContent=v;d.dataset.i=i;nums.appendChild(d)});
   $('expr').innerHTML=expr?expr.split(' ').map(t=>'<span>'+t+'</span>').join(''):'<span style="opacity:.4;background:none">点数字开始…</span>';
@@ -49,8 +49,8 @@ function draw(){
 function add(t){
   const n=parseInt(t,10);
   if(!isNaN(n)){
-    const i=used.indexOf(false);if(i<0)return;
-    if(vals[i]!==n)return;used[i]=true;expr+=expr?' '+n:String(n);
+    const i=vals.findIndex((v,k)=>v===n&&!used[k]);if(i<0)return;
+    used[i]=true;stack.push(i);expr+=expr?' '+n:String(n);
   }else if('+-×÷()'.includes(t))expr+=expr?' '+t:t;
   draw();
 }
@@ -66,12 +66,12 @@ nums.addEventListener('click',e=>{const d=e.target.closest('.num');if(d&&!used[+
 const clr=document.createElement('button');clr.textContent='=';clr.className='primary';clr.onclick=()=>{
   try{
     const v=calc(expr);
-    if(Math.abs(v-24)<1e-6){streak++;$('msg').innerHTML='🎉 <b>正确！= '+v+'</b> · 连对 '+streak;$('streak').textContent=streak;setTimeout(next,900)}
+    if(Math.abs(v-24)<1e-6){streak++;$('msg').innerHTML='🎉 <b>正确！= '+v+'</b> · 连对 '+streak;$('streak').textContent=streak;nextTimer=setTimeout(next,900)}
     else $('msg').innerHTML='❌ 结果是 <b>'+Number(v.toFixed(4))+'</b>，不是 24';
   }catch(e){$('msg').textContent='表达式不完整或有误'}
 };keys.appendChild(clr);
-$('undo').onclick=()=>{const parts=expr.split(' ');if(!parts.length)return;const last=parts.pop();const n=parseInt(last,10);if(!isNaN(n)){const i=vals.indexOf(n);if(i>=0&&used[i])used[i]=false}expr=parts.join(' ');draw()};
-$('clear').onclick=()=>{expr='';used=[false,false,false,false];draw()};
+$('undo').onclick=()=>{const parts=expr.split(' ');if(!parts.length)return;const last=parts.pop();const n=parseInt(last,10);if(!isNaN(n)){const i=stack.pop();if(i>=0)used[i]=false}expr=parts.join(' ');draw()};
+$('clear').onclick=()=>{clearTimeout(nextTimer);expr='';used=[false,false,false,false];stack=[];draw()};
 $('next').onclick=()=>{$('msg').textContent='用四个数字和 + − × ÷ 括号，凑出 24（每个数字用一次）';next()};
 window.addEventListener('keydown',e=>{
   const k=e.key;

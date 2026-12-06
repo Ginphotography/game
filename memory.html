@@ -28,9 +28,14 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),grid=$('grid');
 const ICONS=['🐶','🐱','🦊','🐼','🐸','🦁','🐨','🐧'];
-let cards=[],first=null,second=null,lock=false,moves,pairs;
+let cards=[],first=null,second=null,lock=false,moves,pairs,timers=[],gen=0;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function later(fn,ms){
+  const g=gen,id=setTimeout(()=>{timers=timers.filter(t=>t!==id);if(g!==gen)return;fn()},ms);
+  timers.push(id);
+}
 function reset(){
+  gen++;timers.forEach(clearTimeout);timers=[];
   moves=0;pairs=0;first=second=null;lock=false;$('moves').textContent=0;$('pairs').textContent='0/8';
   cards=shuffle([...ICONS,...ICONS].map((v,i)=>({icon:v,id:i,done:false,flip:false})));
   grid.innerHTML='';
@@ -42,17 +47,18 @@ function reset(){
 function flip(i){
   if(lock||cards[i].done||cards[i].flip)return;
   const el=grid.children[i];cards[i].flip=true;el.classList.add('flip');
-  if(!first){first=i;return}
+  if(first===null){first=i;return}
   second=i;moves++;$('moves').textContent=moves;lock=true;
-  if(cards[first].icon===cards[second].icon){
-    setTimeout(()=>{
-      [first,second].forEach(k=>{cards[k].done=true;grid.children[k].classList.add('done')});
+  const f=first,s=second;
+  if(cards[f].icon===cards[s].icon){
+    later(()=>{
+      [f,s].forEach(k=>{if(!cards[k])return;cards[k].done=true;grid.children[k].classList.add('done')});
       pairs++;$('pairs').textContent=pairs+'/8';first=second=null;lock=false;
       if(pairs===8)$('pairs').textContent='🎉 全部配对!';
     },320);
   }else{
-    setTimeout(()=>{
-      [first,second].forEach(k=>{cards[k].flip=false;const e=grid.children[k];e.classList.remove('flip');e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),360)});
+    later(()=>{
+      [f,s].forEach(k=>{if(!cards[k])return;cards[k].flip=false;const e=grid.children[k];e.classList.remove('flip');e.classList.add('shake');later(()=>e.classList.remove('shake'),360)});
       first=second=null;lock=false;
     },800);
   }

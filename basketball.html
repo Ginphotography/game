@@ -34,13 +34,15 @@ function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
 function shoot(){
   if(!run||over||ball)return;
   const a=+$('ang').value*Math.PI/180,p=+$('pow').value;
-  ball={x:W/2,y:H-40,vx:Math.cos(a)*-p*2.25,vy:-Math.sin(a)*p*2.25,r:13};shots++;wait=0;
+  ball={x:W/2,y:H-40,vx:Math.cos(a)*-p*0.22,vy:-Math.sin(a)*p*0.22,r:13};shots++;wait=0;
 }
 function step(){
   tick++;if(!run||over){draw();return}
   hoop.x=W/2+Math.sin(tick*.018)*95;
   if(ball){
     ball.vy+=.19;ball.x+=ball.vx;ball.y+=ball.vy;
+    if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx)}
+    if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx)}
     const prevY=ball.y-ball.vy;
     if(ball.vy>0&&prevY<=hoop.y+6&&ball.y>=hoop.y+6&&Math.abs(ball.x-hoop.x)<34){
       score+=1+Math.min(3,streak);streak++;$('score').textContent=score;ball=null;wait=45;

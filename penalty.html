@@ -27,8 +27,9 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),goal=$('goal');
-let me,ai,round,locked,over,keeper;
+let me,ai,round,locked,over,keeper,aiTimer,gen=0;
 function reset(){
+  clearTimeout(aiTimer);gen++;
   me=0;ai=0;round=1;locked=false;over=false;keeper=4;
   $('me').textContent=0;$('ai').textContent=0;$('round').textContent=1;$('msg').textContent='点击球门的一个区域射门，门将会随机扑救';draw();
 }
@@ -42,13 +43,14 @@ function draw(){
   }
 }
 function shoot(i){
-  if(locked||over)return;locked=true;
+  if(locked||over)return;locked=true;const g=gen;
   keeper=(Math.random()*9)|0;
   const success=i!==keeper;
   const zones=[...goal.children];zones[i].classList.add('goal');zones[i].innerHTML='<span class="ball">⚽</span>';
   if(success){me++;$('me').textContent=me;$('msg').innerHTML='🎉 <b>进球！</b>'}
   else{zones[keeper].classList.add('save');zones[keeper].innerHTML='<span class="keeper">🧎</span>';$('msg').innerHTML='🧤 <b>被扑出了！</b>'}
-  setTimeout(()=>{
+  aiTimer=setTimeout(()=>{
+    if(g!==gen)return;
     // AI 射门
     const aiSuccess=Math.random()<.7;
     if(aiSuccess){ai++;$('ai').textContent=ai}

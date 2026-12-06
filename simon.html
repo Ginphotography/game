@@ -22,25 +22,28 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),bs=[...document.querySelectorAll('.b')];
-let seq,pos,lv,locked,over,speed;
-function reset(){lv=1;seq=[];over=false;nextRound()}
+let seq,pos,lv,locked,over,speed,gen=0,timers=new Set();
+function later(fn,ms){const g=gen,id=setTimeout(()=>{timers.delete(id);if(g===gen)fn()},ms);timers.add(id);return id}
+function every(fn,ms){const g=gen,id=setInterval(()=>{if(g===gen)fn();else clearInterval(id)},ms);timers.add(id);return id}
+function clearTimers(){timers.forEach(id=>{clearTimeout(id);clearInterval(id)});timers.clear();gen++}
+function reset(){clearTimers();lv=1;seq=[];over=false;nextRound()}
 function nextRound(){
   seq.push((Math.random()*4)|0);pos=0;locked=true;over=false;speed=Math.max(280,620-lv*26);
   $('lv').textContent=lv;$('msg').textContent='仔细看…';play();
 }
 function play(){
-  let i=0;const t=setInterval(()=>{
+  let i=0;const t=every(()=>{
     if(i>0)light(seq[i-1],0);
     if(i<seq.length){light(seq[i],420);i++}
-    else{clearInterval(t);setTimeout(()=>{locked=false;$('msg').textContent='轮到你了！'},350)}
+    else{clearInterval(t);later(()=>{locked=false;$('msg').textContent='轮到你了！'},350)}
   },speed);
 }
-function light(i,ms){bs[i].classList.add('lit');setTimeout(()=>bs[i].classList.remove('lit'),ms)}
+function light(i,ms){bs[i].classList.add('lit');later(()=>bs[i].classList.remove('lit'),ms)}
 function click(i){
   if(locked||over)return;light(i,150);
   if(i!==seq[pos]){over=true;locked=true;$('msg').innerHTML='❌ <b>错了！正确序列有 '+seq.length+' 步</b>';return}
   pos++;
-  if(pos===seq.length){lv++;$('msg').innerHTML='✅ <b>正确！进入第 '+lv+' 关</b>';locked=true;setTimeout(nextRound,900)}
+  if(pos===seq.length){lv++;$('msg').innerHTML='✅ <b>正确！进入第 '+lv+' 关</b>';locked=true;later(nextRound,900)}
 }
 bs.forEach((b,i)=>b.onclick=()=>click(i));$('reset').onclick=reset;reset();
 })();

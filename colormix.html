@@ -26,8 +26,9 @@ input[type=range]{width:100%;accent-color:var(--green)}
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-let tgt,round,score;
+let tgt,round,score,nextTid;
 function next(){
+  nextTid=null;
   if(round>10){$('msg').innerHTML='🎉 <b>全部完成！总分 '+score+'</b>';return}
   tgt=[(Math.random()*256)|0,(Math.random()*256)|0,(Math.random()*256)|0];
   $('target').style.background=`rgb(${tgt[0]},${tgt[1]},${tgt[2]})`;
@@ -44,10 +45,10 @@ function submit(){
   const d=Math.sqrt(v.reduce((a,c,i)=>a+(c-tgt[i])**2,0));
   const s=Math.max(0,Math.round(100-d/4.4));score+=s;$('score').textContent=score;
   $('msg').innerHTML=s>=90?'🎯 <b>几乎完美！+'+s+'</b>':s>=70?'👍 <b>不错 +'+s+'</b>':'颜色差得有点远 +'+s;
-  round++;setTimeout(next,800);
+  round++;nextTid=setTimeout(next,800);
 }
 ['r','g','b'].forEach(k=>$(k).oninput=upd);
-$('ok').onclick=submit;$('reset').onclick=()=>{round=1;score=0;$('score').textContent=0;next()};
+$('ok').onclick=submit;$('reset').onclick=()=>{clearTimeout(nextTid);round=1;score=0;$('score').textContent=0;next()};
 next();
 })();
 </script>

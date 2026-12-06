@@ -29,7 +29,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),grid=$('grid');
-let b,turn,over,sw=0,sd=0,sl=0;
+let b,turn,over,aiTimer,gameId=0,sw=0,sd=0,sl=0;
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function render(){
   grid.innerHTML='';
@@ -55,7 +55,9 @@ function place(i,p){
   if(full(b)){finish('平局',++sd);return}
   if(p==='X'){
     $('msg').textContent='AI 思考中…';
-    setTimeout(()=>{
+    const gid=gameId;
+    aiTimer=setTimeout(()=>{
+      if(gid!==gameId)return;
       const j=bestMove();if(j<0)return;b[j]='O';render();const w2=winner(b);
       if(w2){w2.forEach(k=>grid.children[k].classList.add('win'));finish('AI 获胜',++sl)}
       else if(full(b))finish('平局',++sd);else $('msg').textContent='轮到你了';
@@ -64,7 +66,7 @@ function place(i,p){
 }
 function finish(text,val){over=true;$('msg').textContent=text;update()}
 function update(){$('sw').textContent=sw;$('sd').textContent=sd;$('sl').textContent=sl}
-function reset(){b=Array(9).fill('');over=false;$('msg').textContent='你先手，点击格子落子';render()}
+function reset(){gameId++;clearTimeout(aiTimer);b=Array(9).fill('');over=false;$('msg').textContent='你先手，点击格子落子';render()}
 grid.addEventListener('click',e=>{const c=e.target.closest('.c');if(c)place(+c.dataset.i,'X')});
 $('reset').onclick=reset;reset();
 })();

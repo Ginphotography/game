@@ -28,7 +28,7 @@ function reset(){
 function start(){if(over)reset();run=true;$('ov').classList.remove('show')}
 function step(){
   tick++;if(!run||over){draw();return}
-  if(tick%Math.max(14,38-score*.05)===0){
+  const gap=Math.max(14,Math.round(38-score*.05));if(tick%gap===0){
     const gold=Math.random()<.14;
     bs.push({x:24+Math.random()*(W-48),y:H+30,r:14+Math.random()*12,v:1.1+Math.random()*1.3,gold,sw:Math.random()*6});
   }

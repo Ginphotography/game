@@ -32,7 +32,7 @@ function setup(){
   pad={x:W/2-45,y:H-28,w:90,h:11};ball={x:W/2,y:H-40,vx:0,vy:0,r:6};
   bricks=makeBricks();run=false;draw();
 }
-function launch(){if(over||run)return;ball.vx=(Math.random()*.6-.3+ (Math.random()<.5?-1:1)*1.9)*2.2;ball.vy=-4.6;run=true;$('ov').classList.remove('show')}
+function launch(){if(over)reset();if(run)return;ball.vx=(Math.random()*.6-.3+ (Math.random()<.5?-1:1)*1.9)*2.2;ball.vy=-4.6;run=true;$('ov').classList.remove('show')}
 function step(){
   if(keys.left)pad.x-=6;if(keys.right)pad.x+=6;
   pad.x=Math.max(4,Math.min(W-pad.w-4,pad.x));

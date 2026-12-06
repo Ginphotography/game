@@ -63,7 +63,7 @@ function reset(){
   $('ovt').textContent='准备出发';$('ovp').textContent='吃光豆子，避开幽灵';$('again').textContent='开始游戏';$('ov').classList.add('show');draw();
 }
 function start(){if(over)reset();started=true;run=true;$('ov').classList.remove('show')}
-function free(x,y){if(y<0||y>=H)return false;if(x<0||x>=W)return y===10&&(x===-1||x===W)&&false;return map[y][x]!=='#'}
+function free(x,y){if(y<0||y>=H)return false;if(x<0||x>=W)return y===10&&(x===-1||x===W);return map[y][x]!=='#'}
 function wrap(x){if(x<0)return W-1;if(x>=W)return 0;return x}
 function eat(y,x){
   const c=map[y][x];
